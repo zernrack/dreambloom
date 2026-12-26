@@ -1,3 +1,5 @@
+import { Schedule, useLanguage } from "@/lib/i18n/client";
+import { limits, lengthOf, validText } from "@/lib/text";
 import {
   useEffect,
   useRef,
@@ -10,27 +12,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { fields, presets, isAppearance, type Sanctuary } from "./sanctuary";
-import { reveal } from "./model";
+
 import styles from "./garden.module.css";
-const labels = {
-  skin: "Skin tone",
-  hair: "Hairstyle",
-  shade: "Hair color",
-  outfit: "Outfit",
-  fabric: "Clothing color",
-  accessory: "Accessory",
-  eyewear: "Glasses",
-};
-const limit = 300;
-const defaultGreeting =
-  "Tuloy po! I saved you a sunny spot among the flowers. Stay a little while.";
+const limit = limits.welcome;
 function Greeting({ text, signature }: { text: string; signature: string }) {
+  const { t } = useLanguage();
   return (
     <p className="my-3 whitespace-pre-wrap wrap-anywhere">
-      <b>{text ? "Public greeting" : "Fictional greeting"}</b> ·{" "}
-      <bdi>{text || defaultGreeting}</bdi>
+      <b>{text ? t.public : t.fiction}</b> · <bdi>{text || t.defaultText}</bdi>
       <span className="block">
-        — <bdi>{signature || "Garden Keeper"}</bdi>
+        — <bdi>{signature || t.keeper}</bdi>
       </span>
     </p>
   );
@@ -54,6 +45,8 @@ export function Porch({
   simple: boolean;
   restore: RefObject<HTMLButtonElement | null>;
 }) {
+  const { t, message, number } = useLanguage();
+  const [warning, warn] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState<string>();
   const writing = draft !== undefined;
@@ -88,50 +81,58 @@ export function Porch({
     >
       <div className="flex items-center justify-between gap-2">
         <h2 tabIndex={-1} id="porch-heading" className="text-xl">
-          {writing ? "Welcome note" : editing ? "Garden Keeper" : "Bahay kubo"}
+          {writing ? t.welcome : editing ? t.keeper : t.house}
         </h2>
         <Button variant="ghost" onClick={leave}>
-          Back to garden
+          {t.back}
         </Button>
       </div>
+      {((writing && warning === limit && lengthOf(draft) > limit) ||
+        (editing && warning === limits.keeper)) && (
+        <p role="alert">{message("tooLong", { n: warning })}</p>
+      )}
       {writing ? (
         <>
           <label className="block font-semibold" htmlFor="welcome-message">
-            Public greeting · Optional
+            {t.public} · {t.optional}
           </label>
           <p id="welcome-help" className="my-2 text-sm">
-            Owner preview only. Everyone visiting a shared garden could read
-            this, even before New Year. Leave blank for the default.
+            {t.help}
           </p>
           <Textarea
             id="welcome-message"
             className="max-h-32"
             aria-describedby="welcome-help welcome-count"
             value={draft}
-            maxLength={limit}
-            onChange={(e) => setDraft(e.target.value)}
+            aria-invalid={!validText(draft, limit)}
+            onChange={(e) => {
+              const value = e.target.value;
+              warn(validText(value, limit) ? 0 : limit);
+              setDraft(value);
+            }}
             autoComplete="off"
-            placeholder="Tuloy po! …"
+            placeholder={t.welcomeExample}
           />
           <div className="flex items-center justify-between">
             <Button variant="ghost" onClick={() => setDraft("")}>
-              Use default
+              {t.default}
             </Button>
             <small id="welcome-count">
-              {draft.length} / {limit}
+              {number(lengthOf(draft))} / {number(limit)}
             </small>
           </div>
           <div className={styles.notes}>
             <Button variant="outline" onClick={() => setDraft(undefined)}>
-              Cancel
+              {t.cancel}
             </Button>
             <Button
+              disabled={!validText(draft, limit)}
               onClick={() => {
                 applyWelcome(draft.trim());
                 setDraft(undefined);
               }}
             >
-              Apply to preview
+              {t.apply}
             </Button>
           </div>
           <Greeting text={draft.trim()} signature={nickname} />
@@ -147,25 +148,31 @@ export function Porch({
                 change({ keeper: { ...keeper, visible: e.target.checked } })
               }
             />
-            Show Keeper · Decorative preview
+            {t.show}
           </label>
           <div className={styles.options}>
             <label className="block">
-              Keeper name
+              {t.nickname}
               <Input
                 type="text"
-                placeholder="Optional"
+                placeholder={t.optional}
                 className="block h-11"
                 autoComplete="off"
                 spellCheck={false}
-                maxLength={24}
+
                 value={keeperName}
-                onChange={(event) => rename(event.target.value)}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (validText(value, limits.keeper)) {
+                    rename(value);
+                    warn(0);
+                  } else warn(limits.keeper);
+                }}
               />
             </label>
             {fields.map((k) => (
               <label key={k}>
-                {labels[k]}
+                {t[k]}
                 <select
                   value={keeper[k]}
                   onChange={(e) => {
@@ -174,7 +181,9 @@ export function Porch({
                   }}
                 >
                   {Object.keys(presets[k]).map((v) => (
-                    <option key={v}>{v}</option>
+                    <option key={v} value={v}>
+                      {t[v as keyof typeof t]}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -184,7 +193,7 @@ export function Porch({
             className="mt-3 w-full"
             onClick={() => change({ visit: "house" })}
           >
-            Return to porch
+            {t.porch}
           </Button>
         </>
       ) : (
@@ -195,21 +204,20 @@ export function Porch({
               aria-pressed={!calendar}
               onClick={() => setCalendar(false)}
             >
-              Welcome note
+              {t.welcome}
             </Button>
             <Button
               variant={calendar ? "default" : "outline"}
               aria-pressed={calendar}
               onClick={() => setCalendar(true)}
             >
-              Calendar
+              {t.calendar}
             </Button>
           </div>
           <div aria-live="polite">
             {calendar ? (
               <p className="my-3">
-                The door stays sealed. Only the garden owner can open memories
-                on {reveal}.
+                <Schedule label="door" />
               </p>
             ) : (
               <Greeting text={welcome} signature={nickname} />
@@ -221,7 +229,7 @@ export function Porch({
               variant="outline"
               onClick={() => setDraft(welcome)}
             >
-              Edit welcome note
+              {t.edit}
             </Button>
           )}
           <div className={styles.notes}>
@@ -230,27 +238,24 @@ export function Porch({
               aria-pressed={lit}
               onClick={() => change({ lit: !lit })}
             >
-              Lantern {lit ? "on" : "off"}
+              {lit ? t.lit : t.dark}
             </Button>
             <Button
               variant="outline"
               onClick={() => change({ chime: chime + 1 })}
             >
-              Wind chime
+              {t.chime}
             </Button>
           </div>
           <span role="status" className="block pt-3 text-center empty:hidden">
-            {chime > 0 &&
-              (chime % 2
-                ? "A little breeze stirs the chime."
-                : "The chime catches the light.")}
+            {chime > 0 && (chime % 2 ? t.breeze : t.shine)}
           </span>
           <Button
             className="mt-3 w-full"
             onClick={() => change({ visit: "keeper" })}
           >
             <span className="wrap-anywhere">
-              Garden Keeper
+              {t.keeper}
               {nickname && (
                 <>
                   {" "}
@@ -262,7 +267,8 @@ export function Porch({
         </>
       )}
       <small className="mt-2 block text-center">
-        {simple ? "Simple view · " : ""}Preview only · Nothing is saved
+        {simple ? t.simple + " · " : ""}
+        {t.temporary}
       </small>
     </dialog>
   );

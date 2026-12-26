@@ -366,7 +366,12 @@ test("welcome edits stay local, follow the Keeper name and restore the default",
   await button(page, "Visit bahay kubo").click();
   await edit.click();
   await input.fill("x".repeat(301));
-  await expect(input).toHaveValue("x".repeat(300));
+  await expect(input).toHaveValue("x".repeat(301));
+  await expect(apply).toBeDisabled();
+  await expect(page.locator("dialog").getByRole("alert")).toBeVisible();
+  await input.fill("🌸".repeat(300));
+  await expect(input).toHaveValue("🌸".repeat(300));
+  await expect(apply).toBeEnabled();
   await expect(page.getByText("300 / 300")).toBeVisible();
   await input.fill("TuloySample <b>hello</b>");
   await apply.click();

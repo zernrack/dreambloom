@@ -30,7 +30,7 @@ Tagline: Let your words bloom.
 - Support signed or anonymous contributions. Do not require guests to upload anything.
 - Keep garden links shareable while separating public identifiers from private owner credentials.
 - Enforce ownership verification and New Year's Day message restrictions on the server. Only authorized owners may read unlocked messages.
-- For the initial 2027 season, default to January 1, 2027, at midnight in Asia/Manila. Keep the reveal instant configurable, store it in UTC, and compare it with trusted server time.
+- Resolve January 1 midnight per garden using its IANA zone and season. Store one UTC instant, never silently reschedule, and enforce access with trusted server time and verified ownership. Asia/Manila is the 2027 demo only.
 - Keep previews honest. Do not present unfinished functionality, simulated submissions, or placeholder data as operational.
 - Do not introduce uploads, albums, traditional user accounts, separate mailboxes, wishing ponds, social feeds, direct messaging, real-time multiplayer, payments, controllable players, or unrelated game mechanics within the MVP.
 - The bahay kubo, decorative Garden Keeper and environmental reactions support planting. Never imply online presence, grant access through scenery or add farming, progression, multiplayer or profile requirements.
@@ -81,7 +81,8 @@ Tagline: Let your words bloom.
 
 - Preserve the existing Next.js fallback, vinext, Vite, Cloudflare Workers, and deployment configurations.
 - Use Neon PostgreSQL with Drizzle ORM and the Neon serverless HTTP driver for standard persistent application queries. Use an appropriate transaction strategy when multi-step writes require atomicity.
-- Use separate development, preview, and production database credentials. Never fall back to production or access production databases during development or testing.
+- Use only Neon development and production. Pin the direct development endpoint independently and isolate test schemas within development. Never use production for development, testing or previews. Previews remain database-free.
+- Default to English. Use typed English and Filipino dictionaries, locale-aware number and date formatting and Unicode code-point limits. Preserve authored text. Keep locale, visitor zone and garden schedule independent. Never require IP lookup. Include locale in shared keys for localized responses. See `docs/architecture/internationalization.md` and `docs/architecture/data-model.md`.
 - Keep builds independent of live database access. Use version-controlled migrations, review generated SQL, and never rewrite previously applied migrations.
 - Use database constraints and appropriate indexes to enforce integrity and support actual query patterns. Design retryable writes to avoid duplicate contributions.
 - Neon PostgreSQL remains authoritative. Cloudflare Workers KV is approved only for the vinext persistent cache adapter and explicitly reviewed, non-sensitive public data. Treat it as disposable and eventually consistent. Isolate development, preview, and production namespaces with no production fallback.

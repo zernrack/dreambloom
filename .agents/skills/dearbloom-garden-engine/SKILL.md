@@ -1,6 +1,6 @@
 ---
 name: dearbloom-garden-engine
-description: Implement and review Dearbloom's interactive 3D Three.js and React Three Fiber memory garden, including client-side renderer lifecycle, interactive landmarks, Garden Keeper presets and behaviors, original flower models, themes, deterministic flower placement, planting feedback, hit testing, touch and keyboard access, mobile performance, cleanup, fallback views, and private/public scene boundaries. Use for garden scenes, flower rendering, animations, resizing, interaction or performance bugs, and Task 3 or later garden tasks.
+description: Implement and review Dearbloom's interactive 3D Three.js and React Three Fiber memory garden, including client-side renderer lifecycle, interactive landmarks, Garden Keeper presets and behaviors, original flower models, themes, deterministic flower placement, planting feedback, hit testing, touch and keyboard access, mobile performance, cleanup, fallback views, and private/public scene boundaries. Use for garden scenes, flower rendering, animations, resizing, interaction or performance bugs, and Task 3 or later garden tasks. Keep localized UI independent of stored layout keys.
 ---
 
 # Dearbloom Garden Engine

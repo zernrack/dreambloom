@@ -4,7 +4,7 @@
 
 Read AGENTS.md, assigned task, garden and ownership contracts, access control, server selectors/services, installed framework docs and current tests. Use `dearbloom-access-control` for owner authorization and `dearbloom-quality-gate` before handoff. Use `dearbloom-art-direction` and Lavish for significant reveal UI/UX changes when available.
 
-For the initial season, the default is January 1, 2027, 00:00 Asia/Manila (December 31, 2026, 16:00 UTC). Resolve a configured local time and IANA timezone into an unambiguous server-side UTC instant; don't scatter date literals through UI or assume the viewer's timezone. Preserve an existing configurable schedule. If a timezone/date feature is requested, validate supported zones, resolve ambiguous/nonexistent local times according to a documented policy, and test conversion. Do not automatically change existing gardens' stored reveal times.
+For the fictional demonstration, the default is January 1, 2027, 00:00 Asia/Manila (December 31, 2026, 16:00 UTC). Resolve a configured local time and IANA timezone into an unambiguous server-side UTC instant; don't scatter date literals through UI or assume the viewer's timezone. Preserve an existing configurable schedule. If a timezone/date feature is requested, validate supported zones, resolve ambiguous/nonexistent local times according to a documented policy, and test conversion. Do not automatically change existing gardens' stored reveal times.
 
 ## Enforce a single trusted reveal rule
 
@@ -27,7 +27,7 @@ Use the installed framework's time/serialization APIs. Confirm timezone display 
 
 ## Single source of truth
 
-The shared baseline records the approved initial default; use the persisted UTC reveal instant and trusted server clock as the actual source of truth. Do not duplicate date literals in views or use a client countdown as access control. Link feature-specific implementation decisions to `docs/security/privacy-boundaries.md` and `docs/security/reveal-policy.md` when established.
+The shared baseline records the demo fixture; use the persisted UTC reveal instant and trusted server clock as the actual source of truth. Do not duplicate date literals in views or use a client countdown as access control. Link feature-specific implementation decisions to `docs/security/privacy-boundaries.md` and `docs/security/reveal-policy.md` when established.
 
 ## Shared cache policy
 
@@ -39,3 +39,7 @@ Any future 3D opening animation is presentation only. The server must authorize 
 ## Living garden
 
 The door, calendar, lighting and Keeper reactions are presentation only. Only server-verified ownership, trusted time and authoritative reveal records permit reads. Keep private text out of scenes and shared caches.
+
+## International gardens
+
+Resolve January 1 on the server. Reject ambiguous or skipped midnight. Show localized countdown units and visitor-local equivalents of one stored instant. Follow `docs/security/reveal-policy.md`.

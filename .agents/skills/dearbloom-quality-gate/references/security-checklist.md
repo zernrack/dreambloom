@@ -26,3 +26,7 @@ Allowlist 3D visual DTOs. Inspect meshes, hit targets, labels and diagnostics fo
 ## Living garden
 
 Reject extra identity properties in appearance. The fictional welcome note, door, calendar and decorative Keeper convey neither ownership nor online status. Inspect scene props for private fields and verify local-only preview behavior.
+
+## International gardens
+
+Reject missing or mismatched development pins. No production access in testing. Check private DTO omissions, locale isolation across cached responses and absence of visitor-specific timestamps in the server shell.

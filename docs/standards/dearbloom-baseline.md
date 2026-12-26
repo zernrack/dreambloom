@@ -9,7 +9,9 @@ This document records the agreed project constraints for the six local Dearbloom
 - Garden creation and guest participation are account-free. Verified email is optional owner recovery only.
 - Text-only contributions can be signed or anonymous. No image/video uploads, separate mailboxes, ponds, social feeds, direct messaging, real-time multiplayer or payments in the MVP.
 - Six initial flower choices: rose, sunflower, tulip, sampaguita, lavender and daisy.
-- Initial reveal default: January 1, 2027, 00:00 Asia/Manila, equivalent to December 31, 2026, 16:00 UTC. Store an authoritative configurable UTC timestamp for each garden. Never change existing scheduled instants silently.
+- Resolve January 1 midnight per garden using its IANA zone and season. Store one UTC instant, never silently reschedule, and enforce access with trusted server time and verified ownership. Asia/Manila is the 2027 demo only.
+- Use only Neon development and production. Pin the direct development endpoint independently and isolate test schemas within development. Never use production for development, testing or previews. Previews remain database-free.
+- Default to English. Use typed English and Filipino dictionaries, locale-aware number and date formatting and Unicode code-point limits. Preserve authored text. Keep locale, visitor zone and garden schedule independent. Never require IP lookup. Include locale in shared keys for localized responses.
 - A public invite ID is not a private credential. Only the verified, authorized garden owner may read their message contents after the reveal. Before reveal, private text is inaccessible even to the owner. Public access remains restricted to approved visual data afterward.
 
 ## Architecture and privacy boundaries
@@ -40,10 +42,11 @@ Create/update the following only when the relevant task establishes the decision
 | `docs/architecture/cache-policy.md` | KV scope, isolation, data boundaries, deployment and verification | Task 2.1 |
 | `docs/architecture/system-architecture.md` | Actual architecture and boundaries; distinguish planned from implemented | Tasks 3–4 and later |
 | `docs/architecture/garden-engine.md` | Renderer lifecycle, model and placement decisions | Task 3.2 |
-| `docs/architecture/data-model.md` | Approved schema, migration and public DTO contracts | Task 4 |
+| `docs/architecture/data-model.md` | Internal schema, migration and public DTO contracts | Task 4 development |
+| `docs/architecture/internationalization.md` | Language and formatting | Task 4 |
 | `docs/security/privacy-boundaries.md` | Feature-specific data allowlists and visibility rules | Tasks 4–8 and later |
 | `docs/security/ownership-and-recovery.md` | Approved session/recovery lifecycle | Tasks 5 and 10 |
-| `docs/security/reveal-policy.md` | Actual server reveal behavior and boundary tests | Task 8 |
+| `docs/security/reveal-policy.md` | Schedule and future authorization boundary tests | Tasks 4 and 8 |
 | `docs/design/social-image-templates.md` | Accepted share image composition and safe fields | Task 9 |
 
 Current AGENTS.md owns project-level instructions and tool routing. Each SKILL.md owns task workflow; its references own specialized guidance. Shared documentation and existing code should agree; when they do not, surface the discrepancy and update the authoritative source only within scope. Use the installed `lavish` skill (CLI `lavish-axi`) for significant UI/UX when available and `gh-axi` for authorized GitHub operations. Local tool versions and actual verification evidence remain authoritative.

@@ -79,7 +79,6 @@ export function plant(
     return garden;
   return { ...garden, [spot]: flower };
 }
-export const reveal = "January 1, 2027 at midnight in Manila";
 
 // Normalized plan retained for stable keys and the illustrated fallback.
 export type Point = { x: number; y: number };

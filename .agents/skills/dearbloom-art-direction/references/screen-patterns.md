@@ -30,3 +30,7 @@ Keep garden controls in readable DOM type above the 3D view. Review occlusion at
 ## Living garden
 
 Use a contextual porch visit with a visible return. Keep the character clear of foreground plants during editing. Respect reduced motion and offer equivalent text and keyboard actions.
+
+## International gardens
+
+Match the native language selector on landing and in the area menu. Verify breathing room around the arrow, 44px controls, longer labels, localized accessible names, counts and both timezones. See `docs/architecture/internationalization.md`.

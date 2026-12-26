@@ -1,3 +1,5 @@
+import { useLanguage } from "@/lib/i18n/client";
+import { limits, validText } from "@/lib/text";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,15 +20,14 @@ export function Compose({
   flower: Species;
   confirm: () => void;
 }) {
+  const { t, message } = useLanguage();
+  const [over, setOver] = useState(0);
   const [signed, setSigned] = useState(false);
   const [error, setError] = useState<"message" | "signature">();
   return (
     <>
-      <DialogTitle>Plant a {flower}</DialogTitle>
-      <DialogDescription>
-        Try a fictional note. This preview discards your words and name without
-        sending them.
-      </DialogDescription>
+      <DialogTitle>{message("compose", { flower: t[flower] })}</DialogTitle>
+      <DialogDescription>{t.discard}</DialogDescription>
       <form
         autoComplete="off"
         noValidate
@@ -38,7 +39,10 @@ export function Compose({
             : (["message"] as const)) {
             const field = form.elements.namedItem(key) as
               HTMLTextAreaElement | HTMLInputElement;
-            if (!field.value.trim() || field.value.length > field.maxLength) {
+            const limit = key === "message" ? limits.message : limits.sender;
+            const invalid = !validText(field.value, limit);
+            if (!field.value.trim() || invalid) {
+              setOver(invalid ? limit : 0);
               setError(key);
               field.focus();
               return;
@@ -50,23 +54,21 @@ export function Compose({
       >
         <FieldGroup>
           <Field data-invalid={error === "message"}>
-            <FieldLabel htmlFor="message">
-              Your message (up to 500 characters)
-            </FieldLabel>
+            <FieldLabel htmlFor="message">{t.message}</FieldLabel>
             <Textarea
               id="message"
               name="message"
               required
-              maxLength={500}
+
               spellCheck={false}
               aria-invalid={error === "message"}
               aria-describedby={error === "message" ? "note-error" : undefined}
-              placeholder="I still remember…"
+              placeholder={t.remember}
               onChange={() => setError(undefined)}
             />
             {error === "message" ? (
               <FieldError id="note-error">
-                Write a few words before planting.
+                {over ? message("tooLong", { n: over }) : t.missing}
               </FieldError>
             ) : null}
           </Field>
@@ -80,16 +82,16 @@ export function Compose({
                 setError(undefined);
               }}
             />
-            Sign my note {signed ? "" : "(currently anonymous)"}
+            {t.sign} {signed ? "" : t.anon}
           </label>
           {signed ? (
             <Field data-invalid={error === "signature"}>
-              <FieldLabel htmlFor="signature">Your name</FieldLabel>
+              <FieldLabel htmlFor="signature">{t.name}</FieldLabel>
               <Input
                 id="signature"
                 name="signature"
                 required
-                maxLength={48}
+
                 spellCheck={false}
                 aria-invalid={error === "signature"}
                 aria-describedby={
@@ -99,12 +101,12 @@ export function Compose({
               />
               {error === "signature" ? (
                 <FieldError id="name-error">
-                  Add a name or leave your note anonymous.
+                  {over ? message("tooLong", { n: over }) : t.signature}
                 </FieldError>
               ) : null}
             </Field>
           ) : null}
-          <Button type="submit">Plant in preview</Button>
+          <Button type="submit">{t.confirm}</Button>
         </FieldGroup>
       </form>
     </>

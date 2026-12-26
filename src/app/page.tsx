@@ -1,14 +1,22 @@
+"use client";
+import {
+  useDocumentLanguage,
+  Language,
+  Schedule,
+  useLanguage,
+} from "@/lib/i18n/client";
 import Link from "next/link";
 import { PixelIcon } from "@/components/pixel-icon";
 import { Button } from "@/components/ui/button";
 import styles from "./home.module.css";
 
 function Explore() {
+  const { t, suffix } = useLanguage();
   return (
     <Button size="lg" asChild>
-      <Link href="/preview/garden" prefetch={false}>
+      <Link href={"/preview/garden" + suffix} prefetch={false}>
         <PixelIcon name="sprout" aria-hidden data-icon="inline-start" />
-        Explore the garden
+        {t.explore}
         <PixelIcon name="arrow" aria-hidden data-icon="inline-end" />
       </Link>
     </Button>
@@ -16,48 +24,41 @@ function Explore() {
 }
 
 export default function Home() {
+  useDocumentLanguage(false);
+  const { t } = useLanguage();
   return (
     <main className="flex flex-col text-center">
       <section className={styles.dawn}>
         <div className={styles.wordmark} translate="no">
           Dearbloom
         </div>
+        <div className="mt-3 sm:absolute sm:top-4 sm:right-6">
+          <Language />
+        </div>
         <h1>
-          Let your words <br />
-          <em>bloom.</em>
+          {t.first} <br />
+          <em>{t.bloom}</em>
         </h1>
-        <p>
-          A memory garden where loved ones plant notes for you to open on New
-          Year’s Day.
-        </p>
+        <p>{t.intro}</p>
         <Explore />
         <a
           href="#how"
           className="mt-2 inline-flex min-h-11 items-center gap-1 font-semibold underline-offset-4 hover:underline"
         >
-          How it works <PixelIcon name="down" size={18} aria-hidden />
+          {t.how} <PixelIcon name="down" size={18} aria-hidden />
         </a>
       </section>
       <section
         id="how"
         className="mx-auto flex max-w-5xl flex-col items-center gap-9 px-6 py-16 sm:py-24"
       >
-        <h2 className="text-4xl sm:text-5xl">How Dearbloom works</h2>
+        <h2 className="text-4xl sm:text-5xl">{t.guide}</h2>
         <ol className={`${styles.steps} grid gap-8 sm:grid-cols-3`}>
           {(
             [
-              [
-                "Share your garden",
-                "Invite loved ones with a link. No one needs an account.",
-              ],
-              [
-                "Plant a note",
-                "Each guest picks a flower and leaves a sealed message, signed or anonymous.",
-              ],
-              [
-                "Open the flowers",
-                "Only you can read the notes, starting January 1, 2027 at midnight in Manila.",
-              ],
+              [t.share, t.invite],
+              [t.plantNote, t.guests],
+              [t.open, <Schedule key="schedule" label="owner" />],
             ] as const
           ).map(([title, copy]) => (
             <li key={title} className="flex flex-col items-center gap-3">
@@ -67,9 +68,7 @@ export default function Home() {
           ))}
         </ol>
         <Explore />
-        <p className="text-sm text-muted-foreground">
-          Preview only. Garden creation is coming later.
-        </p>
+        <p className="text-sm text-muted-foreground">{t.coming}</p>
       </section>
     </main>
   );

@@ -15,3 +15,7 @@ Build invite metadata from explicitly public fields; never serialize entire gard
 ## Shared cache policy
 
 Only deterministic allowlisted public metadata and public assets qualify for cache review. Invalidate affected previews after authorized changes commit. Revealed messages remain private unless the authorized owner explicitly selects an export. That export remains outside shared caches. See `docs/architecture/cache-policy.md`.
+
+## International gardens
+
+For future localized public images and metadata, key shared output by locale and format the stored instant in the garden zone. Preserve approved user text. Never use private content or viewer-specific time in shared previews.

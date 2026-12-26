@@ -38,3 +38,7 @@ Exercise actual WebGL orbit, zoom, raycasting, validated XZ placement, context l
 ## Living garden
 
 Exercise WebGL and simple-view porch access, camera restore, lantern, chime, Keeper visibility and presets, planting celebration and animation cleanup. Check nine areas, all 200 roots, six samples, 194 vacancies, full-area navigation, obstruction and device costs.
+
+## International gardens
+
+Run db:check and review generated SQL. On verified development only run test:integration in an isolated schema. Test uniqueness, concurrent claims, replay and batch rollback. Cover fractional offsets, regional boundaries, dictionary keys and placeholders, plurals, Unicode limits, switching languages and mobile fit.

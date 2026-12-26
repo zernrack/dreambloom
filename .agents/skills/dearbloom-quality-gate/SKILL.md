@@ -1,6 +1,6 @@
 ---
 name: dearbloom-quality-gate
-description: Validate Dearbloom application changes before handoff using sequential Bun lint, formatting, Vitest, Playwright, Next.js and vinext builds, type checking, security and privacy checks, Neon environment isolation, mobile rendering verification, and authorized GH AXI pull request and CI workflows. Use for every Dearbloom application code change, regression investigation, release-readiness review, or task delivery.
+description: Validate Dearbloom application changes before handoff using sequential Bun lint, formatting, Vitest, Playwright, Next.js and vinext builds, type checking, security and privacy checks, Neon environment isolation, mobile rendering verification, and authorized GH AXI pull request and CI workflows. Use for every Dearbloom application code change, regression investigation, release-readiness review, or task delivery. Verify schema, timezone and translation changes.
 ---
 
 # Dearbloom Quality Gate

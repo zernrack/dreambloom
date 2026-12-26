@@ -81,3 +81,7 @@ See [Git connection](https://developers.cloudflare.com/workers/ci-cd/builds/), [
 - Run `bun run deploy:vinext --dry-run` for the static adapter preflight and `bunx cf previews deploy --preview-name task-2 --dry-run` for CLI argument validation. Neither deploys or builds. Run `bunx cf deploy --dry-run --no-provision` for a delegated local build and binding summary.
 - Run `bun run start:vinext`. Repeat GETs to both routes with distinct synthetic cookies, first normally and then with the `RSC: 1` header on the same URLs. Inspect status, body, headers and local KV. Use `bunx cf kv keys list --local --namespace-id VINEXT_KV_CACHE` only on the local simulator. The reviewed build returned public HTML and RSC without the cookie markers and left no local cache entries. No route-level hit is claimed.
 - A separate disposable Miniflare test used the installed adapter factory with synthetic public entries. It confirmed miss, hit, 30-day storage TTL, stale and hard-expired reads, immediate tag invalidation and skipped writes for zero revalidation. No private test route was added. Local checks cannot demonstrate global convergence, future authorization, deployed bindings or live CI permissions.
+
+## Language isolation
+
+Both public routes use the same English shell for all language choices. [Client formatting](internationalization.md) reads the URL and visitor zone after hydration. Future localized public rendering must key every response and derived entry by validated locale. Never share a personalized time display or authorization decision.

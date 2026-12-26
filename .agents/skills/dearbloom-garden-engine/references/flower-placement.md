@@ -25,3 +25,7 @@ Use the versioned XZ plan in [the garden contract](../../../../docs/architecture
 ## Living garden
 
 Preserve plan v4 across nine areas with 200 locations. Keep paths behind the last row, test full-area navigation and never let scenery consume a planting tap.
+
+## International gardens
+
+Persist layout version, numeric area and stable local spot. Neon uniqueness arbitrates concurrent claims. Never persist translated labels or screen coordinates. Start real gardens empty.

@@ -26,3 +26,7 @@ A 3D visual ID and raycast hit identify only a public object. Neither grants acc
 ## Living garden
 
 A Garden Keeper preset is public decoration, never an owner credential or presence signal. A porch visit grants no private access. Require separate server authorization for future edits and allow only explicitly public greeting content.
+
+## International gardens
+
+Keep public projections separate from private messages and future account-free credential digests. Locale grants no access. Bind ownership atomically during future creation. Use only pinned development resources and isolated test schemas outside production. Follow `docs/security/privacy-boundaries.md`.
