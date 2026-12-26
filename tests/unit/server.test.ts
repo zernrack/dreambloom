@@ -13,7 +13,8 @@ vi.mock("drizzle-orm/neon-http", () => ({ drizzle: vi.fn(() => "database") }));
 const development = {
   APP_ENV: "development",
   APP_URL: "http://localhost:3001",
-  DATABASE_URL: "postgresql://tester@dev.invalid/dearbloom",
+  DATABASE_URL:
+    "postgresql://tester@ep-example.test.neon.tech/dearbloom?sslmode=require",
 };
 
 afterEach(() => {
@@ -55,10 +56,25 @@ it.each(["development", "preview"])(
 );
 
 it("passes each runtime's own HTTP client to Drizzle", () => {
-  expect(createDb(development)).toBe("database");
+  const NEON_DEVELOPMENT_HOST = "ep-example.test.neon.tech";
+  expect(() => createDb(development)).toThrow(/NEON_DEVELOPMENT_HOST/);
+  expect(createDb({ ...development, NEON_DEVELOPMENT_HOST })).toBe("database");
   expect(neon).toHaveBeenCalledWith(development.DATABASE_URL);
-  const preview = "postgres://tester@preview.invalid/dearbloom";
-  createDb({ ...development, APP_ENV: "preview", DATABASE_URL: preview });
+  const preview =
+    "postgres://tester@ep-example.test.neon.tech/preview?sslmode=require";
+  expect(() =>
+    createDb({
+      ...development,
+      APP_ENV: "preview",
+      NEON_DEVELOPMENT_HOST: "ep-other.test.neon.tech",
+    }),
+  ).toThrow();
+  createDb({
+    ...development,
+    NEON_DEVELOPMENT_HOST,
+    APP_ENV: "preview",
+    DATABASE_URL: preview,
+  });
   expect(neon).toHaveBeenLastCalledWith(preview);
   expect(drizzle).toHaveBeenCalledWith("http-client");
 });
