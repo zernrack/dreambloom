@@ -1,4 +1,11 @@
 "use client";
+import {
+  useDocumentLanguage,
+  Language,
+  Schedule,
+  useLanguage,
+} from "@/lib/i18n/client";
+import { demoSchedule, formatInstant } from "@/lib/schedule";
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { PixelIcon } from "@/components/pixel-icon";
@@ -18,9 +25,7 @@ import {
   initial,
   clearing,
   sceneFlowers,
-  meanings,
   plant,
-  reveal,
   species,
   clearings,
   capacity,
@@ -48,6 +53,9 @@ function useReady() {
 }
 type Panel = "areas" | "choose" | "list" | "compose" | "sealed" | "reset";
 export function Garden() {
+  useDocumentLanguage(true);
+  const { locale, t, suffix, message, one } = useLanguage();
+  const areaLabel = (id: number) => t[("area" + id) as keyof typeof t];
   const [sanctuary, setSanctuary] = useState(initialSanctuary);
   function enter(visit: Visit) {
     if (!selection && !panel && !area)
@@ -68,7 +76,14 @@ export function Garden() {
   const [inspected, setInspected] = useState<number>();
   const viewed = inspected === undefined ? undefined : flowers[inspected];
   const [paused, setPaused] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<
+    "" | "ring" | "taken" | "restored" | Species
+  >("");
+  const status =
+    notice &&
+    (species.includes(notice as Species)
+      ? message("planted", { flower: t[notice] })
+      : t[notice]);
   const [newSpot, setNewSpot] = useState<number>();
   const reduced = useSyncExternalStore(
     watchMotion,
@@ -94,7 +109,7 @@ export function Garden() {
       if (index >= 0) inspect(index);
       else if (selection) {
         setPosition(undefined);
-        setNotice("Choose a glowing ring on the grass.");
+        setNotice("ring");
       } else setInspected(undefined);
     },
     highlight: inspected?.toString(),
@@ -140,32 +155,41 @@ export function Garden() {
     const next = plant(flowers, position, selection, area);
     cancel();
     if (next === flowers) {
-      setNotice("That spot is taken. Choose another.");
+      setNotice("taken");
       return;
     }
     setGarden({ ...garden, [area]: next });
     setNewSpot(position);
-    setNotice(`${selection} planted in preview. Note discarded.`);
+    setNotice(selection);
     center(position);
   }
   function spotLabel(index: number) {
-    return `Spot ${index + 1} · ${flowers[index] ? flowers[index] + " · sealed" : "available"}`;
+    const f = flowers[index];
+    return (
+      message("spot", { n: index + 1 }) +
+      " · " +
+      (f ? t[f] + " · " + t.sealed : t.available)
+    );
   }
   const hint = selection
-    ? notice ||
+    ? status ||
       (position === undefined
-        ? `Tap a ring for your ${selection}.`
-        : `${selection} · Spot ${position + 1} · Preview`)
-    : notice ||
+        ? message("tap", { flower: t[selection] })
+        : t[selection] +
+          " · " +
+          message("spot", { n: position + 1 }) +
+          " · " +
+          t.preview)
+    : status ||
       (full
-        ? "All spots filled. Reset to try again."
+        ? t.allFull
         : localFull
-          ? "This area is full."
+          ? t.areaFull
           : localCount === 0
-            ? "Plant the first flower here."
+            ? t.firstPlant
             : mode === "fallback"
-              ? "Drag to explore or tap a flower."
-              : "Drag to turn or tap a flower.");
+              ? t.drag
+              : t.turn);
   return (
     <main
       className={styles.garden}
@@ -179,44 +203,50 @@ export function Garden() {
       <div className={styles.header}>
         <div className="flex items-center justify-between gap-2">
           <Button variant="secondary" size="icon" asChild>
-            <Link href="/" aria-label="Back to Dearbloom">
+            <Link href={"/" + suffix} aria-label={t.backHome}>
               <PixelIcon name="back" aria-hidden />
             </Link>
           </Button>
           <h1 className="flex flex-col text-center text-xl sm:text-3xl">
             <button
               className={styles.area}
-              aria-label={`Change garden area · ${current.name}`}
+              aria-label={`${t.changeArea} · ${areaLabel(area)}`}
               aria-haspopup="dialog"
               onClick={() => setPanel("areas")}
             >
-              {current.name} <span aria-hidden>▾</span>
+              {areaLabel(area)} <span aria-hidden>▾</span>
             </button>
             <span
               className="font-sans text-sm font-semibold tracking-normal"
               aria-live="polite"
             >
-              {count} flowers total · {localCount} here
+              {message(one(count) ? "totalOne" : "totalMany", {
+                n: count,
+                here: localCount,
+              })}
             </span>
           </h1>
           <Button
             variant="secondary"
             size="icon"
-            aria-label="Reset preview"
-            title="Reset preview"
+            aria-label={t.reset}
+            title={t.reset}
             onClick={() => setPanel("reset")}
           >
             <PixelIcon name="reset" aria-hidden />
           </Button>
         </div>
-        <p>Opens January 1, 2027 · Midnight in Manila</p>
+        <p>
+          {formatInstant(demoSchedule.instant, demoSchedule.zone, locale)} ·{" "}
+          {demoSchedule.zone}
+        </p>
       </div>
 
       <div
         ref={viewport}
         className={styles.camera}
         role="region"
-        aria-label="Garden clearing"
+        aria-label={t.garden}
         tabIndex={0}
         onKeyDown={(e) => {
           if (e.target !== e.currentTarget) return;
@@ -299,10 +329,10 @@ export function Garden() {
       </div>
       <div className={styles.load} aria-live="polite">
         {mode === "loading" ? (
-          "Lighting the garden…"
+          t.loading
         ) : mode === "fallback" ? (
           <Button variant="secondary" onClick={retry}>
-            Simple view · Retry
+            {t.retry}
           </Button>
         ) : null}
       </div>
@@ -311,8 +341,8 @@ export function Garden() {
           <Button
             size="icon"
             variant="secondary"
-            aria-label="Rotate garden"
-            title="Rotate garden"
+            aria-label={t.rotate}
+            title={t.rotate}
             onClick={() => {
               const yaw = Number(viewport.current?.dataset.yaw);
               controls.current?.turn?.(yaw >= 0.8 ? 340 : -85, 0);
@@ -324,8 +354,8 @@ export function Garden() {
         <Button
           size="icon"
           variant="secondary"
-          title="Zoom in"
-          aria-label="Zoom in"
+          title={t.zoomIn}
+          aria-label={t.zoomIn}
           onClick={() => controls.current?.zoom(1.25)}
         >
           <PixelIcon name="plus" aria-hidden />
@@ -333,8 +363,8 @@ export function Garden() {
         <Button
           size="icon"
           variant="secondary"
-          title="Zoom out"
-          aria-label="Zoom out"
+          title={t.zoomOut}
+          aria-label={t.zoomOut}
           onClick={() => controls.current?.zoom(0.8)}
         >
           <PixelIcon name="minus" aria-hidden />
@@ -342,8 +372,8 @@ export function Garden() {
         <Button
           size="icon"
           variant="secondary"
-          title="Recenter"
-          aria-label="Recenter garden"
+          title={t.center}
+          aria-label={t.center}
           onClick={() => center()}
         >
           <PixelIcon name="center" aria-hidden />
@@ -352,8 +382,8 @@ export function Garden() {
           size="icon"
           className="motion-reduce:hidden"
           variant="secondary"
-          title={paused ? "Resume motion" : "Pause motion"}
-          aria-label={paused ? "Resume motion" : "Pause motion"}
+          title={paused ? t.resume : t.pause}
+          aria-label={paused ? t.resume : t.pause}
           onClick={() => setPaused(!paused)}
         >
           {paused ? (
@@ -369,8 +399,8 @@ export function Garden() {
           <Button
             size="icon"
             variant="secondary"
-            title="List spots"
-            aria-label="List spots"
+            title={t.list}
+            aria-label={t.list}
             onClick={() => setPanel("list")}
           >
             <PixelIcon name="list" aria-hidden />
@@ -394,22 +424,22 @@ export function Garden() {
           >
             <PixelIcon name="sprout" aria-hidden data-icon="inline-start" />
             {full
-              ? "Reset preview"
+              ? t.reset
               : localFull
-                ? "Next area"
+                ? t.next
                 : !selection
-                  ? "Plant a flower"
+                  ? t.plant
                   : position === undefined
-                    ? "Change flower"
-                    : "Write a note"}
+                    ? t.change
+                    : t.write}
           </Button>
           {!selection && area === 0 && (
             <Button
               variant="secondary"
               size="icon"
               ref={entrance}
-              aria-label="Visit bahay kubo"
-              title="Visit bahay kubo"
+              aria-label={t.visit}
+              title={t.visit}
               onClick={() => enter("house")}
             >
               <PixelIcon name="house" />
@@ -417,11 +447,11 @@ export function Garden() {
           )}
           {selection ? (
             <Button variant="secondary" onClick={cancel}>
-              Cancel
+              {t.cancel}
             </Button>
           ) : null}
         </div>
-        <small>Preview only · Nothing is sent or saved</small>
+        <small>{t.disclaimer}</small>
       </div>
       {sanctuary.visit && (
         <Porch
@@ -445,6 +475,7 @@ export function Garden() {
         }}
       >
         <DialogContent
+          closeLabel={t.close}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             action.current?.focus({ preventScroll: true });
@@ -452,13 +483,16 @@ export function Garden() {
         >
           {panel === "areas" && (
             <>
-              <DialogTitle>Choose a garden area</DialogTitle>
+              <DialogTitle>{t.areas}</DialogTitle>
+              <Language />
               <DialogDescription>
-                {capacity - count} open spots · {capacity} total. Notes stay
-                sealed.
+                {message(one(capacity - count) ? "vacantOne" : "vacantMany", {
+                  n: capacity - count,
+                  max: capacity,
+                })}
               </DialogDescription>
               <div className="grid gap-2">
-                {clearings.map(({ name, id }) => {
+                {clearings.map(({ id }) => {
                   const free = available(garden[id] ?? {}, id).length;
                   return (
                     <Button
@@ -468,8 +502,10 @@ export function Garden() {
                       className="justify-between"
                       onClick={() => visit(id)}
                     >
-                      {name}
-                      <span>{free ? free + " open" : "Full"}</span>
+                      {areaLabel(id)}
+                      <span>
+                        {free ? message("free", { n: free }) : t.full}
+                      </span>
                     </Button>
                   );
                 })}
@@ -478,14 +514,12 @@ export function Garden() {
           )}
           {panel === "choose" ? (
             <>
-              <DialogTitle>Choose a flower</DialogTitle>
-              <DialogDescription>
-                Follow a feeling or pick your favorite.
-              </DialogDescription>
+              <DialogTitle>{t.choose}</DialogTitle>
+              <DialogDescription>{t.favorite}</DialogDescription>
               <div className={styles.choices}>
                 {species.map((name) => (
                   <button
-                    key={name}
+                    key={t[name]}
                     onClick={() => {
                       setInspected(undefined);
                       setSelection(name);
@@ -494,8 +528,8 @@ export function Garden() {
                     }}
                   >
                     <PixelFlower flower={name} />
-                    <b>{name}</b>
-                    <span>{meanings[name]}</span>
+                    <b>{t[name]}</b>
+                    <span>{t[`meaning${name}`]}</span>
                   </button>
                 ))}
               </div>
@@ -503,10 +537,8 @@ export function Garden() {
           ) : null}
           {panel === "list" ? (
             <>
-              <DialogTitle>Garden spots</DialogTitle>
-              <DialogDescription>
-                Choose an open spot or inspect a sealed flower.
-              </DialogDescription>
+              <DialogTitle>{t.spots}</DialogTitle>
+              <DialogDescription>{t.inspect}</DialogDescription>
               <div className="grid gap-2">
                 {current.slots.map((i) => (
                   <Button key={i} variant="outline" onClick={() => inspect(i)}>
@@ -518,23 +550,19 @@ export function Garden() {
           ) : null}
           {panel === "sealed" && viewed ? (
             <>
-              <DialogTitle>{viewed}</DialogTitle>
+              <DialogTitle>{t[viewed]}</DialogTitle>
               <DialogDescription>
-                {selection
-                  ? "This spot is taken. Choose an open ring instead. "
-                  : ""}
-                Only the garden owner can open notes on {reveal}.
+                {selection ? t.occupied + " " : ""}
+                <Schedule label="onlyOwner" />
               </DialogDescription>
               <div className="flex flex-col items-center gap-3">
                 <PixelFlower flower={viewed} />
                 <span className="flex items-center gap-2 font-semibold">
                   <PixelIcon name="lock" aria-hidden size={18} />
-                  Message sealed
+                  {t.locked}
                 </span>
               </div>
-              <Button onClick={() => setPanel(undefined)}>
-                Back to garden
-              </Button>
+              <Button onClick={() => setPanel(undefined)}>{t.back}</Button>
             </>
           ) : null}
           {panel === "compose" && selection ? (
@@ -542,10 +570,8 @@ export function Garden() {
           ) : null}
           {panel === "reset" ? (
             <>
-              <DialogTitle>Reset preview?</DialogTitle>
-              <DialogDescription>
-                Return to the six sample flowers. This only changes the demo.
-              </DialogDescription>
+              <DialogTitle>{t.resetAsk}</DialogTitle>
+              <DialogDescription>{t.resetExplain}</DialogDescription>
               <Button
                 onClick={() => {
                   cancel();
@@ -557,10 +583,10 @@ export function Garden() {
                   setWelcome("");
                   setGarden({ 0: initial });
                   setNewSpot(undefined);
-                  setNotice("Preview reset to six sample flowers.");
+                  setNotice("restored");
                 }}
               >
-                Restore sample garden
+                {t.restore}
               </Button>
             </>
           ) : null}
