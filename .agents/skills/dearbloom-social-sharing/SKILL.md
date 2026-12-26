@@ -1,6 +1,6 @@
 ---
 name: dearbloom-social-sharing
-description: Design and implement privacy-safe social sharing for Dearbloom, including public garden invite URLs, native share and copy-link fallback, Open Graph metadata, story-ready Satori/Resvg images, accessible download flows, asset licensing and Cloudflare Workers compatibility. Use for share cards, previews, story exports, metadata, sharing bugs, and privacy review of generated images; not public message disclosure.
+description: Design and implement privacy-safe social sharing for Dearbloom, including public garden invite URLs, native share and copy-link fallback, Open Graph metadata, story-ready Satori/Resvg images, accessible download flows, asset licensing and Cloudflare Workers compatibility. Use for share cards, previews, story exports, metadata, sharing bugs, and privacy review of generated images; not public message disclosure. Review localized public metadata.
 ---
 
 # Dearbloom Social Sharing

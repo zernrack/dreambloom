@@ -19,3 +19,7 @@ Use an original 3D riverside clearing with low-poly botanical silhouettes, detai
 ## Living garden
 
 Frame the bahay kubo with warm capiz panes and bamboo. Use an original pixel-scale Keeper with a readable silhouette and culturally grounded details such as a woven salakot. Keep accents subordinate to flowers.
+
+## International gardens
+
+Preserve Filipino botanical identity across languages. Fit translated copy through wrapping and responsive spacing. Keep user text unchanged.

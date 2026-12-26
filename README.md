@@ -31,13 +31,13 @@ When adding database access, copy `.env.example` to `.dev.vars` for local Worker
 | APP_URL      | Public HTTP(S) origin for this instance, including its local port   |
 | DATABASE_URL | Private Neon PostgreSQL connection URL with user, host and database |
 
-Use a development branch and role locally, an isolated branch and role per preview, and production credentials exclusively in the production runtime. Keep production secrets out of development shells, builds, tests and preview environments. Verify the branch in Neon before assigning a secret. APP_ENV cannot establish which database a URL targets.
+Use only Neon development and production. For local development and integration tests set APP_ENV=development and a direct development DATABASE_URL with sslmode=require. Independently copy the direct hostname from Neon development → Connect (pooling off) into NEON_DEVELOPMENT_HOST. Never use production locally. Previews need no database. Any future preview writes require isolated development resources and roles.
 
 Pass the complete Worker bindings object to `createDb(env)` in server code, or call `createDb(process.env)` in Next.js. The factory validates only that source with Zod, then constructs Drizzle over Neon serverless HTTP. Missing values fail at call time. Never merge binding sources, log connection URLs, serialize server configuration or use VITE_ or NEXT_PUBLIC_ for secrets.
 
-### Future migrations
+### Development migrations
 
-Once tables are approved, define them under `src/db/schema/**/*.ts`. Run `bun run db:generate`, review the SQL and metadata under `drizzle/`, and commit them with the schema. Verify the target is a disposable development branch before running `bun run db:migrate`. The local Drizzle Kit config supplies credentials only for APP_ENV=development with a valid URL. Use a separate approved release workflow for other environments. There are no tables or migrations yet.
+Run `bun run db:generate`, review SQL and metadata, then run `bun run db:check` offline. Only on verified development run `bun run test:integration` (random isolated schema) and `bun run db:migrate` for authorized changes. See [data model](docs/architecture/data-model.md) for the initial development migration.
 
 ## Modular monolith
 
@@ -46,7 +46,7 @@ Create directories as their first implementation lands. The @/* alias resolves t
 - `src/app/` owns routing, layouts and pages. Route handlers and Server Actions validate input and delegate.
 - `src/components/` holds shared UI. Keep feature-specific UI and behavior in `src/features/<feature>/`.
 - Features use selectors for reads, services for business rules and writes, Zod schemas for external input and contracts for internal data structures.
-- `src/db/` owns server-only database access and future table definitions. `src/lib/env/` validates configuration. Reserve `src/lib/security/` and `src/lib/validation/` for shared controls and validators.
+- `src/db/` owns server-only database access and the schema. `src/lib/env/` validates configuration. Reserve `src/lib/security/` and `src/lib/validation/` for shared controls and validators.
 - `tests/unit/` uses Vitest with mocked infrastructure. Reserve `tests/integration/` for isolated integration tests. `tests/e2e/` uses Playwright.
 
 ## Commands and verification
@@ -64,4 +64,4 @@ Use `bun run` before each script name. In particular, `bun run test` invokes Vit
 | db:generate / db:migrate                 | Generate SQL or apply reviewed development migrations               |
 | deploy:vinext                            | Existing remote deployment script. Excluded from local verification |
 
-Run lint, format:check, test, test:e2e, build, build:vinext and typecheck sequentially. For browser tests, install Chromium once with `bunx --no-install playwright install chromium`, then run `bun run test:e2e`. Alternatively use `PLAYWRIGHT_CHANNEL=chrome bun run test:e2e` with installed Chrome. Playwright starts vinext on port 3199 and checks responsive layouts, placement, draft privacy, keyboard interaction and reduced motion. No test needs a database.
+Run lint, format:check, test, test:e2e, build, build:vinext and typecheck sequentially. For browser tests, install Chromium once with `bunx --no-install playwright install chromium`, then run `bun run test:e2e`. Alternatively use `PLAYWRIGHT_CHANNEL=chrome bun run test:e2e` with installed Chrome. Playwright starts vinext on port 3199 and checks responsive layouts, placement, draft privacy, keyboard interaction and reduced motion. Only the separate integration suite needs development credentials. Use the landing selector or garden area menu to switch [languages](docs/architecture/internationalization.md).

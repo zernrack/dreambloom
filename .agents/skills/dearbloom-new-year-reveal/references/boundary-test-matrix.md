@@ -12,7 +12,7 @@ Use a fixed/controllable trusted server clock in tests. For a stored instant T:
 | Revoked/expired owner session | denied | denied | denied |
 
 Also verify:
-- Manila-to-UTC conversion for the initial season and any configured timezone changes.
+- Manila-to-UTC conversion for the demo and any configured timezone changes.
 - Reload, tab sleep/resume, browser clock manipulation, failed network, and concurrent requests at the boundary.
 - No leak via API payload, initial HTML/RSC, public scene DTO, logs or share images; no cross-owner/cache bleed.
 - Deleted records and invalid sessions remain inaccessible after reveal.
@@ -32,3 +32,7 @@ When public caching exists, repeat the matrix at T − 1 ms, T and T + 1 ms with
 ## Living garden
 
 At both sides of midnight, vary Keeper visibility, door animation and lantern state. Future server authorization must return the same decision regardless of these visuals.
+
+## International gardens
+
+Verify Tokyo, Kathmandu, Kolkata, Sydney, London and both US coasts as well as the Manila demo. Test fractional offsets, zone failures, skipped or ambiguous midnight and different visitor dates at one instant. Changing language or viewer zone cannot affect access.

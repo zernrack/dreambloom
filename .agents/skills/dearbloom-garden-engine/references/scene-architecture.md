@@ -32,3 +32,7 @@ Use one lazy Fiber Canvas. Compose real terrain, instanced low-poly plants, a bo
 ## Living garden
 
 Keep the landmark, decorative Keeper and transient public reactions separate from flower DTOs. See [environment interactions](environment-interactions.md).
+
+## International gardens
+
+Project only sanitized placements and validated Keeper presets from `docs/architecture/data-model.md`. Localize HTML controls and announcements. Preserve authored names and greetings outside meshes.
