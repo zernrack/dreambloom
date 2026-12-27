@@ -110,7 +110,7 @@ test("migration guard fails closed", () => {
   const env = {
     APP_ENV: "development",
     DATABASE_URL:
-      "postgresql://test:fake@ep-example.a.neon.tech/db?sslmode=require",
+      "postgresql://fixture@ep-example.a.neon.tech/db?sslmode=require",
     NEON_DEVELOPMENT_HOST: "ep-example.a.neon.tech",
   };
   expect(developmentUrl(env)).toBe(env.DATABASE_URL);
