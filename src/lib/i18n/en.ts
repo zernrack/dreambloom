@@ -1,4 +1,13 @@
 export const en = {
+  sounds: "Garden sounds",
+  enableSounds: "Enable garden sounds",
+  muteSounds: "Mute sounds",
+  resumeSounds: "Resume audio",
+  ambience: "Garden ambience",
+  effects: "Sound effects",
+  soundHint: "Volume is saved on this device. Each visit starts in silence.",
+  soundBlocked: "Playback paused. Tap to resume.",
+  soundUnavailable: "Sound unavailable. Try again.",
   reportGarden: "Report garden or spam",
   reportLetter: "Report a message",
   privacyHelp: "Help, privacy and deletion requests",

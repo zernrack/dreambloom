@@ -421,7 +421,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
   gap: 0.75rem;
 }
-.garden[data-visiting="true"] :is(.tools, .dock, .header, .load) {
+.garden[data-visiting="true"] :is(.tools, .dock, .header, .load, .sounds) {
   visibility: hidden;
 }
 @media (min-width: 560px) and (min-aspect-ratio: 1/1) {
@@ -483,5 +483,34 @@
   }
   .garden[data-owner="true"] .header p {
     font-size: 0.88rem;
+  }
+}
+
+.sounds {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  top: max(8.5rem, calc(env(safe-area-inset-top) + 7.5rem));
+  display: grid;
+  gap: 10px;
+}
+.load {
+  top: calc(15.5rem + env(safe-area-inset-top));
+}
+@media (max-height: 710px), (max-width: 600px) {
+  .sounds {
+    top: max(10.25rem, calc(env(safe-area-inset-top) + 9rem));
+  }
+  .load {
+    top: calc(17rem + env(safe-area-inset-top));
+  }
+}
+@media (max-height: 559px) and (min-width: 560px) {
+  .sounds {
+    top: 5rem;
+    gap: 6px;
+  }
+  .load {
+    top: 54px;
   }
 }
