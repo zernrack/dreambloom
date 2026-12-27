@@ -42,11 +42,13 @@ export function useDocumentLanguage(garden: boolean, personal = false) {
   const { locale, t } = useLanguage();
   useEffect(() => {
     document.documentElement.lang = locale;
-    document.title = personal
-      ? t.sanctuary + " | Dearbloom"
-      : garden
-        ? t.title + " | Dearbloom"
-        : "Dearbloom";
+    document.title = location.pathname.includes("/g/")
+      ? t.invitationTitle
+      : personal
+        ? t.sanctuary + " | Dearbloom"
+        : garden
+          ? t.title + " | Dearbloom"
+          : "Dearbloom";
   }, [locale, t, garden, personal]);
 }
 export function Language() {
@@ -65,7 +67,8 @@ export function Language() {
       onChange={(event) => {
         const url = new URL(location.href);
         if (event.target.value === "en") url.searchParams.delete("lang");
-        else url.searchParams.set("lang", event.target.value);
+        else if (!url.pathname.includes("/g/"))
+          url.searchParams.set("lang", event.target.value);
         const path = url.pathname.replace(/^\/fil(\/|$)/, "/");
         url.pathname =
           event.target.value === "en"

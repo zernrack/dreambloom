@@ -1,4 +1,6 @@
 "use client";
+import { Share } from "../invitations/share";
+import { invitationPath } from "../invitations/links";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,7 +16,15 @@ const Garden = lazy(() =>
 );
 type Entry = "create" | "recover" | "my-gardens";
 type View =
-  Entry | "edit" | "verify" | "email" | "redeem" | "key" | "replace" | "garden";
+  | Entry
+  | "invite"
+  | "edit"
+  | "verify"
+  | "email"
+  | "redeem"
+  | "key"
+  | "replace"
+  | "garden";
 async function request(locale: string, command: object): Promise<Result> {
   try {
     const response = await fetch("/api/owner", {
@@ -32,6 +42,7 @@ async function request(locale: string, command: object): Promise<Result> {
 export function Ownership({ start }: { start: Entry }) {
   const { locale, t, href, one, message } = useLanguage();
   const [view, setView] = useState<View>(start);
+  const [origin, setOrigin] = useState<string>();
   const [items, setItems] = useState<Managed[]>();
   const [target, targetGarden] = useState("");
   const [siteKey, site] = useState<string>();
@@ -65,6 +76,7 @@ export function Ownership({ start }: { start: Entry }) {
     let cancelled = false;
     request("en", { action: "list" }).then((r) => {
       if (!cancelled) {
+        setOrigin(r.origin);
         setItems(r.items ?? []);
         site(r.siteKey);
         fail(r.error);
@@ -137,6 +149,7 @@ export function Ownership({ start }: { start: Entry }) {
         history.replaceState(null, "", href("/my-gardens"));
       }
       const updated = await request(locale, { action: "list" });
+      setOrigin(updated.origin);
       setItems(updated.items ?? []);
       if (!result.key) go(next, id);
       if (updated.error) fail(updated.error);
@@ -148,10 +161,15 @@ export function Ownership({ start }: { start: Entry }) {
   if (view === "garden" && item)
     return (
       <Suspense fallback={<p role="status">{t.loading}</p>}>
-        <Garden saved={item.garden} back={() => go("my-gardens")} />
+        <Garden
+          share={origin ? () => go("invite", item.garden.inviteId) : undefined}
+          saved={item.garden}
+          back={() => go("my-gardens")}
+        />
       </Suspense>
     );
   const title = {
+    invite: t.invitePeople,
     create: t.createTitle,
     recover: t.returning,
     "my-gardens": t.mine,
@@ -173,6 +191,9 @@ export function Ownership({ start }: { start: Entry }) {
         {view === "create" && <p className="mb-5 text-center">{t.sanctuary}</p>}
         {items && (
           <fieldset disabled={pending} className="grid min-w-0 gap-5">
+            {view === "invite" && item && origin && (
+              <Share key={locale} garden={item.garden} origin={origin} />
+            )}
             {(view === "create" || view === "edit") && (
               <GardenForm
                 item={view === "edit" ? item : undefined}
@@ -207,11 +228,21 @@ export function Ownership({ start }: { start: Entry }) {
                         open: g.available,
                       })}
                     </p>
-                    <Button onClick={() => go("garden", g.inviteId)}>
+                    {origin && (
+                      <Button onClick={() => go("invite", g.inviteId)}>
+                        {t.shareGarden}
+                      </Button>
+                    )}
+                    <Button
+                      variant="secondary"
+                      onClick={() => go("garden", g.inviteId)}
+                    >
                       {t.openGarden}
                     </Button>
                     <Button variant="outline" asChild>
-                      <a href={href("/g/" + g.inviteId)}>{t.visitorLink}</a>
+                      <a href={invitationPath(g.inviteId, locale)}>
+                        {t.visitorLink}
+                      </a>
                     </Button>
                     <Button
                       variant="secondary"
@@ -328,6 +359,11 @@ export function Ownership({ start }: { start: Entry }) {
                   />
                   {t.ack}
                 </label>
+                {created && item && origin && ack && (
+                  <Button onClick={() => go("invite", item.garden.inviteId)}>
+                    {t.shareGarden}
+                  </Button>
+                )}
                 {item && !item.verified && (
                   <>
                     <p>{t.unverified}</p>
@@ -474,11 +510,13 @@ export function Ownership({ start }: { start: Entry }) {
                   )
                 }
               >
-                {personal
-                  ? t.laterVerify
-                  : view === "create" || view === "recover"
-                    ? t.mine
-                    : t.cancel}
+                {view === "invite"
+                  ? t.mine
+                  : personal
+                    ? t.laterVerify
+                    : view === "create" || view === "recover"
+                      ? t.mine
+                      : t.cancel}
               </Button>
             )}
           </fieldset>

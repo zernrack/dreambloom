@@ -21,6 +21,7 @@ export type Result = {
   key?: string;
   invite?: string;
   items?: Managed[];
+  origin?: string;
   siteKey?: string;
   seconds?: number;
   cooldown?: number;

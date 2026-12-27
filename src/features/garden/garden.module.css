@@ -48,6 +48,9 @@
   padding: max(1rem, env(safe-area-inset-top)) 12px 4rem;
   background: linear-gradient(#09251ef7, #09251ec9 62%, transparent);
 }
+.header:has(details[open]) {
+  z-index: 3;
+}
 .header > div {
   width: 100%;
 }

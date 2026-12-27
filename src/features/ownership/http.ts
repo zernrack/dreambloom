@@ -65,6 +65,7 @@ export async function handle(
     const { db, sessions } = store;
     if (cmd.action === "list")
       return respond({
+        origin: origin.origin,
         items: session ? await list(store, hash) : [],
         siteKey,
       });

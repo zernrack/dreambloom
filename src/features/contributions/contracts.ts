@@ -1,5 +1,5 @@
 import type { Placement, PublicGarden } from "@/features/persistence/contracts";
-export type Snapshot = PublicGarden & { closed: boolean };
+export type Snapshot = PublicGarden & { closed: boolean; serverTime: number };
 export type Draft = { message: string; sender: string | null };
 export type Intent = Placement & Draft & { requestId: string; layout: number };
 export type Problem =
@@ -11,10 +11,11 @@ export type Problem =
   | "differentNote";
 export type Occupancy = Pick<
   Snapshot,
-  "closed" | "flowers" | "count" | "available"
+  "serverTime" | "closed" | "flowers" | "count" | "available"
 >;
 type Failure = { error: Problem };
-export type VisitReply = Failure | { garden: Snapshot; siteKey?: string };
+export type VisitReply =
+  Failure | { garden: Snapshot; origin: string; siteKey?: string };
 export type PlantReply =
   | Failure
   | ({ garden: Occupancy } & (
