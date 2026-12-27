@@ -7,3 +7,5 @@ The database samples time after contention. Neither a positive countdown nor a v
 See [public routing](../../../../docs/architecture/public-routing.md) for origin configuration, privacy and verification.
 
 Refresh the summary at zero. Never prefetch private text. See [Private reveal and trusted time](private-reveal-service.md).
+
+Apply [Private read checks](reveal-security-checklist.md) when reviewing public countdown.

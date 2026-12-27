@@ -54,3 +54,5 @@ Run the isolated owner journey after the Next build. Track simulated email separ
 Run the browser owner test after building Next and include the isolated SQL assertions. See [Private message security and accessibility checks](reveal-test-matrix.md).
 
 Run cards.spec, scoped development integration and the owner browser journey. See [Export and metadata checks](share-card-test-matrix.md).
+
+Apply [Security regression and release checks](security-audit-matrix.md) when reviewing verification matrix.

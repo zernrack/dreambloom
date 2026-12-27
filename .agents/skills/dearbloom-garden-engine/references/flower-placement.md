@@ -41,3 +41,5 @@ Keep nine areas and 200 stable roots. Animate only newly confirmed writes. See [
 Navigate the ordered area and spot list without loading adjacent messages. See [Bahay kubo and flower opening](reveal-interactions.md).
 
 Paint decoration independently of confirmed occupancy. See [Garden illustration](garden-visual-export.md).
+
+Apply [Protect anonymous planting](contribution-abuse-prevention.md) when reviewing flower placement.

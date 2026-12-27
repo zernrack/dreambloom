@@ -42,3 +42,5 @@ Unverified owners with scoped sessions can share immediately. See [Public access
 A verified identity can have eligible and sealed gardens simultaneously. See [Message access control](message-access-control.md).
 
 Test both garden and identity scope on the card command. See [Owner card authorization](share-export-authorization.md).
+
+Apply [Authorization, rate limits and Turnstile](security-hardening.md) when reviewing ownership model.

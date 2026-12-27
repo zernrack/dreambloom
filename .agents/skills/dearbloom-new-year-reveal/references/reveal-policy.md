@@ -55,3 +55,5 @@ Show remaining places separately from deadline eligibility. Never unlock a note 
 Use the stored timestamptz, even when a visitor moves abroad. See [Private reveal and trusted time](private-reveal-service.md).
 
 A celebration neither reopens contributions nor publishes notes. See [Availability and keepsakes](post-reveal-sharing.md).
+
+Apply [Private read checks](reveal-security-checklist.md) when reviewing reveal policy.

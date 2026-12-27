@@ -20,6 +20,8 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Share security](references/share-security.md)
+
 - [Rendering, QR and native export](references/share-card-rendering.md)
 
 - [Sharing after New Year](references/post-reveal-privacy.md)

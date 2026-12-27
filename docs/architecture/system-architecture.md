@@ -28,3 +28,7 @@ The owner panel and visitor shell share one URL builder. Only the protected owne
 ## Garden cards
 
 The [share studio](social-sharing.md) uses a scoped aggregate read and local Canvas export. Static social assets require no new Worker bindings.
+
+## Operational boundaries
+
+The [authorization matrix](../security/authorization-matrix.md) maps both API handlers to proof, scope and budget checks. Read the [risk register](../security/threat-model.md) before changing server projections, cache rules or provider ingress. Maintenance runs separately from requests and does not release messages.

@@ -93,3 +93,5 @@ Never prefetch owner letters. Apply private no-store to the selected read and ev
 ## Garden cards
 
 Only localized generic PNGs under /social may be publicly cached as sharing assets. Keep scoped card snapshots private and no-store. Never put personalized files in KV. External platforms may retain previews.
+
+Verify private API headers at the framework and Worker boundaries using the [operator checklist](../operations/security.md). Static shells must never serialize personalized records even when given a session cookie. Shared storage cannot track rate windows, OTP state or owner authorization. Revalidate after session changes and discard late responses.

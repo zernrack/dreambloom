@@ -19,6 +19,8 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Private read checks](references/reveal-security-checklist.md)
+
 - [Availability and keepsakes](references/post-reveal-sharing.md)
 
 - [Private reveal and trusted time](references/private-reveal-service.md)
