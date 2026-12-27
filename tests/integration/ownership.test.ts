@@ -1,0 +1,212 @@
+import { test, vi, expect } from "vitest";
+import { sql } from "drizzle-orm";
+import { isolated } from "./isolated";
+import { manage } from "@/features/ownership/services";
+import { digest } from "@/features/ownership/tokens";
+import { issue, consume } from "@/features/ownership/challenges";
+import { list, reserve } from "@/features/ownership/store";
+import { defaultKeeper } from "@/features/garden/sanctuary";
+import { handle } from "@/features/ownership/http";
+import type { Mailer } from "@/lib/email/client";
+vi.mock("server-only", () => ({}));
+test(
+  "two independent contacts, verified association, one-use credentials and scoped sessions",
+  async () =>
+    isolated(async (store, ns) => {
+      const { db, sessions, challenges, budgets } = store;
+      const email = "test@example.test",
+        guest = await digest("");
+      const input = {
+        season: 2090,
+        zone: "Asia/Manila",
+        name: "Hardin",
+        welcome: "",
+        keeperName: "",
+        keeper: defaultKeeper,
+      };
+      const create = {
+        action: "create" as const,
+        input,
+        email,
+        key: crypto.randomUUID(),
+        captcha: "",
+      };
+      const make = (hash = guest, key = crypto.randomUUID()) =>
+        manage(store, hash, { ...create, key }, "en", 30);
+      const a = await make(guest, create.key);
+      expect((await make(guest, create.key)).error).toBe("duplicate");
+      const b = await make();
+      const first = await digest(a.session!),
+        other = await digest(b.session!);
+      const [item] = await list(store, first);
+      const garden = item.garden.inviteId;
+      expect(item.garden).toMatchObject({ count: 0, available: 200 });
+      expect((await list(store, other))[0].garden.inviteId).not.toBe(garden);
+      let code = "";
+      const mail: Mailer = async (_, letter) => {
+        code = letter.text.match(/\d{6}/)?.[0] ?? code;
+        return "accepted";
+      };
+      const jobs: Promise<void>[] = [];
+      const ctx = {
+        store,
+        hash: first,
+        mail,
+        settings: {
+          secret: crypto.randomUUID(),
+          minutes: 10,
+          days: 30,
+          cooldown: 60,
+          attempts: 5,
+        },
+        locale: "en" as const,
+        defer: (job: () => Promise<void>) => jobs.push(job()),
+      };
+      const send = {
+        action: "send" as const,
+        garden,
+        purpose: "verify" as const,
+        captcha: "",
+      };
+      const recover = {
+        action: "send" as const,
+        purpose: "recover" as const,
+        email,
+        captcha: "",
+      };
+      const confirm = (flow: string, guess = code) =>
+        consume(
+          ctx,
+          { action: "confirm", purpose: "verify", garden, code: guess },
+          flow,
+        );
+      const clear = () => db.delete(budgets);
+      expect((await issue({ ...ctx, hash: other }, send)).error).toBe("denied");
+      await issue(ctx, recover);
+      expect(code).toBe("");
+      await clear();
+      const failed = await issue({ ...ctx, mail: async () => "failed" }, send);
+      expect(failed.error).toBe("provider");
+      expect(await list(store, first)).toHaveLength(1);
+      expect((await issue(ctx, send)).error).toBe("later");
+      await clear();
+      const original = await issue(ctx, send);
+      await manage(
+        store,
+        first,
+        { action: "correct", garden, email: "other@example.test" },
+        "en",
+        30,
+      );
+      expect((await confirm(original.flow!)).error).toBe("invalid");
+      await manage(
+        store,
+        first,
+        { action: "correct", garden, email },
+        "en",
+        30,
+      );
+      await clear();
+      const locked = await issue(ctx, send);
+      const wrong = code === "000000" ? "111111" : "000000";
+      for (let i = 0; i < 5; i++)
+        expect((await confirm(locked.flow!, wrong)).error).toBe("invalid");
+      expect((await confirm(locked.flow!)).error).toBe("invalid");
+      await clear();
+      const timed = await issue(ctx, send);
+      await db.update(challenges).set({ expires: new Date(0) });
+      expect((await confirm(timed.flow!)).error).toBe("expired");
+      await clear();
+      const valid = await issue(ctx, send);
+      expect(
+        (
+          await consume(
+            ctx,
+            { action: "confirm", purpose: "recover", code },
+            valid.flow!,
+          )
+        ).error,
+      ).toBe("invalid");
+      const winners = (
+        await Promise.all([confirm(valid.flow!), confirm(valid.flow!)])
+      ).filter((v) => v.session);
+      expect(winners.length).toBe(1);
+      const wide = await digest(winners[0].session!);
+      expect(await list(store, first)).toHaveLength(0);
+      expect(await list(store, wide)).toHaveLength(1);
+      const next = await make(wide);
+      const linked = await digest(next.session!);
+      expect(await list(store, linked)).toHaveLength(2);
+      expect(await list(store, other)).toHaveLength(1);
+      expect(
+        (
+          await manage(
+            store,
+            linked,
+            { action: "correct", garden, email },
+            "en",
+            30,
+          )
+        ).error,
+      ).toBe("denied");
+      const redeem = (code: string) =>
+        manage(store, guest, { action: "redeem", code, captcha: "" }, "en", 30);
+      const redeemed = (
+        await Promise.all([redeem(a.key!), redeem(a.key!)])
+      ).filter((r) => r.session);
+      expect(redeemed.length).toBe(1);
+      const one = await digest(redeemed[0].session!);
+      const single = await list(store, one);
+      expect(single).toHaveLength(1);
+      expect(single[0].identitySession).toBe(false);
+      const replace = {
+        action: "replace" as const,
+        garden,
+        revision: single[0].revision,
+      };
+      expect((await manage(store, other, replace, "en", 30)).error).toBe(
+        "denied",
+      );
+      expect(!!(await manage(store, one, replace, "en", 30)).key).toBe(true);
+      expect((await manage(store, one, replace, "en", 30)).error).toBe(
+        "denied",
+      );
+      expect((await redeem(redeemed[0].key!)).error).toBe("invalid");
+      await clear();
+      const sent = await issue({ ...ctx, hash: guest }, recover);
+      await Promise.all(jobs);
+      const recovered = await consume(
+        { ...ctx, hash: guest },
+        { action: "confirm", purpose: "recover", code },
+        sent.flow!,
+      );
+      expect(await list(store, await digest(recovered.session!))).toHaveLength(
+        2,
+      );
+      expect(
+        (
+          await Promise.all([
+            reserve(store, "race", 1, 60),
+            reserve(store, "race", 1, 60),
+          ])
+        ).filter(Boolean),
+      ).toHaveLength(1);
+      await db.execute(
+        sql`update ${sessions} set expires=now()-interval '1 second'`,
+      );
+      expect(await list(store, one)).toHaveLength(0);
+      const origin = "http://127.0.0.1:3199";
+      const res = await handle(
+        new Request(origin + "/api/owner", {
+          method: "POST",
+          headers: { origin, "Content-Type": "application/json" },
+          body: JSON.stringify({ locale: "en", command: { action: "list" } }),
+        }),
+        { ...process.env, APP_URL: origin, OWNER_TEST_SCHEMA: ns },
+        () => {},
+      );
+      expect(res.headers.get("Cache-Control")).toContain("no-store");
+      expect(await res.json()).toEqual({ items: [] });
+    }),
+  90000,
+);

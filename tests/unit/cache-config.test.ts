@@ -51,3 +51,21 @@ it.each([
     expect(() => binding()).toThrow(error);
   },
 );
+it("exposes only opted-in runtime declarations with a pinned preview environment", () => {
+  vi.stubEnv("GUNITA_KV_PREVIEW_ID", "preview");
+  vi.stubEnv("GUNITA_KV_PRODUCTION_ID", "prod");
+  vi.stubEnv("DEARBLOOM_OWNER_BINDINGS", "production");
+  const preview = () =>
+    config({ isPreview: true, mode: "production" }).worker.env;
+  expect(preview()).not.toHaveProperty("DATABASE_URL");
+  vi.stubEnv("DEARBLOOM_OWNER_BINDINGS", "preview");
+  vi.stubEnv("DEARBLOOM_MAIL_BINDINGS", "preview");
+  expect(preview()).toMatchObject({
+    APP_ENV: { type: "text", value: "preview" },
+    DATABASE_URL: { type: "secret" },
+    NEON_DEVELOPMENT_HOST: { type: "secret" },
+    RESEND_TEST_RECIPIENT: { type: "secret" },
+    TURNSTILE_SECRET_KEY: { type: "secret" },
+  });
+  expect(preview()).not.toHaveProperty("ALLOW_LOCAL_FORMS");
+});
