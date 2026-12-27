@@ -5,6 +5,9 @@ import {
   Schedule,
   useLanguage,
 } from "@/lib/i18n/client";
+import { Reader } from "../reveal/reader";
+import { RevealStatus } from "../reveal/status";
+import type { Managed } from "../ownership/contracts";
 import { Welcome } from "../invitations/welcome";
 import type { Draft } from "@/features/contributions/contracts";
 import { usePlanting } from "@/features/contributions/use-planting";
@@ -69,18 +72,22 @@ export function Garden({
   back,
   guest,
   share,
+  owner,
 }: {
+  owner?: { garden: Managed["garden"]; refresh: () => void };
   saved?: PublicGarden;
   share?: () => void;
   guest?: { serverTime: number; siteKey?: string; closed: boolean };
   back?: () => void;
 } = {}) {
+  const reveal = !!owner?.garden.closed;
   const schedule = saved ?? demoSchedule;
   useDocumentLanguage(true, !!saved);
   const { locale, t, href, message, one } = useLanguage();
   const areaLabel = (id: number) => t[("area" + id) as keyof typeof t];
-  const [sanctuary, setSanctuary] = useState({
+  const [sanctuary, setSanctuary] = useState<typeof initialSanctuary>({
     ...initialSanctuary,
+    newYear: reveal,
     keeper: saved?.keeper ?? initialSanctuary.keeper,
   });
   function enter(visit: Visit) {
@@ -104,6 +111,19 @@ export function Garden({
   const [panel, setPanel] = useState<Panel>();
   const [inspected, setInspected] = useState<number>();
   const viewed = inspected === undefined ? undefined : flowers[inspected];
+  const entries = owner?.garden.flowers ?? [];
+  const index = entries.findIndex(
+    (f) => f.area === area && f.spot === inspected,
+  );
+  function selectFlower(number: number) {
+    const f = entries[number];
+    if (!f) return;
+    setNewSpot(undefined);
+    setArea(f.area);
+    setInspected(f.spot);
+    setPanel("sealed");
+    if (f.area === area) center(f.spot);
+  }
   const [paused, setPaused] = useState(false);
   const [notice, setNotice] = useState<
     "" | "plantTaken" | "plantSaved" | "ring" | "taken" | "restored" | Species
@@ -183,6 +203,7 @@ export function Garden({
     const existing = flowers[index];
     setNotice("");
     if (existing) {
+      if (reveal) setNewSpot(undefined);
       setInspected(index);
       center(index);
       setPanel("sealed");
@@ -256,10 +277,11 @@ export function Garden({
     return (
       message("spot", { n: index + 1 }) +
       " · " +
-      (f ? t[f] + " · " + t.sealed : t.available)
+      (f ? t[f] + " · " + (reveal ? t.openFlower : t.sealed) : t.available)
     );
   }
   function instruction() {
+    if (reveal) return count ? t.happyYear : t.quietYear;
     if (completed) return t.plantSaved;
     if (closed) return t.plantClosed;
     if (saved && full) return t.gardenFull;
@@ -282,6 +304,7 @@ export function Garden({
     <main
       className={styles.garden}
       data-guest={!!guest}
+      data-owner={!!owner}
       data-visiting={!!sanctuary.visit}
       data-paused={quiet}
       data-ghost={
@@ -328,7 +351,11 @@ export function Garden({
               <PixelIcon name="reset" />
             </Button>
           ) : saved ? (
-            <Button variant="secondary" onClick={back}>
+            <Button
+              variant="secondary"
+              onClick={back}
+              title={reveal ? t.manage : undefined}
+            >
               {t.exit}
             </Button>
           ) : (
@@ -353,8 +380,18 @@ export function Garden({
           />
         ) : (
           <p>
+            {owner && (
+              <bdi className="block max-w-[68vw] truncate font-bold">
+                {owner.garden.name}
+              </bdi>
+            )}
             {formatInstant(schedule.instant, schedule.zone, locale)} ·{" "}
             {schedule.zone}
+            {owner && !reveal && (
+              <span className="block">
+                <RevealStatus {...owner} />
+              </span>
+            )}
           </p>
         )}
       </div>
@@ -543,10 +580,19 @@ export function Garden({
             </Button>
           ) : readOnly ? (
             <>
-              {share && <Button onClick={share}>{t.shareGarden}</Button>}
-              <Button ref={action} onClick={back}>
-                {t.manage}
-              </Button>
+              {reveal && count > 0 && (
+                <Button ref={action} onClick={() => selectFlower(0)}>
+                  {t.openFlowers}
+                </Button>
+              )}
+              {!reveal && share && (
+                <Button onClick={share}>{t.shareGarden}</Button>
+              )}
+              {!reveal && (
+                <Button ref={action} onClick={back}>
+                  {t.manage}
+                </Button>
+              )}
             </>
           ) : (
             <Button
@@ -605,12 +651,19 @@ export function Garden({
         </div>
         {!guest && (
           <small className="max-w-full wrap-anywhere">
-            {saved ? t.readOnly : t.disclaimer}
+            {reveal
+              ? count
+                ? t.chooseFlower
+                : t.quietWish
+              : saved
+                ? t.readOnly
+                : t.disclaimer}
           </small>
         )}
       </div>
       {sanctuary.visit && (
         <Porch
+          openFlowers={reveal && count ? () => selectFlower(0) : undefined}
           saved={saved}
           welcome={welcome}
           applyWelcome={setWelcome}
@@ -716,7 +769,7 @@ export function Garden({
             <>
               <DialogTitle>{t.spots}</DialogTitle>
               <DialogDescription>
-                {blocked ? t.readOnly : t.inspect}
+                {reveal ? t.chooseFlower : blocked ? t.readOnly : t.inspect}
               </DialogDescription>
               <div className="grid gap-2">
                 {current.slots.map((i) => (
@@ -732,7 +785,22 @@ export function Garden({
               </div>
             </>
           ) : null}
-          {panel === "sealed" && viewed ? (
+          {panel === "sealed" && reveal && owner && index >= 0 && (
+            <Reader
+              key={index}
+              invite={owner.garden.inviteId}
+              flower={entries[index]}
+              opened={() => {
+                setNewSpot(inspected);
+                center(inspected);
+              }}
+              move={(offset) => selectFlower(index + offset)}
+              first={index === 0}
+              last={index === entries.length - 1}
+              close={() => setPanel(undefined)}
+            />
+          )}
+          {panel === "sealed" && viewed && !reveal ? (
             <>
               <DialogTitle>{t[viewed]}</DialogTitle>
               <DialogDescription>
@@ -746,7 +814,7 @@ export function Garden({
                 <PixelFlower flower={viewed} />
                 <span className="flex items-center gap-2 font-semibold">
                   <PixelIcon name="lock" aria-hidden size={18} />
-                  {t.locked}
+                  {guest && closed ? t.ownerOnly : t.locked}
                 </span>
               </div>
               <Button onClick={() => setPanel(undefined)}>{t.back}</Button>

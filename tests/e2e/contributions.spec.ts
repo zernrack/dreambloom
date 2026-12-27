@@ -255,3 +255,175 @@ test("owner shares only a public link with manual copy fallback", async ({
     baseURL + "/fil" + path,
   );
 });
+
+for (const count of [0, 50, 100, 200]) {
+  test(
+    "private reveal loads no notes on entry at " + count,
+    async ({ page, baseURL }) => {
+      let reads = 0;
+      const garden = fixture(count, true);
+      await page.route("**/api/owner", (r) => {
+        const { command } = r.request().postDataJSON();
+        if (command.action === "open") {
+          reads++;
+          if (reads === 2)
+            return r.fulfill({ status: 403, json: { error: "denied" } });
+          return r.fulfill({
+            json: {
+              letter: {
+                sender: null,
+                message:
+                  "Tuloy po! 🌷\n" + "Salamat sa mga alaala. ".repeat(20),
+              },
+            },
+          });
+        }
+        return r.fulfill({
+          json: { origin: baseURL, items: [{ garden, verified: false }] },
+        });
+      });
+      await page.setViewportSize(
+        count === 100
+          ? { width: 1440, height: 900 }
+          : { width: 390, height: 844 },
+      );
+      await page.goto("/my-gardens");
+      await click(page, count ? "Open your flowers" : "Open garden");
+      await expect(page.locator("main")).toHaveAttribute(
+        "data-renderer",
+        "three",
+      );
+      expect(reads).toBe(0);
+      if (!count) {
+        await expect(page.getByText("A quiet beginning")).toBeVisible();
+        await expect(
+          page.getByRole("button", { name: "Open flower" }),
+        ).toHaveCount(0);
+        return;
+      }
+      const capture = async (label: string) => {
+        if (process.env.REVEAL_SCREENSHOTS === "yes")
+          await page.screenshot({ path: ".lavish/" + label + count + ".png" });
+      };
+      await capture("garden8-");
+      await click(page, "Visit bahay kubo");
+      await capture("porch8-");
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Open your flowers" })
+        .click();
+      expect(reads).toBe(0);
+      await click(page, "Open flower");
+      await expect(page.getByText(/Tuloy po/)).toBeVisible();
+      expect(reads).toBe(1);
+      if (process.env.REVEAL_SCREENSHOTS === "yes")
+        await page.locator("blockquote").evaluate(async (el) => {
+          await el.parentElement?.querySelector("img")?.decode();
+        });
+      await capture("reader8-");
+      expect(
+        await page
+          .locator("blockquote")
+          .evaluate((el) => el.scrollHeight > el.clientHeight),
+      ).toBeTruthy();
+      await page.evaluate(() => {
+        const c = new BroadcastChannel("dearbloom-session");
+        c.postMessage("changed");
+        c.close();
+      });
+      await expect(page.getByText(/Tuloy po/)).toHaveCount(0);
+      await click(page, "Open flower");
+      await expect(
+        page.getByRole("link", { name: "Find my gardens" }),
+      ).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    },
+  );
+}
+test("leaving the reader discards an outstanding private response", async ({
+  page,
+  baseURL,
+}) => {
+  let release!: () => void;
+  const ready = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/owner", async (r) => {
+    if (r.request().postDataJSON().command.action === "open") {
+      await ready;
+      return r.fulfill({
+        json: { letter: { message: "LATE CANARY", sender: null } },
+      });
+    }
+    return r.fulfill({
+      json: { origin: baseURL, items: [{ garden: fixture(2, true) }] },
+    });
+  });
+  await page.goto("/my-gardens");
+  await click(page, "Open your flowers");
+  await expect(page.locator("main")).toHaveAttribute("data-owner", "true");
+  await click(page, "Open your flowers");
+  const sent = page.waitForRequest((r) => r.url().endsWith("/api/owner"));
+  await click(page, "Open flower");
+  await sent;
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  release();
+  await click(page, "Open your flowers");
+  await expect(
+    page.getByRole("button", { name: "Open flower", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("LATE CANARY")).toHaveCount(0);
+});
+
+test("Filipino fallback retries a single note and clears it on tab hide", async ({
+  page,
+  baseURL,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "WebGL2RenderingContext", {
+      value: undefined,
+    }),
+  );
+  let reads = 0;
+  const letter = {
+    message: "<b>Maligaya</b>\n🌷" + "花".repeat(460),
+    sender: null,
+  };
+  await page.route("**/api/owner", (r) => {
+    if (r.request().postDataJSON().command.action === "open") {
+      if (!reads++)
+        return r.fulfill({ status: 503, json: { error: "unavailable" } });
+      return r.fulfill({ json: { letter } });
+    }
+    return r.fulfill({
+      json: { origin: baseURL, items: [{ garden: fixture(1, true) }] },
+    });
+  });
+  await page.goto("/fil/my-gardens");
+  await click(page, "Buksan ang mga bulaklak");
+  await expect(page.locator("main")).toHaveAttribute(
+    "data-renderer",
+    "fallback",
+  );
+  await click(page, "Buksan ang mga bulaklak");
+  await click(page, "Buksan ang bulaklak");
+  await expect(page.getByRole("alert")).toBeVisible();
+  await click(page, "Subukang muli");
+  await expect(page.getByText("Isang nagmamalasakit sa iyo")).toBeVisible();
+  const text = page.locator("blockquote");
+  await expect(text).toHaveText(letter.message);
+  await expect(text.locator("b")).toHaveCount(0);
+  await expect(text).toBeFocused();
+  expect(
+    await text.evaluate((el) => el.scrollWidth <= el.clientWidth),
+  ).toBeTruthy();
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { value: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(text).toHaveCount(0);
+});

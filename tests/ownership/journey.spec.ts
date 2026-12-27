@@ -1,3 +1,4 @@
+import { reveal } from "./reveal";
 import { plantAsVisitor } from "./planting";
 import { test, expect, type Page } from "@playwright/test";
 import { fork } from "node:child_process";
@@ -141,6 +142,13 @@ test("real Next routes, isolated Neon, intercepted mail and browser scope", asyn
     await expect(page.getByLabel("Hairstyle")).toHaveValue("Braids");
     await click(page, "Cancel");
     await plantAsVisitor(page, other, origin);
+    await reveal(page, other, origin, async () => {
+      await client.query(
+        'update "' +
+          schema +
+          '".gardens set season_year=2020, reveal_at=make_date(2020,1,1)::timestamp at time zone reveal_timezone',
+      );
+    });
     await click(page, "Verify email");
     await click(page, "Send a six-digit code");
     await expect(
@@ -202,7 +210,17 @@ test("real Next routes, isolated Neon, intercepted mail and browser scope", asyn
     expect((await other.locator("code").innerText()) !== key).toBe(true);
     await other.getByRole("checkbox").check();
     await other.goto(origin + "/my-gardens");
-    await expect(button(other, "Open garden")).toBeVisible();
+    await expect(button(other, "Open your flowers")).toBeVisible();
+    await click(other, "Open your flowers");
+    await expect(other.locator("main")).toHaveAttribute(
+      "data-renderer",
+      "fallback",
+    );
+    await click(other, "Open your flowers");
+    await click(other, "Open flower");
+    await expect(other.getByText("PRIVATE-CANARY Name")).toBeVisible();
+    await click(other, "Back to garden");
+    await click(other, "Exit");
     await expect(other.getByText("Rosal")).toHaveCount(0);
     await click(other, "Sign out");
     await expect(other.getByText(/No gardens/)).toBeVisible();
@@ -220,6 +238,17 @@ test("real Next routes, isolated Neon, intercepted mail and browser scope", asyn
     await other.getByLabel("Six-digit email code").fill(code);
     await click(other, "Confirm code");
     await expect(other.getByText("Email verified")).toHaveCount(2);
+    await expect(button(other, "Open garden")).toBeVisible();
+    await click(other, "Open your flowers");
+    await expect(other.locator("main")).toHaveAttribute(
+      "data-renderer",
+      "fallback",
+    );
+    await click(other, "Open your flowers");
+    await click(other, "Open flower");
+    await expect(other.getByText("PRIVATE-CANARY Name")).toBeVisible();
+    await click(other, "Back to garden");
+    await click(other, "Exit");
     await other.getByLabel("Language").selectOption("fil");
     await expect(other.getByText("Kumpirmado ang email")).toHaveCount(2);
     await other.goto(origin + "/fil/recover");

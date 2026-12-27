@@ -1,0 +1,5 @@
+# Private reveal and trusted time
+
+Read one selected flower with the current session and database clock. At equality the planting predicate becomes false and reading becomes eligible. No worker, bulk release, unlock flag, read receipt or end date is needed. Never infer eligibility across gardens. Keep the body only in the active reader and apply no-store on every response.
+
+See [individual reveal](../../../../docs/architecture/reveal-engine.md) for the query, private response and reading lifecycle.

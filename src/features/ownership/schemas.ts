@@ -1,3 +1,4 @@
+import { clearings } from "../garden/model";
 import { z } from "zod";
 import { gardenInput } from "@/features/persistence/schemas";
 export const email = z
@@ -14,6 +15,14 @@ const captcha = z.string().max(2048).default("");
 const purpose = z.enum(["verify", "recover"]);
 export const command = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("list") }),
+  z
+    .strictObject({
+      action: z.literal("open"),
+      garden,
+      area: z.int().nonnegative(),
+      spot: z.int().nonnegative(),
+    })
+    .refine(({ area, spot }) => clearings[area]?.slots.includes(spot) === true),
   z.strictObject({
     action: z.literal("create"),
     input: gardenInput,

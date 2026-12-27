@@ -15,3 +15,5 @@ Use the saved schedule and greeting in the read-only porch. Edit via authorized 
 Keep an unconfirmed root visually distinct. Announce committed results with reduced motion and suppress animation for replays.
 
 Open the public welcome in the bahay kubo without offering guest edits. See [Public garden experience](public-garden-experience.md).
+
+Retain calendar, lantern and chime. The lit door only signals eligibility. See [Bahay kubo and flower opening](reveal-interactions.md).

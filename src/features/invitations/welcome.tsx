@@ -19,35 +19,7 @@ export function Welcome({
   refresh: () => void;
 }) {
   const { t, locale, message } = useLanguage();
-  const [left, tick] = useState<number>();
-  const revalidate = useEffectEvent(refresh);
-  const end = Date.parse(garden.instant);
-  useEffect(() => {
-    if (closed || !Number.isFinite(serverTime)) return;
-    const start = performance.now();
-    let timer: ReturnType<typeof setTimeout>;
-    function update() {
-      const ms = end - serverTime - (performance.now() - start);
-      tick(ms);
-      if (ms <= 0) {
-        revalidate();
-        return;
-      }
-      timer = setTimeout(
-        update,
-        Math.min(ms + 30, ms > 3600000 ? 30000 : 1000),
-      );
-    }
-    timer = setTimeout(update, 0);
-    function resume() {
-      if (document.visibilityState === "visible") revalidate();
-    }
-    document.addEventListener("visibilitychange", resume);
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener("visibilitychange", resume);
-    };
-  }, [serverTime, end, closed]);
+  const left = useCountdown(garden.instant, serverTime, closed, refresh);
   const local = suggestedZone();
   return (
     <details className={styles.welcome}>
@@ -89,4 +61,42 @@ export function Welcome({
       </section>
     </details>
   );
+}
+
+export function useCountdown(
+  instant: string,
+  serverTime: number,
+  closed: boolean,
+  refresh: () => void,
+) {
+  const [left, tick] = useState<number>();
+  const revalidate = useEffectEvent(refresh);
+  const end = Date.parse(instant);
+  useEffect(() => {
+    if (closed || !Number.isFinite(serverTime)) return;
+    const start = performance.now();
+    let timer: ReturnType<typeof setTimeout>;
+    function update() {
+      const ms = end - serverTime - (performance.now() - start);
+      tick(ms);
+      if (ms <= 0) {
+        revalidate();
+        return;
+      }
+      timer = setTimeout(
+        update,
+        Math.min(ms + 30, ms > 3600000 ? 30000 : 1000),
+      );
+    }
+    timer = setTimeout(update, 0);
+    function resume() {
+      if (document.visibilityState === "visible") revalidate();
+    }
+    document.addEventListener("visibilitychange", resume);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", resume);
+    };
+  }, [serverTime, end, closed]);
+  return left;
 }

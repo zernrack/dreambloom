@@ -1,6 +1,6 @@
 # Passwordless garden ownership
 
-A creator supplies a contact email. Verification is optional. Visitors do not supply one. No password, user profile, ownership transfer or private message read is implemented.
+A creator supplies a contact email. Verification is optional. Visitors do not supply one. Passwords, public profiles and ownership transfer remain outside the product.
 
 ## Creation and authority
 
@@ -21,3 +21,5 @@ Each session has a 256-bit random cookie and only its SHA-256 digest in Neon. Th
 Session cookies are host-only, HttpOnly, SameSite=Lax and Path=/ with Secure and the __Host- prefix on HTTPS. The default absolute lifetime is 30 days. Login, recovery and creation replace the current browser cookie and revoke its old session. Other devices remain active until logout or expiry. One browser holds one active scope. Save the first garden code before creating an unrelated second one. A second tab can change that scope, so reload before switching owners. No sliding renewal. Logout revokes on the server. Enforce fresh checks even when a previously rendered screen is still visible.
 
 Use [garden codes](recovery-credentials.md) or [verified email](email-verification.md). Neither bypasses [the reveal policy](reveal-policy.md). See [OWASP session guidance](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
+
+After recovery, recheck the current scope and clock for each read. A single-garden key cannot expose sibling gardens. See [individual reveal](../architecture/reveal-engine.md).

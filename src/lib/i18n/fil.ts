@@ -1,5 +1,22 @@
 import type { Dictionary } from "./config";
 export const fil = {
+  happyYear: "Maligayang Bagong Taon!",
+  flowersReady: "Handa nang buksan ang mga bulaklak mo",
+  openFlowers: "Buksan ang mga bulaklak",
+  openFlower: "Buksan ang bulaklak",
+  unsigned: "Isang nagmamalasakit sa iyo",
+  previousFlower: "Nakaraan",
+  nextFlower: "Susunod",
+  quietYear: "Isang tahimik na simula",
+  quietWish:
+    "Sa bagong taon, may panibagong pagkakataong may magandang tumubo.",
+  sessionEnded:
+    "Natapos na ang sesyon mo o wala ka nang access sa harding ito.",
+  waiting: "Kaunting hintay pa. Selyado pa ang mga liham mo.",
+  readFailed: "Hindi namin mabuksan ang bulaklak. Subukan muli.",
+  ownerOnly: "Ang may-ari lang ng hardin ang makakabasa ng mga liham.",
+  chooseFlower: "Pumili ng bulaklak na bubuksan.",
+  privateNotes: "Pribado ang mga liham mo.",
   create: "Gumawa ng hardin",
   mine: "Mga hardin ko",
   find: "Hanapin ang hardin ko",
@@ -66,7 +83,7 @@ export const fil = {
   past: "Pumili ng darating na Bagong Taon sa napiling sona ng oras.",
   duplicate: "Nagawa na ito. Tingnan ang Mga hardin ko o gamitin ang code mo.",
   proof: "Kumpletuhin ang pagsusuri at subukan ulit.",
-  readOnly: "Tanawin ng hardin · Selyado ang mga liham",
+  readOnly: "Tanawin ng hardin · Pribado ang mga liham",
   invitePeople: "Anyayahan ang mga mahal mo",
   shareGarden: "Ibahagi ang hardin",
   copyLink: "Kopyahin ang link",
@@ -104,13 +121,11 @@ export const fil = {
     "Naitanim na ang bulaklak mo. Selyado na ang liham para sa bagong taon.",
   plantTaken:
     "May naunang magtanim dito. Nandito pa ang liham mo. Pumili ng ibang puwesto.",
-  plantClosed:
-    "Tapos na ang pagtatanim. Maglibot muna habang selyado ang mga liham.",
+  plantClosed: "Tapos na ang pagtatanim. Maaari ka pa ring maglibot.",
   gardenFull:
     "Puno ng pagmamahal ang hardin. May bulaklak na sa bawat puwesto.",
   staleGarden: "Hindi ma-update ang mga puwesto. Maaaring may nagbago na.",
-  sealedUntil:
-    "Mananatiling selyado ang mga liham hanggang {date} o mas matagal pa. Hindi pa magagamit ang pagbubukas.",
+  sealedUntil: "Mabubuksan ng may-ari ang mga bulaklak simula {date}.",
   plantRetry: "Subukang itanim muli",
   existing:
     "Lilipat ang browser sa bagong hardin. Itabi muna ang kasalukuyang code.",
@@ -174,8 +189,8 @@ export const fil = {
   cancel: "Kanselahin",
   disclaimer: "Demo lang · Walang ipinapadala o iniimbak",
   areas: "Pumili ng bahagi ng hardin",
-  vacantOne: "{n} bakante sa {max}. Selyado ang mga liham.",
-  vacantMany: "{n} bakante sa {max}. Selyado ang mga liham.",
+  vacantOne: "{n} bakante sa {max}. Pribado ang mga liham.",
+  vacantMany: "{n} bakante sa {max}. Pribado ang mga liham.",
   free: "{n} bakante",
   full: "Puno",
   choose: "Pumili ng bulaklak",

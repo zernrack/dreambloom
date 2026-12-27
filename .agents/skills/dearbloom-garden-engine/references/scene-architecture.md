@@ -44,3 +44,5 @@ Accept public visual projections only. Persistent mode begins empty. Never impor
 Use the [contribution engine](../../../../docs/architecture/contribution-engine.md) for invitation snapshots. Owner inspection is read-only. Only the preview starts with six samples.
 
 Never hydrate owner controls from a visitor response. See [Public garden experience](public-garden-experience.md).
+
+Never put sender or note data in canvas attributes or meshes. See [Bahay kubo and flower opening](reveal-interactions.md).

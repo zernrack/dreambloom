@@ -22,6 +22,12 @@ Dearbloom is a mobile-first, Filipino-inspired memory garden where hosts invite 
 
 Tagline: Let your words bloom.
 
+## Private reading
+
+- Check garden or associated verified identity scope on every read. Keep verification optional. Recovery restores scope only. Preserve the immutable UTC instant and non-destructive rereading.
+- Use the existing owner POST with private no-store responses. Never prefetch, persist in the browser, log, share or place messages in scene state. Abort late requests and clear the reader on exit and session changes.
+- Preserve the lit bahay kubo, autonomous Keeper and keyboard-accessible list. Reading must work without WebGL or motion. Continue public exploration after closure. Test only with synthetic fixtures.
+
 ## Product Boundaries
 
 - Focus on one core interaction: planting a flower with a text message. Memories, gratitude, encouragement, and wishes are writing prompts, not separate product modules.
@@ -29,10 +35,10 @@ Tagline: Let your words bloom.
 - Never merge unverified contacts. Linking needs garden authorization and inbox proof. A verified session may explicitly add a linked garden. Private codes restore one garden. Verified email restores only linked gardens. Neither email verification nor recovery replaces owner authorization or reveal checks.
 - Public invites allow account-free planting. Each flower has one private plain text note and an optional private signature. Anonymous submissions store no sender. No visitor email, ownership or read access.
 - Keep preview fixtures separate. Use [atomic planting](docs/architecture/contribution-engine.md) with stable roots across nine areas, a 200-flower ceiling, Neon uniqueness, intent-bound retries and durable abuse limits. Require Turnstile for new remote planting attempts. Celebrate only confirmed new placements.
-- Stop accepting contributions at the immutable reveal instant using database time after contention. Client clocks cannot authorize a write or private read. No reveal operation exists yet.
+- Stop accepting contributions at the immutable reveal instant using database time after contention. Client clocks cannot authorize a write or private read. At equality and thereafter, authorize [one private flower](docs/architecture/reveal-engine.md) per explicit request using fresh session scope and database time after locks. Never schedule bulk unlocks or add clock overrides.
 - Preserve [stable public invitations](docs/architecture/public-routing.md). Keep gardens unlisted with no directory, no sitemap entries, generic localized noindex metadata and same-origin referrers. Anyone with the link can visit.
 - Keep owner sharing behind scoped authorization with optional email verification. Share only the validated APP_URL plus localized invitation path and generic copy. Offer native sharing, clipboard and manual selection. Never include recovery data.
-- Keep visitor reads credentialless and outside shared caches. Preserve the accessible list, public Keeper preferences and exploration when full or closed. Synchronize countdowns with trusted time independently of language. Revalidate at zero without unlocking messages. Reserve private reading for Task 8 and custom cards for Task 9.
+- Keep visitor reads credentialless and outside shared caches. Preserve the accessible list, public Keeper preferences and exploration when full or closed. Synchronize countdowns with trusted time independently of language. Revalidate at zero without unlocking messages. Keep private reading outside public routes and future Task 9 cards.
 - Enforce ownership verification and New Year's Day message restrictions on the server. Only authorized owners may read unlocked messages.
 - Resolve January 1 midnight per garden using its IANA zone and season. Store one UTC instant, never silently reschedule, and enforce access with trusted server time and verified ownership. Asia/Manila is the 2027 demo only.
 - Keep previews honest. Do not present unfinished functionality, simulated submissions, or placeholder data as operational.
@@ -94,7 +100,7 @@ Tagline: Let your words bloom.
 - Use Cloudflare Workers Static Assets for bundled garden artwork. Do not introduce D1, R2, Redis, Durable Objects, Queues, Cloudflare Images, or additional infrastructure without justification and explicit approval.
 - Use Resend for localized transactional proof and recovery. Separate keys by environment and use fake mail in tests. Require Turnstile for remote creation, code redemption and email requests. No unauthorized provisioning. Render English and Filipino by path before hydration. Keep locale independent of reveal time. Reserve Satori/Resvg for future sharing.
 - Treat private flower messages, recovery tokens, and owner credentials as sensitive. Never send sealed content through HTML, RSC payloads, client props, API responses, cached previews, or scene data before authorized reveal.
-- Future reads require valid owner scope and trusted reveal time regardless of email verification. Public invite links do not grant owner access.
+- Individual rereads require valid owner scope and trusted reveal time regardless of email verification. Public invite links do not grant owner access.
 - Use cryptographically secure credentials, securely stored token digests where applicable, and secure HTTP-only owner session cookies. Enforce expiration, revocation, scope, origin checks, durable abuse limits and atomic rotation. Store only digests of recovery and session secrets and keyed single-use OTP digests. Follow `docs/security/ownership-and-recovery.md`.
 - Validate authorization on every private read and mutation. Apply appropriate CSRF defenses to authenticated mutations, render user-authored text safely, and enforce abuse controls for signed and anonymous submissions.
 - Do not publicly cache private or personalized responses, including locked or unlocked message content. Never include private content in generated social images unless explicitly selected for sharing by the authorized owner.

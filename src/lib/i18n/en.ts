@@ -1,4 +1,21 @@
 export const en = {
+  happyYear: "Happy New Year!",
+  flowersReady: "Your flowers are ready",
+  openFlowers: "Open your flowers",
+  openFlower: "Open flower",
+  unsigned: "Someone who cares about you",
+  previousFlower: "Previous",
+  nextFlower: "Next",
+  quietYear: "A quiet beginning",
+  quietWish:
+    "A new year brings another chance for something beautiful to grow.",
+  sessionEnded:
+    "Your session ended or this garden is no longer available to you.",
+  waiting: "A little more time. Your flowers are still sealed.",
+  readFailed: "We couldn’t open this flower. Please try again.",
+  ownerOnly: "Only the garden owner can read these notes.",
+  chooseFlower: "Choose a flower to open.",
+  privateNotes: "Your notes are private.",
   create: "Create a garden",
   mine: "My gardens",
   find: "Find my gardens",
@@ -65,7 +82,7 @@ export const en = {
   past: "Choose a New Year’s Day that is still ahead in your chosen zone.",
   duplicate: "Already created. Check My gardens or use your saved code.",
   proof: "Complete the security check and try again.",
-  readOnly: "Garden view · Notes stay sealed",
+  readOnly: "Garden view · Notes stay private",
   invitePeople: "Invite your favorite people",
   shareGarden: "Share garden",
   copyLink: "Copy link",
@@ -101,12 +118,10 @@ export const en = {
   plantSaved: "Your flower is planted. Your note is sealed for the new year.",
   plantTaken:
     "Someone just planted here. Your draft is safe. Choose another spot.",
-  plantClosed:
-    "Planting has ended. Enjoy the garden while the notes stay sealed.",
+  plantClosed: "Planting has ended. You can still explore the garden.",
   gardenFull: "This garden is full of love. Every flower has found its place.",
   staleGarden: "Couldn’t refresh the spots. Availability may have changed.",
-  sealedUntil:
-    "Notes stay sealed until at least {date}. Opening them isn’t available yet.",
+  sealedUntil: "The owner can open these flowers from {date}.",
   plantRetry: "Retry this planting",
   existing:
     "This browser will switch to the new garden. Save the current code first.",
@@ -168,8 +183,8 @@ export const en = {
   cancel: "Cancel",
   disclaimer: "Preview only · Nothing is sent or saved",
   areas: "Choose a garden area",
-  vacantOne: "{n} open spot · {max} total. Notes stay sealed.",
-  vacantMany: "{n} open spots · {max} total. Notes stay sealed.",
+  vacantOne: "{n} open spot · {max} total. Notes stay private.",
+  vacantMany: "{n} open spots · {max} total. Notes stay private.",
   free: "{n} open",
   full: "Full",
   choose: "Choose a flower",

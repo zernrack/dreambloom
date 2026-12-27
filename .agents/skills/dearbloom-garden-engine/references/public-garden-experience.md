@@ -5,3 +5,5 @@ Resolve an invitation before mounting the scene. Offer home for missing links an
 Submit only through the shared contribution API. Revalidate stale state, preserve drafts on conflicts and confirm a replacement location before planting.
 
 See [public routing](../../../../docs/architecture/public-routing.md) for origin configuration, privacy and verification.
+
+Keep closed invitations explorable without reading controls. See [Bahay kubo and flower opening](reveal-interactions.md).

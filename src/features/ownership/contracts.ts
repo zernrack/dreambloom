@@ -1,6 +1,6 @@
 import type { PublicGarden } from "@/features/persistence/contracts";
 export type Managed = {
-  garden: PublicGarden;
+  garden: PublicGarden & { closed: boolean; serverTime: number };
   email: string;
   verified: boolean;
   revision: string;

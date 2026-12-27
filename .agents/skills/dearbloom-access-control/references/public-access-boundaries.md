@@ -5,3 +5,5 @@ Keep invitation resolution independent of cookies. Validate the UUID and request
 Return authorized gardens through the protected list. A signed-out list must remain empty. Verify with two contexts including after a private recovery.
 
 See [public routing](../../../../docs/architecture/public-routing.md) for origin configuration, privacy and verification.
+
+Invitations identify gardens without granting message access, even after midnight. See [Message access control](message-access-control.md).

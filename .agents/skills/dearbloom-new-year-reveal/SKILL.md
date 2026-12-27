@@ -19,6 +19,8 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Private reveal and trusted time](references/private-reveal-service.md)
+
 - [Public countdown](references/public-countdown.md)
 
 

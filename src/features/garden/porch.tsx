@@ -39,6 +39,7 @@ function Greeting({
   );
 }
 export function Porch({
+  openFlowers,
   saved,
   welcome,
   applyWelcome,
@@ -49,6 +50,7 @@ export function Porch({
   simple,
   restore,
 }: {
+  openFlowers?: () => void;
   saved?: PublicGarden;
   welcome: string;
   applyWelcome: (text: string) => void;
@@ -170,6 +172,26 @@ export function Porch({
         </>
       ) : (
         <>
+          {state.newYear && (
+            <section className="my-3 text-center">
+              <h3 className="text-2xl font-bold">
+                {openFlowers ? t.happyYear : t.quietYear}
+              </h3>
+              {openFlowers ? (
+                <Button
+                  className="mt-2"
+                  onClick={() => {
+                    leave();
+                    openFlowers();
+                  }}
+                >
+                  {t.openFlowers}
+                </Button>
+              ) : (
+                <p>{t.quietWish}</p>
+              )}
+            </section>
+          )}
           <div className={styles.notes}>
             <Button
               variant={calendar ? "outline" : "default"}
@@ -250,7 +272,7 @@ export function Porch({
       )}
       <small className="mt-2 block text-center">
         {simple ? t.simple + " · " : ""}
-        {saved ? t.readOnly : t.temporary}
+        {state.newYear ? t.privateNotes : saved ? t.readOnly : t.temporary}
       </small>
     </dialog>
   );

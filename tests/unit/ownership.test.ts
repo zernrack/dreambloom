@@ -162,3 +162,55 @@ test("runtime secrets alone enable mail and restrict preview recipients", async 
     vi.unstubAllGlobals();
   }
 });
+
+test("opening accepts only a stable garden location, never client authorization", () => {
+  const valid = {
+    action: "open",
+    garden: crypto.randomUUID(),
+    area: 0,
+    spot: 0,
+  };
+  expect(command.parse(valid)).toEqual(valid);
+  for (const extra of [
+    { garden: "1" },
+    { area: 9 },
+    { area: 1, spot: 18 },
+    { spot: -1 },
+    { spot: 24 },
+    { ownerId: crypto.randomUUID() },
+    { now: Date.now() },
+    { unlocked: true },
+  ]) {
+    expect(command.safeParse({ ...valid, ...extra }).success).toBe(false);
+  }
+});
+test("private reads fail closed without a session or trusted origin", async () => {
+  const origin = "http://localhost:3000";
+  for (const source of [origin, "https://unknown.example"]) {
+    const response = await handle(
+      new Request(origin + "/api/owner", {
+        method: "POST",
+        headers: { origin: source, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          locale: "fil",
+          command: {
+            action: "open",
+            garden: crypto.randomUUID(),
+            area: 0,
+            spot: 1,
+          },
+        }),
+      }),
+      { APP_URL: origin, APP_ENV: "development" },
+      () => {},
+    );
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: "denied" });
+    for (const key of [
+      "Cache-Control",
+      "CDN-Cache-Control",
+      "Cloudflare-CDN-Cache-Control",
+    ])
+      expect(response.headers.get(key)).toContain("no-store");
+  }
+});

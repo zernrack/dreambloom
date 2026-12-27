@@ -37,3 +37,5 @@ Preserve the version 4 mapping for all 200 roots across nine areas. Six flowers 
 Keep 24 Home roots plus eight sets of 22. After a race refresh occupancy and preserve the draft. Advance to an open area without planting until another confirmation. Disable planting at 200.
 
 Keep nine areas and 200 stable roots. Animate only newly confirmed writes. See [Public garden experience](public-garden-experience.md).
+
+Navigate the ordered area and spot list without loading adjacent messages. See [Bahay kubo and flower opening](reveal-interactions.md).

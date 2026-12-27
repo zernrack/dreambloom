@@ -38,7 +38,7 @@ Choose English or Filipino on the landing page or inside the preview area menu. 
 
 ## Persistent paths
 
-My gardens shows linked keepsakes or a single recovered garden. Edit changes the name, greeting, Keeper name, visibility and appearance. Correct an unverified contact before requesting another verification code. The saved 3D view is read-only and starts empty. Open visitor link leads to the public planting flow. No private read is offered. Find my gardens exchanges one saved key for a rotated single-garden key or restores explicitly linked gardens through verified email. Save the new code privately. See [loss scenarios](../security/recovery-credentials.md).
+My gardens shows linked keepsakes or a single recovered garden. Edit changes the name, greeting, Keeper name, visibility and appearance. Correct an unverified contact before requesting another verification code. The saved 3D view is read-only and starts empty. Open visitor link leads to the public planting flow. After New Year, open individual flowers through [the owner view](../architecture/reveal-engine.md). Find my gardens exchanges one saved key for a rotated single-garden key or restores explicitly linked gardens through verified email. Save the new code privately. See [loss scenarios](../security/recovery-credentials.md).
 
 Guests choose a flower and bed, write anonymously or sign and confirm. Only a committed result blooms. A collision keeps the draft and requires a fresh choice. Explore full and closed gardens without opening private notes.
 

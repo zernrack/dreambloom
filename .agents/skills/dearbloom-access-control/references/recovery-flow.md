@@ -40,3 +40,5 @@ Garden codes restore only one garden. Verified email restores existing associati
 A planting receipt cannot recover a garden. Keep private keys out of invite links and verification separate from participation.
 
 Keep the invitation stable when a private recovery key rotates. See [Public access boundaries](public-access-boundaries.md).
+
+Recovery restores access without rescheduling any garden. See [Message access control](message-access-control.md).

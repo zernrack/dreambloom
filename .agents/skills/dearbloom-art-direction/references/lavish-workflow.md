@@ -31,3 +31,5 @@ Use only fictional data and mask keys and OTPs before any ownership review. Chec
 Compare compact composition and collision recovery at phone and desktop widths with fictional inputs. Inspect focus, overflow and reduced-motion confirmation. Never capture private drafts.
 
 Review synthetic owner and visitor screenshots without private keys or live invitation URLs. See [Invitation and visitor experience](invitation-experience.md).
+
+Use only synthetic messages in prototypes and evidence. See [New Year and private reading](new-year-reveal-experience.md).

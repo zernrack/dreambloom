@@ -15,3 +15,5 @@ Only the active area renders. On entry, area change, manual refresh and submissi
 ## Implementation references
 
 The existing [Neon HTTP driver](https://neon.com/docs/serverless/serverless-driver) and [Drizzle](https://orm.drizzle.team/docs/overview) execute parameterized SQL. See [data-modifying statements](https://www.postgresql.org/docs/current/queries-with.html), [constraints](https://www.postgresql.org/docs/current/ddl-constraints.html) and [React Three Fiber](https://r3f.docs.pmnd.rs/). No schema or infrastructure change is needed beyond the existing migrations.
+
+The complement of the planting time predicate controls owner reading at equality. See [individual reveal](../architecture/reveal-engine.md).

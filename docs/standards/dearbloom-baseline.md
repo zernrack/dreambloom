@@ -59,3 +59,5 @@ Current AGENTS.md owns project-level instructions and tool routing. Each SKILL.m
 Preserve nine garden areas and 200 configured planting positions. The [bahay kubo and Garden Keeper](../design/living-garden.md) support the one planting action. The Keeper is an optional decorative avatar. No live presence, player control, farming, progression or private access through environmental state. Owners can persist appearance and greeting. Public invitations permit [planting](../architecture/contribution-engine.md) until the stored instant.
 
 Offer native sharing and manual copying of stable unlisted links. Preserve credentialless exploration after planting closes. See [public routing](../architecture/public-routing.md).
+
+Private reading is owner-only at and after the stored instant. No bulk release, scheduled task or expiry window. See [individual reveal](../architecture/reveal-engine.md).

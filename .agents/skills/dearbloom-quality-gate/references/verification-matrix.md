@@ -50,3 +50,5 @@ After required sequential checks run db:check, test:integration and test:ownersh
 Test the [contribution engine](../../../../docs/architecture/contribution-engine.md) on isolated Neon. Race same and distinct spots, roll back failing child writes, retry identical and changed intent, delay past midnight and fill all 200. Exercise signed and anonymous browser flows, lost responses, fallback and full-area navigation.
 
 Run the isolated owner journey after the Next build. Track simulated email separately. See [Invitation and visitor test matrix](public-invitation-test-matrix.md).
+
+Run the browser owner test after building Next and include the isolated SQL assertions. See [Private message security and accessibility checks](reveal-test-matrix.md).

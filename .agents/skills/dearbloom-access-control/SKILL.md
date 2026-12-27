@@ -20,6 +20,8 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Message access control](references/message-access-control.md)
+
 - [Public access boundaries](references/public-access-boundaries.md)
 
 
