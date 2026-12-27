@@ -42,3 +42,5 @@ Project only sanitized placements and validated Keeper presets from `docs/archit
 Accept public visual projections only. Persistent mode begins empty. Never import owner state, email or credentials into Three.js.
 
 Use the [contribution engine](../../../../docs/architecture/contribution-engine.md) for invitation snapshots. Owner inspection is read-only. Only the preview starts with six samples.
+
+Never hydrate owner controls from a visitor response. See [Public garden experience](public-garden-experience.md).

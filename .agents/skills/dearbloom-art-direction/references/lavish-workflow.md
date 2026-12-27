@@ -29,3 +29,5 @@ Compare actual house and Keeper close-ups across portrait and landscape. Check c
 Use only fictional data and mask keys and OTPs before any ownership review. Check mobile, desktop, long Filipino labels, keyboard and failure cases.
 
 Compare compact composition and collision recovery at phone and desktop widths with fictional inputs. Inspect focus, overflow and reduced-motion confirmation. Never capture private drafts.
+
+Review synthetic owner and visitor screenshots without private keys or live invitation URLs. See [Invitation and visitor experience](invitation-experience.md).

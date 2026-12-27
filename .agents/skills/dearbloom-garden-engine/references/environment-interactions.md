@@ -13,3 +13,5 @@ Read [Living garden](../../../../docs/design/living-garden.md) and the [engine c
 Use the saved schedule and greeting in the read-only porch. Edit via authorized management. Keep camera and environment effects local.
 
 Keep an unconfirmed root visually distinct. Announce committed results with reduced motion and suppress animation for replays.
+
+Open the public welcome in the bahay kubo without offering guest edits. See [Public garden experience](public-garden-experience.md).

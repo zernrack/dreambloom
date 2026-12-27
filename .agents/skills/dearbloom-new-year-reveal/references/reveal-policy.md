@@ -49,3 +49,5 @@ Resolve January 1 on the server. Reject ambiguous or skipped midnight. Show loca
 Creation fixes the UTC instant for the chosen January 1 and IANA zone. Access requires current authorized scope plus trusted time. Either session scope can qualify without separate email proof.
 
 Use the [contribution acceptance point](../../../../docs/architecture/contribution-engine.md). Stop new writes at equality, after lock waits. Keep both message and sender sealed even after closure until a separate authorized read is implemented.
+
+Show remaining places separately from deadline eligibility. Never unlock a note at zero. See [Public countdown](public-countdown.md).

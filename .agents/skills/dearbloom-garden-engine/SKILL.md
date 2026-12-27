@@ -20,6 +20,9 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Public garden experience](references/public-garden-experience.md)
+
+
 Read only the references needed for the task, starting with the indicated primary reference.
 
 - [scene-architecture.md](references/scene-architecture.md): client boundary, layers, data model and dependency choices

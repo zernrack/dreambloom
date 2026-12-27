@@ -43,3 +43,5 @@ The invitation sheet pairs a flower with its area and numbered spot. A visible c
 ### Visitor review
 
 The Lavish study prompted a tighter layout. Compare the compact [desktop note](review/note6.png), [mobile fallback](review/mobile6.png), [saved flower](review/saved6.png) and [full fixture](review/full6.png). The first three are from a Chrome journey on a disposable Neon development garden. The last uses controlled occupancy with real WebGL. The browser tests separately verify reload, a lost response and a collision.
+
+Keep the expandable greeting clear of camera controls in portrait and landscape. Retain legible, selectable invitation text inside the pixel card. See [public routing](../architecture/public-routing.md).

@@ -25,3 +25,5 @@ For future localized public images and metadata, key shared output by locale and
 Keep public metadata separate from management and recovery. Exclude addresses, OTPs, claims and private previews.
 
 Public placement and aggregate counts may come only from [safe projections](../../../../docs/architecture/data-model.md). Exclude signatures, private notes and all owner or proof data.
+
+Use generic localized titles, noindex, nofollow and same-origin referrers. Omit the greeting and discovery links. See [Unlisted links and native sharing](public-invitations.md).

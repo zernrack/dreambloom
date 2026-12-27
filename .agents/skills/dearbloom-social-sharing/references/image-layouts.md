@@ -30,3 +30,5 @@ Future public scenes may depict the house and explicitly approved public Keeper 
 Never capture a management screen, private key, OTP or email in a share image. Use public projections.
 
 Future renders must omit composition fields, ghosts and receipt overlays. Use only confirmed public flowers.
+
+Keep the owner postcard in the app. Personalized exports remain Task 9. See [Unlisted links and native sharing](public-invitations.md).

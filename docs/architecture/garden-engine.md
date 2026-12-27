@@ -71,3 +71,5 @@ A local vinext development run in Chrome at 390 × 844 with controlled public re
 | 200   | 1340       | 69        |
 
 Each sample had one canvas. The 200 case still draws at most 24 flowers in one area. These samples do not measure Neon latency, frame rate, physical mobile GPU behavior or sustained load.
+
+Visitor welcome and countdown use DOM controls outside the frame loop. Keep the same configuration in list mode. See [public routing](../architecture/public-routing.md).

@@ -19,6 +19,9 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Public countdown](references/public-countdown.md)
+
+
 Read only the references needed for the task, starting with the indicated primary reference.
 
 - [reveal-policy.md](references/reveal-policy.md): default, server access rule, cache safety and countdown/reveal UI

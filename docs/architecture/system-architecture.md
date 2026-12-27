@@ -22,3 +22,5 @@ After any repository rename, verify the Git integration and preview build agains
 ## Decorative sanctuary
 
 Garden owns the in-memory [visit and appearance](../design/living-garden.md). Garden holds the preview greeting separately from scene data. The porch DOM owns its uncommitted draft. The single canvas receives preset IDs, local effects and visual flowers. No identity, auth data or draft crosses this boundary. The saved view consumes the same public visual projection. All changes go through authorized services. The preview continues to operate entirely in memory.
+
+The owner panel and visitor shell share one URL builder. Only the protected owner API returns management data. See [public routing](../architecture/public-routing.md).

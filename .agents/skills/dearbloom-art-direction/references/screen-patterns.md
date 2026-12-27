@@ -40,3 +40,5 @@ Match the native language selector on landing and in the area menu. Verify breat
 Use the existing inputs, a single paste-friendly OTP field, focus management and clear optional verification. My gardens presents personal keepsakes.
 
 Use [guest planting](../../../../docs/design/garden-interaction-spec.md). Default to anonymous, offer an optional signature and retain drafts on collisions. Announce pending, retry, success, full and closed states in both languages.
+
+Check portrait, short landscape, safe areas and the keyboard with the composer open. See [Invitation and visitor experience](invitation-experience.md).

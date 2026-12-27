@@ -20,6 +20,9 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Invitation and visitor test matrix](references/public-invitation-test-matrix.md)
+
+
 Read only the references needed for the task, starting with the indicated primary reference.
 
 - [verification-matrix.md](references/verification-matrix.md): required command sequence and evidence standards

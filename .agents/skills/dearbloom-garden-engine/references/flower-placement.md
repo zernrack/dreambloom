@@ -35,3 +35,5 @@ Persist layout version, numeric area and stable local spot. Neon uniqueness arbi
 Preserve the version 4 mapping for all 200 roots across nine areas. Six flowers are fictional. No guest writes in saved mode.
 
 Keep 24 Home roots plus eight sets of 22. After a race refresh occupancy and preserve the draft. Advance to an open area without planting until another confirmation. Disable planting at 200.
+
+Keep nine areas and 200 stable roots. Animate only newly confirmed writes. See [Public garden experience](public-garden-experience.md).
