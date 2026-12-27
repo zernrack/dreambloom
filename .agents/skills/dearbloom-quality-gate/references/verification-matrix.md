@@ -52,3 +52,5 @@ Test the [contribution engine](../../../../docs/architecture/contribution-engine
 Run the isolated owner journey after the Next build. Track simulated email separately. See [Invitation and visitor test matrix](public-invitation-test-matrix.md).
 
 Run the browser owner test after building Next and include the isolated SQL assertions. See [Private message security and accessibility checks](reveal-test-matrix.md).
+
+Run cards.spec, scoped development integration and the owner browser journey. See [Export and metadata checks](share-card-test-matrix.md).

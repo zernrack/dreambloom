@@ -1,6 +1,6 @@
 ---
 name: dearbloom-social-sharing
-description: Design and implement privacy-safe social sharing for Dearbloom, including public garden invite URLs, native share and copy-link fallback, Open Graph metadata, story-ready Satori/Resvg images, accessible download flows, asset licensing and Cloudflare Workers compatibility. Use for share cards, previews, story exports, metadata, sharing bugs, and privacy review of generated images; not public message disclosure. Review localized public metadata. Exclude all ownership and recovery data from shared outputs. Separate invitations from contribution receipts.
+description: Design and implement privacy-safe social sharing for Dearbloom, including public garden invite URLs, native share and copy-link fallback, Open Graph metadata, browser Canvas keepsakes, accessible download flows, asset licensing and Cloudflare Workers compatibility. Use for share cards, previews, story exports, metadata, sharing bugs, and privacy review of generated images; not public message disclosure. Review localized public metadata. Exclude all ownership and recovery data from shared outputs. Separate invitations from contribution receipts.
 ---
 
 # Dearbloom Social Sharing
@@ -14,11 +14,13 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 1. Inspect the assigned share flow, approved brand assets, public routes and authorization/reveal policy.
 2. Read metadata-policy first; define an allowlisted public share model and canonical public URL.
 3. Use sharing-workflow for native share, clipboard and accessible download fallbacks.
-4. Read image-layouts for Satori/Resvg exports only when in scope; preserve original/licensed assets and Workers compatibility.
+4. Read image-layouts for PNG exports only when in scope; preserve original/licensed assets and Workers compatibility.
 5. Use `dearbloom-art-direction` and Lavish for major visual changes; verify private/public boundaries with access-control/reveal and `dearbloom-quality-gate`.
 6. Inspect real generated images and report platform/format limitations without claiming platform posting.
 
 ## Reference routing
+
+- [Rendering, QR and native export](references/share-card-rendering.md)
 
 - [Sharing after New Year](references/post-reveal-privacy.md)
 

@@ -33,3 +33,5 @@ Pair the small pixel flower and numbered bed on a warm paper strip. Keep the cou
 Keep the countdown legible against bright foliage without covering camera controls. See [Invitation and visitor experience](invitation-experience.md).
 
 Pair pixel flowers with legible, selectable letter text. See [New Year and private reading](new-year-reveal-experience.md).
+
+Use a single wordmark and a readable, high-contrast date. See [Keepsake composition](share-card-art-direction.md).

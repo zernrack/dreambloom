@@ -46,3 +46,5 @@ Check new planting at T−1 ms, T and T+1 ms. Only the first qualifies. Test lat
 Compare Manila, Los Angeles, London, Kolkata and Sydney with distant visitors, suspended tabs and incorrect device time. See [Public countdown](public-countdown.md).
 
 Test one millisecond before, at, one millisecond after and a day later. Include seven zones and a manipulated browser. See [Private reveal and trusted time](private-reveal-service.md).
+
+Test equality with a full garden and an empty garden. See [Availability and keepsakes](post-reveal-sharing.md).

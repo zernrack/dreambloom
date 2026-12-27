@@ -7,3 +7,5 @@ Return authorized gardens through the protected list. A signed-out list must rem
 See [public routing](../../../../docs/architecture/public-routing.md) for origin configuration, privacy and verification.
 
 Invitations identify gardens without granting message access, even after midnight. See [Message access control](message-access-control.md).
+
+Keep the studio off public routes. See [Owner card authorization](share-export-authorization.md).

@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PixelIcon } from "@/components/pixel-icon";
 import { useLanguage } from "@/lib/i18n/client";
@@ -8,6 +8,9 @@ import type { PublicGarden } from "../persistence/contracts";
 import { shareData } from "./links";
 import styles from "./invite.module.css";
 
+const Studio = lazy(() =>
+  import("../cards/studio").then((m) => ({ default: m.Studio })),
+);
 export function Share({
   garden: g,
   origin,
@@ -16,6 +19,7 @@ export function Share({
   origin: string;
 }) {
   const { t, locale, one, message } = useLanguage();
+  const [studio, toggle] = useState(false);
   const link = useRef<HTMLInputElement>(null);
   const [feedback, set] = useState<"copied" | "manualLink" | "shareFallback">();
   const data = shareData(origin, g.inviteId, locale);
@@ -35,7 +39,7 @@ export function Share({
     try {
       if (!navigator.share || (navigator.canShare && !navigator.canShare(data)))
         return set("shareFallback");
-      await navigator.share(data);
+      await navigator.share({ ...data, text: t.invitationDescription });
     } catch (e) {
       if (!(e instanceof Error && e.name === "AbortError"))
         set("shareFallback");
@@ -43,20 +47,33 @@ export function Share({
   }
   return (
     <div className={styles.card}>
-      <div className={styles.postcard}>
-        <h2>
-          <bdi>{g.name}</bdi>
-        </h2>
-        <p>
-          {message(one(g.count) ? "singleGarden" : "countGarden", {
-            n: g.count,
-            open: g.available,
-          })}
-        </p>
-        <p>
-          {formatInstant(g.instant, g.zone, locale)} · {g.zone}
-        </p>
-      </div>
+      {studio ? (
+        <Suspense fallback={<p role="status">{t.cardWait}</p>}>
+          <Studio invite={g.inviteId} origin={origin} />
+        </Suspense>
+      ) : (
+        <div className={styles.postcard}>
+          <h2>
+            <bdi>{g.name}</bdi>
+          </h2>
+          <p>
+            {message(one(g.count) ? "singleGarden" : "countGarden", {
+              n: g.count,
+              open: g.available,
+            })}
+          </p>
+          <p>
+            {formatInstant(g.instant, g.zone, locale)} · {g.zone}
+          </p>
+        </div>
+      )}
+      <Button
+        variant="secondary"
+        aria-expanded={studio}
+        onClick={() => toggle(!studio)}
+      >
+        {studio ? t.cardClose : t.cardStart}
+      </Button>
       <label>
         {t.publicLink}
         <input

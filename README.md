@@ -135,3 +135,13 @@ At January 1 midnight in the garden’s selected IANA zone, new planting ends pe
 Public links stay explorable without reading access. The private POST returns a single note and nullable sender with browser and CDN caching disabled. See [reveal architecture](docs/architecture/reveal-engine.md).
 
 Run `bun run test`, `bun run test:e2e`, `bun run test:integration`, then `bun run build` and `bun run test:ownership`. Use the pinned development settings above. Tests create disposable schemas, simulate mail and change only fixture dates. Set `REVEAL_SCREENSHOTS=yes` for synthetic Chrome captures. No new bindings or migrations are required. Verify existing schema, isolated preview origin, Turnstile and owner recovery before release. Production deployment and migrations require separate authorization.
+
+## Garden share cards
+
+Choose **Share garden → Make a share card**. Authorized owners can download a Story (1080 × 1920) or Square (1080 × 1080) PNG without verifying email. Choose English or Filipino and toggle the garden name, flower count and QR. The date uses the garden timezone. Open gardens invite planting, full gardens invite exploration, and closed gardens celebrate the new year. Messages, signatures, email and private credentials are always excluded.
+
+The preview and download use the same locally generated PNG. On supported secure browsers, **Share image** opens the system chooser. Otherwise save the file and attach it manually. Mobile save behavior varies. PNGs have no clickable link. Use **Copy link** for a sticker or enable the optional QR for the same public link. Compression can affect scanning.
+
+Use the existing exact runtime `APP_URL` for each environment. Localized 1200 × 630 generic Open Graph images are bundled under `/social`. External services can cache previews. No extra binding, mail setup or migration is required. See [sharing architecture](docs/architecture/social-sharing.md).
+
+Run `bun run test` and `PLAYWRIGHT_CHANNEL=chrome bun run test:e2e cards.spec --workers=1`. Set `CARD_SAMPLES=yes` for synthetic downloads in .lavish/cards9. The browser tests decode the QR and simulate native file sharing. Use the pinned development tests above for real owner authorization.

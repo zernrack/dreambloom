@@ -21,3 +21,7 @@ Use /g/[invite] and /fil/g/[invite] for localized visitor shells. Resolve safe e
 Choose the invitation path from the selected language. Format the stored instant in the garden zone regardless of that choice. See [public routing](../architecture/public-routing.md).
 
 Translate reader controls and anonymous labels only. Preserve all author text, Unicode and line breaks. See [individual reveal](../architecture/reveal-engine.md).
+
+## Garden cards
+
+Card language controls copy, plural forms and date formatting. Use the stored garden zone. Preserve the display name and the page language of the public QR destination.

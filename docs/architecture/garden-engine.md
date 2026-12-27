@@ -75,3 +75,7 @@ Each sample had one canvas. The 200 case still draws at most 24 flowers in one a
 Visitor welcome and countdown use DOM controls outside the frame loop. Keep the same configuration in list mode. See [public routing](../architecture/public-routing.md).
 
 Keep the reader in the DOM. Send only the selected spot to the bloom animation after authorization. See [individual reveal](../architecture/reveal-engine.md).
+
+## Garden cards
+
+Use the [2D export path](social-sharing.md) independently of WebGL, scene initialization and Keeper state.

@@ -8,14 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Garden } from "@/features/garden/garden";
 import type { VisitReply } from "./contracts";
 
-import { invitationId, invitationPath } from "@/features/invitations/links";
+import { invitationId } from "@/features/invitations/links";
 import { loadGarden } from "./request";
 export function Invitation() {
   const { invite } = useParams<{ invite: string }>();
   return <Visit key={invite} invite={invite} />;
 }
 function Visit({ invite }: { invite: string }) {
-  const { t, href, locale } = useLanguage();
+  const { t, href } = useLanguage();
   const [reply, setReply] = useState<VisitReply>();
   useEffect(() => {
     if (!invitationId.safeParse(invite).success) return;
@@ -32,22 +32,14 @@ function Visit({ invite }: { invite: string }) {
     (reply && "error" in reply && reply.error === "missingGarden");
   if (reply && "garden" in reply)
     return (
-      <>
-        {reply.origin && (
-          <link
-            rel="canonical"
-            href={reply.origin + invitationPath(invite, locale)}
-          />
-        )}
-        <Garden
-          saved={reply.garden}
-          guest={{
-            serverTime: reply.garden.serverTime,
-            closed: reply.garden.closed,
-            siteKey: reply.siteKey,
-          }}
-        />
-      </>
+      <Garden
+        saved={reply.garden}
+        guest={{
+          serverTime: reply.garden.serverTime,
+          closed: reply.garden.closed,
+          siteKey: reply.siteKey,
+        }}
+      />
     );
   return (
     <main className={styles.sky}>

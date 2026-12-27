@@ -26,3 +26,5 @@ Use /g/[invite] or /fil/g/[invite]. Confirmed planting opens no sharing workflow
 Verify both languages and cancellation with a clean browser context. See [Unlisted links and native sharing](public-invitations.md).
 
 No automatic exports or share action inside the reader. See [Sharing after New Year](post-reveal-privacy.md).
+
+Feature-test files, respect activation and cancellation and retain download plus link copy. See [Rendering, QR and native export](share-card-rendering.md).

@@ -11,6 +11,12 @@ export async function plantAsVisitor(owner: Page, guest: Page, origin: string) {
     .first()
     .click();
   await expect(owner.locator("code")).toHaveCount(0);
+  await owner.getByRole("button", { name: "Make a share card" }).click();
+  await expect(owner.locator("a[download]")).toHaveAttribute(
+    "download",
+    /invitation-story/,
+  );
+  await owner.getByRole("button", { name: "Back to invitation" }).click();
   await owner.getByRole("button", { name: "Copy link", exact: true }).click();
   await expect(owner.getByRole("status")).toHaveText("Copied");
   const url = await owner.evaluate(() => navigator.clipboard.readText());

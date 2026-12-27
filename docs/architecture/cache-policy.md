@@ -89,3 +89,7 @@ English and /fil have distinct static paths. Legacy ?lang=fil links redirect to 
 Cache only generic shells by locale and path. Keep invitation lookups, server time and owner replies out of KV. See [public routing](../architecture/public-routing.md).
 
 Never prefetch owner letters. Apply private no-store to the selected read and every error. See [individual reveal](../architecture/reveal-engine.md).
+
+## Garden cards
+
+Only localized generic PNGs under /social may be publicly cached as sharing assets. Keep scoped card snapshots private and no-store. Never put personalized files in KV. External platforms may retain previews.

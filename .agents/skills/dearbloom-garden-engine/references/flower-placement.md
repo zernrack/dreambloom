@@ -39,3 +39,5 @@ Keep 24 Home roots plus eight sets of 22. After a race refresh occupancy and pre
 Keep nine areas and 200 stable roots. Animate only newly confirmed writes. See [Public garden experience](public-garden-experience.md).
 
 Navigate the ordered area and spot list without loading adjacent messages. See [Bahay kubo and flower opening](reveal-interactions.md).
+
+Paint decoration independently of confirmed occupancy. See [Garden illustration](garden-visual-export.md).

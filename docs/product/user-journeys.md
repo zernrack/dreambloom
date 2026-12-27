@@ -43,3 +43,7 @@ My gardens shows linked keepsakes or a single recovered garden. Edit changes the
 Guests choose a flower and bed, write anonymously or sign and confirm. Only a committed result blooms. A collision keeps the draft and requires a fresh choice. Explore full and closed gardens without opening private notes.
 
 After saving the key, choose Share garden. Visitors can expand the greeting, plant anonymously and keep exploring after confirmation. See [public routing](../architecture/public-routing.md).
+
+## Garden cards
+
+Owners can [make a keepsake](../design/social-image-templates.md) from Share garden before or after verification. Guests can choose to start their own garden after confirmed planting. Never require sharing or a referral.

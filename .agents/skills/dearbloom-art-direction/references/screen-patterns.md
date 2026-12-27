@@ -44,3 +44,5 @@ Use [guest planting](../../../../docs/design/garden-interaction-spec.md). Defaul
 Check portrait, short landscape, safe areas and the keyboard with the composer open. See [Invitation and visitor experience](invitation-experience.md).
 
 Check focus, scrolling, reduced motion and both languages on narrow screens. See [New Year and private reading](new-year-reveal-experience.md).
+
+Keep the preview responsive and the PNG independent of CSS dimensions. See [Keepsake composition](share-card-art-direction.md).

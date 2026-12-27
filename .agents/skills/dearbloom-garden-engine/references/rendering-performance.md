@@ -34,3 +34,5 @@ Exercise 0, 50, 100, 199 and 200 across nine areas. Measure one active canvas, r
 Update the countdown separately from the frame loop. Check 200 flowers and reduced motion. See [Public garden experience](public-garden-experience.md).
 
 Check all 200 slots with bounded effects and no bulk text reads. See [Bahay kubo and flower opening](reveal-interactions.md).
+
+Release temporary canvases and reuse decoded assets. See [Garden illustration](garden-visual-export.md).

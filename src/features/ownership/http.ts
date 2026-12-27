@@ -1,4 +1,5 @@
 import "server-only";
+import { cardSource } from "../cards/source";
 import { openFlower } from "../reveal/service";
 import { sql } from "drizzle-orm";
 import { resend } from "@/lib/email/client";
@@ -52,7 +53,7 @@ export async function handle(
     const secure = origin.protocol === "https:";
     const prefix = secure ? "__Host-db-" : "db-";
     const session = cookie(request, prefix + "owner");
-    if (cmd.action === "open" && !session)
+    if ((cmd.action === "open" || cmd.action === "card") && !session)
       return respond({ error: "denied" }, 403);
     const flow = cookie(
       request,
@@ -66,6 +67,12 @@ export async function handle(
       : request.headers.get("CF-Connecting-IP") || "shared";
     const store = formStore(env, local);
     const { db, sessions } = store;
+    if (cmd.action === "card") {
+      const card = await cardSource(store, hash, cmd.garden);
+      return card
+        ? Response.json({ card }, { headers })
+        : respond({ error: "denied" }, 403);
+    }
     if (cmd.action === "open") {
       const result = await openFlower(store, hash, cmd);
       if (typeof result === "string")
