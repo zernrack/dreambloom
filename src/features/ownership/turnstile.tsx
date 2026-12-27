@@ -40,9 +40,13 @@ export function Turnstile({
       script.src = url;
       document.head.append(script);
     }
+    // A failed script must not prevent the next form attempt from retrying.
+    const failed = () => script.remove();
+    script.addEventListener("error", failed, { once: true });
     script.addEventListener("load", mount);
     mount();
     return () => {
+      script.removeEventListener("error", failed);
       script.removeEventListener("load", mount);
       if (widget !== undefined) window.turnstile?.remove(widget);
     };

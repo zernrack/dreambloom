@@ -13,6 +13,7 @@ import type { Result } from "./contracts";
 import {
   formStore,
   formContext,
+  clientKey,
   headers,
   body,
   proof,
@@ -62,9 +63,7 @@ export async function handle(
     const hash = await digest(session);
     const days = setting(env.OWNER_SESSION_DAYS, 30, 90);
     const siteKey = env.TURNSTILE_SITE_KEY;
-    const client = local
-      ? "local"
-      : request.headers.get("CF-Connecting-IP") || "shared";
+
     const store = formStore(env, local);
     const { db, sessions } = store;
     if (cmd.action === "card") {
@@ -91,9 +90,10 @@ export async function handle(
       });
     }
     if (
+      cmd.action !== "logout" &&
       !(await reserve(
         store,
-        "client:" + client + ":" + cmd.action,
+        "client:" + (await clientKey(request, env, local)) + ":" + cmd.action,
         cmd.action === "create"
           ? 10
           : cmd.action === "redeem"
@@ -118,6 +118,11 @@ export async function handle(
       )
         return respond({ error: "proof" }, 403);
     }
+    if (
+      cmd.action === "send" &&
+      !(await reserve(store, "mail:global", 120, 60))
+    )
+      return respond({ error: "later" }, 429);
     let result: Internal;
     if (cmd.action === "logout") {
       await db.execute(

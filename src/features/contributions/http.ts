@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import {
   body,
   formContext,
+  clientKey,
   formStore,
   headers,
   proof,
@@ -47,11 +48,8 @@ export async function gardenRequest(request: Request, env: Env) {
         ? respond({ garden, siteKey, origin: origin.origin })
         : respond({ error: "missingGarden" }, 404);
     }
-    const client = local
-      ? "local"
-      : "cf" in request && request.cf
-        ? request.headers.get("CF-Connecting-IP") || "shared"
-        : "shared";
+
+    const client = await clientKey(request, env, local);
     if (!(await reserve(store, "plant:" + client, 30, 600)))
       return respond({ error: "later" }, 429);
     const { db, gardens } = store;
@@ -75,7 +73,15 @@ export async function gardenRequest(request: Request, env: Env) {
           )))
       )
         return respond({ error: "proof" }, 403);
-      if (!(await reserve(store, "bed:" + data.invite, 60, 60)))
+      if (
+        !(await reserve(
+          store,
+          "plant-bed:" + client + ":" + data.invite,
+          12,
+          600,
+        )) ||
+        !(await reserve(store, "bed:" + data.invite, 60, 60))
+      )
         return respond({ error: "later" }, 429);
     }
     const outcome = prior ?? (await contribute(store, p));

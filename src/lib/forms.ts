@@ -1,4 +1,6 @@
 import "server-only";
+import { workerRuntime } from "@/lib/env/runtime";
+import { mac } from "@/features/ownership/tokens";
 import { configuredOrigin } from "@/features/invitations/links";
 import { createDb } from "@/db/client";
 import { gardenStore } from "@/features/persistence/store";
@@ -33,28 +35,48 @@ export async function proof(
   hostname: string,
   action: string,
 ) {
-  if (!response) return false;
-  const res = await fetch(
-    "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-    {
-      method: "POST",
-      body: new URLSearchParams({ secret, response }),
-      signal: AbortSignal.timeout(5000),
-      redirect: "error",
-      cache: "no-store",
-    },
-  );
-  if (!res.ok) return false;
-  const result = (await res.json()) as {
-    success: boolean;
-    hostname: string;
-    action: string;
-  };
-  return (
-    result.success === true &&
-    result.hostname === hostname &&
-    result.action === action
-  );
+  // Cloudflare's fixed test credentials are never valid for live writes.
+  if (
+    !response ||
+    response.length > 2048 ||
+    !secret.trim() ||
+    /^[123]x0{20}/.test(secret)
+  )
+    return false;
+  try {
+    const res = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      {
+        method: "POST",
+        body: new URLSearchParams({ secret, response }),
+        signal: AbortSignal.timeout(5000),
+        redirect: "error",
+        cache: "no-store",
+      },
+    );
+    if (!res.ok) return false;
+    const result = (await res.json()) as {
+      success: boolean;
+      hostname: string;
+      action: string;
+    };
+    return (
+      result.success === true &&
+      result.hostname === hostname &&
+      result.action === action
+    );
+  } catch {
+    return false;
+  }
+}
+// Only the Workers build runs behind Cloudflare's edge. Other adapters share
+// a conservative budget rather than trusting caller-controlled forwarding data.
+export async function clientKey(request: Request, env: Env, local: boolean) {
+  if (local) return "local";
+  const address = workerRuntime && request.headers.get("CF-Connecting-IP");
+  const secret = env.EMAIL_CHALLENGE_SECRET;
+  if (!address || !secret || secret.length < 32) return "shared";
+  return mac(secret, "rate-client", address);
 }
 export function formContext(request: Request, env: Env) {
   const origin = configuredOrigin(env.APP_URL, env.APP_ENV);
@@ -63,6 +85,7 @@ export function formContext(request: Request, env: Env) {
     env.APP_ENV === "development" &&
     ["127.0.0.1", "localhost"].includes(origin.hostname);
   if (
+    request.method !== "POST" ||
     request.headers.get("origin") !== origin.origin ||
     (request.headers.get("host") ?? new URL(request.url).host) !==
       origin.host ||
@@ -70,7 +93,8 @@ export function formContext(request: Request, env: Env) {
       request.headers.get("content-type") ?? "",
     ) ||
     (!local && origin.protocol !== "https:") ||
-    request.headers.get("sec-fetch-site") === "cross-site"
+    (request.headers.has("sec-fetch-site") &&
+      request.headers.get("sec-fetch-site") !== "same-origin")
   )
     return;
   return { origin, local };
