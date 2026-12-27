@@ -23,3 +23,7 @@ Frame the bahay kubo with warm capiz panes and bamboo. Use an original pixel-sca
 ## International gardens
 
 Preserve Filipino botanical identity across languages. Fit translated copy through wrapping and responsive spacing. Keep user text unchanged.
+
+## Persistent ownership
+
+Keep the valley and botanical details around warm, readable pixel typography. Distinguish sensitive codes with legible grouped text.

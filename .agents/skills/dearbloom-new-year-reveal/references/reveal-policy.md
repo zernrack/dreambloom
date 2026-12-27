@@ -43,3 +43,7 @@ The door, calendar, lighting and Keeper reactions are presentation only. Only se
 ## International gardens
 
 Resolve January 1 on the server. Reject ambiguous or skipped midnight. Show localized countdown units and visitor-local equivalents of one stored instant. Follow `docs/security/reveal-policy.md`.
+
+## Persistent ownership
+
+Creation fixes the UTC instant for the chosen January 1 and IANA zone. Access requires current authorized scope plus trusted time. Either session scope can qualify without separate email proof.

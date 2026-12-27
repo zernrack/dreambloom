@@ -1,8 +1,15 @@
 "use client";
-import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { locales, resolveLocale, translations } from "./config";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useSyncExternalStore,
+} from "react";
+import { type Locale, locales, resolveLocale, translations } from "./config";
 import { demoSchedule, formatInstant, suggestedZone } from "../schedule";
 
+export const InitialLanguage = createContext<Locale>("en");
 function subscribe(callback: () => void) {
   window.addEventListener("popstate", callback);
   window.addEventListener("language-choice", callback);
@@ -12,19 +19,21 @@ function subscribe(callback: () => void) {
   };
 }
 function readLocale() {
-  return resolveLocale(new URLSearchParams(location.search).get("lang"));
+  return location.pathname.split("/")[1] === "fil"
+    ? ("fil" as const)
+    : resolveLocale(new URLSearchParams(location.search).get("lang"));
 }
 export function useLanguage() {
-  const locale = useSyncExternalStore(
-    subscribe,
-    readLocale,
-    () => "en" as const,
-  );
+  const initial = useContext(InitialLanguage);
+  const locale = useSyncExternalStore(subscribe, readLocale, () => initial);
   return useMemo(
     () => ({
       locale,
       ...translations(locale),
-      suffix: locale === "en" ? "" : "?lang=" + locale,
+      href: (path: string) =>
+        locale === "en"
+          ? path
+          : "/fil" + (path === "/" ? "" : path) + "?lang=fil",
     }),
     [locale],
   );
@@ -54,6 +63,11 @@ export function Language() {
           const url = new URL(location.href);
           if (event.target.value === "en") url.searchParams.delete("lang");
           else url.searchParams.set("lang", event.target.value);
+          const path = url.pathname.replace(/^\/fil(\/|$)/, "/");
+          url.pathname =
+            event.target.value === "en"
+              ? path
+              : "/fil" + (path === "/" ? "" : path);
           history.replaceState(null, "", url);
           window.dispatchEvent(new Event("language-choice"));
         }}

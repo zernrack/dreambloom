@@ -23,3 +23,5 @@ Probinsya and Midnight Dream remain future candidates. No alternate palettes or 
 ## Porch hospitality
 
 Use “Tuloy po!” as a gentle invitation at the bahay kubo. Layer capiz panes, terracotta pots and amber light around the entrance. The Garden Keeper's woven hat and botanical accents echo the flowers. Avoid activity badges or language suggesting a person is online.
+
+Use reassuring, precise language on ownership screens. Explain that verification enables email recovery and the private code controls one garden. Use the valley and botanical icons on the web, and simple cream, green and gold HTML with system type in mail clients.

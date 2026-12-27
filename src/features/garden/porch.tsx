@@ -9,9 +9,10 @@ import {
   type SetStateAction,
 } from "react";
 import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
+import { KeeperFields } from "./keeper-fields";
+import type { PublicGarden } from "@/features/persistence/contracts";
 import { Button } from "@/components/ui/button";
-import { fields, presets, isAppearance, type Sanctuary } from "./sanctuary";
+import { type Sanctuary } from "./sanctuary";
 
 import styles from "./garden.module.css";
 const limit = limits.welcome;
@@ -27,6 +28,7 @@ function Greeting({ text, signature }: { text: string; signature: string }) {
   );
 }
 export function Porch({
+  saved,
   welcome,
   applyWelcome,
   keeperName,
@@ -36,6 +38,7 @@ export function Porch({
   simple,
   restore,
 }: {
+  saved?: PublicGarden;
   welcome: string;
   applyWelcome: (text: string) => void;
   keeperName: string;
@@ -53,7 +56,7 @@ export function Porch({
   const [calendar, setCalendar] = useState(false);
   const { keeper, visit, lit, chime } = state;
   const nickname = keeperName.trim();
-  const editing = visit === "keeper";
+  const editing = visit === "keeper" && !saved;
   useEffect(() => {
     const node = dialog.current!;
     node.showModal();
@@ -139,56 +142,14 @@ export function Porch({
         </>
       ) : editing ? (
         <>
-          <label className="flex min-h-11 items-center gap-2">
-            <input
-              className="size-5"
-              type="checkbox"
-              checked={keeper.visible}
-              onChange={(e) =>
-                change({ keeper: { ...keeper, visible: e.target.checked } })
-              }
-            />
-            {t.show}
-          </label>
-          <div className={styles.options}>
-            <label className="block">
-              {t.nickname}
-              <Input
-                type="text"
-                placeholder={t.optional}
-                className="block h-11"
-                autoComplete="off"
-                spellCheck={false}
-
-                value={keeperName}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  if (validText(value, limits.keeper)) {
-                    rename(value);
-                    warn(0);
-                  } else warn(limits.keeper);
-                }}
-              />
-            </label>
-            {fields.map((k) => (
-              <label key={k}>
-                {t[k]}
-                <select
-                  value={keeper[k]}
-                  onChange={(e) => {
-                    const next = { ...keeper, [k]: e.target.value };
-                    if (isAppearance(next)) change({ keeper: next });
-                  }}
-                >
-                  {Object.keys(presets[k]).map((v) => (
-                    <option key={v} value={v}>
-                      {t[v as keyof typeof t]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ))}
-          </div>
+          <KeeperFields
+            demo
+            keeper={keeper}
+            update={(keeper) => change({ keeper })}
+            keeperName={keeperName}
+            rename={rename}
+            warn={warn}
+          />{" "}
           <Button
             className="mt-3 w-full"
             onClick={() => change({ visit: "house" })}
@@ -217,13 +178,13 @@ export function Porch({
           <div aria-live="polite">
             {calendar ? (
               <p className="my-3">
-                <Schedule label="door" />
+                <Schedule schedule={saved} label="door" />
               </p>
             ) : (
               <Greeting text={welcome} signature={nickname} />
             )}
           </div>
-          {!calendar && (
+          {!saved && !calendar && (
             <Button
               className="mb-3 w-full"
               variant="outline"
@@ -251,6 +212,7 @@ export function Porch({
             {chime > 0 && (chime % 2 ? t.breeze : t.shine)}
           </span>
           <Button
+            disabled={!!saved}
             className="mt-3 w-full"
             onClick={() => change({ visit: "keeper" })}
           >
@@ -268,7 +230,7 @@ export function Porch({
       )}
       <small className="mt-2 block text-center">
         {simple ? t.simple + " · " : ""}
-        {t.temporary}
+        {saved ? t.readOnly : t.temporary}
       </small>
     </dialog>
   );

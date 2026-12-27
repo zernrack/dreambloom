@@ -9,7 +9,7 @@ The [baseline](../standards/dearbloom-baseline.md) defines the product. The Task
 
 ## Persistence handoff
 
-Internal [Neon HTTP and Drizzle services](data-model.md) implement validated creation, customization, atomic placement with private text, and public selectors. The preview never calls them. Future creation requires atomic ownership setup and all private operations require [server authorization](../security/privacy-boundaries.md).
+Internal [Neon HTTP and Drizzle services](data-model.md) implement validated creation, customization, atomic placement with private text, and public selectors. The preview never calls them. [Ownership](../security/ownership-and-recovery.md) uses one private POST command endpoint, Neon batches and conditional SQL. [Email](email-delivery.md) is independent of creation. No owner data is embedded in static pages.
 
 ## Naming and deployment compatibility
 
@@ -21,4 +21,4 @@ After any repository rename, verify the Git integration and preview build agains
 
 ## Decorative sanctuary
 
-Garden owns the in-memory [visit and appearance](../design/living-garden.md). Garden holds the preview greeting separately from scene data. The porch DOM owns its uncommitted draft. The single canvas receives preset IDs, local effects and visual flowers. No identity, auth data or draft crosses this boundary. Future persistence must validate approved public presets independently of owner access and preserve atomic placement uniqueness by garden, plan version, area and root. The preview adds no Worker binding, storage, API or KV cache entry.
+Garden owns the in-memory [visit and appearance](../design/living-garden.md). Garden holds the preview greeting separately from scene data. The porch DOM owns its uncommitted draft. The single canvas receives preset IDs, local effects and visual flowers. No identity, auth data or draft crosses this boundary. The saved view consumes the same public visual projection. All changes go through authorized services. The preview continues to operate entirely in memory.

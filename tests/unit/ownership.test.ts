@@ -1,0 +1,113 @@
+import { vi, test, expect } from "vitest";
+import { email, command } from "@/features/ownership/schemas";
+import {
+  otp,
+  token,
+  normalize,
+  recoveryCode,
+  digest,
+  mac,
+} from "@/features/ownership/tokens";
+import { letter, resend } from "@/lib/email/client";
+import { handle, proof, body } from "@/features/ownership/http";
+vi.mock("server-only", () => ({}));
+test("candidate contact requires exact local part and no provider aliases", () => {
+  expect(email.parse(" T.ala+Sky@Example.COM ")).toBe("T.ala+Sky@example.com");
+  for (const v of ["", "test", "@example.com", null, undefined])
+    expect(email.safeParse(v).success).toBe(false);
+  expect(
+    command.safeParse({
+      action: "create",
+      key: crypto.randomUUID(),
+      input: { name: "A", season: 2080, zone: "UTC" },
+    }).success,
+  ).toBe(false);
+  expect(
+    command.safeParse({
+      action: "confirm",
+      purpose: "register",
+      code: "000000",
+    }).success,
+  ).toBe(false);
+});
+test("independent 150-bit keys, opaque sessions and challenge-bound OTP MACs", async () => {
+  const k = recoveryCode();
+  expect(k).toMatch(/^([A-Z2-9]{5}-){5}[A-Z2-9]{5}$/);
+  expect(normalize(k.toLowerCase())).toBe(k.replaceAll("-", ""));
+  expect(normalize("0".repeat(30))).toBe("");
+  expect((await digest(k)).length).toBe(64);
+  expect(token().length).toBe(64);
+  const code = otp(),
+    secret = token();
+  expect(code).toMatch(/^\d{6}$/);
+  expect(await mac(secret, "verify", "A", code)).not.toBe(
+    await mac(secret, "recover", "A", code),
+  );
+  expect(await mac(secret, "verify", "A", code)).not.toBe(
+    await mac(secret, "verify", "B", code),
+  );
+});
+test("localized OTP only and identical retry after transient failure", async () => {
+  for (const locale of ["en", "fil"] as const) {
+    const m = letter(locale, "verify", 10, "000012");
+    expect(m.text).toContain("000012");
+    expect(m.html).toContain('lang="' + locale + '"');
+    expect(letter(locale, "protected", 10).text).not.toContain("000012");
+  }
+  const send = vi
+    .fn()
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockResolvedValue(new Response());
+  vi.stubGlobal("fetch", send);
+  try {
+    const to = "test@example.test";
+    const mail = resend({
+      RESEND_FROM_EMAIL: to,
+      RESEND_TEST_RECIPIENT: to,
+      RESEND_API_KEY: "dummy",
+      APP_ENV: "development",
+    });
+    const m = letter("fil", "recover", 10, "123456");
+    expect(await mail("else@example.test", m, "id")).toBe("failed");
+    expect(await mail(to, m, "id")).toBe("accepted");
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(send.mock.calls[0][1].body).toBe(send.mock.calls[1][1].body);
+    expect(send.mock.calls[0][1].headers["Idempotency-Key"]).toBe("id");
+    send.mockResolvedValue(
+      Response.json({ success: true, hostname: "wrong", action: "verify" }),
+    );
+    expect(await proof("dummy", "test", "example.test", "verify")).toBe(false);
+    send.mockResolvedValue(
+      Response.json({
+        success: true,
+        hostname: "example.test",
+        action: "verify",
+      }),
+    );
+    expect(await proof("dummy", "test", "example.test", "send")).toBe(false);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+test("reject cross-site requests before opening storage and bound actual request bytes", async () => {
+  const origin = "https://example.test";
+  const req = new Request(origin, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Origin: "https://wrong.test",
+    },
+    body: "x".repeat(17000),
+  });
+  const response = await handle(req, { APP_URL: origin }, () => {});
+  expect(response.status).toBe(403);
+  expect(response.headers.get("cache-control")).toContain("no-store");
+  expect(await body(req)).toBeUndefined();
+});
+test("spring and fall display transitions never change the stored instant", async () => {
+  const { formatInstant } = await import("@/lib/schedule");
+  const local = (iso: string) => formatInstant(iso, "America/New_York", "en");
+  expect(local("2027-03-14T06:59Z")).toContain("1:59");
+  expect(local("2027-03-14T07:00Z")).toContain("3:00");
+  expect(local("2027-11-07T05:30Z")).toEqual(local("2027-11-07T06:30Z"));
+});

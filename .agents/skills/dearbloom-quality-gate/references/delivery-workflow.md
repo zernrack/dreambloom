@@ -36,3 +36,7 @@ Audit removed renderer imports, dependencies and unused assets. Report actual We
 ## Living garden
 
 Record actual house, customization, planting and navigation interactions alongside images. Report measured hardware and untested mobile limits. Preserve Worker and KV isolation.
+
+## Persistent ownership
+
+Report actual migration target, fake versus live delivery, Turnstile status, unconfigured preview limitations and launch blockers. No provisioning by implication.

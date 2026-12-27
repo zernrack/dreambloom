@@ -16,3 +16,7 @@ Provide a preview image or screenshot when available, actual verified output dim
 ## Accessible fallbacks
 
 Confirm share/copy/download actions only after success; handle cancellation without a misleading error. Keep share CTA, description and preview consistent with the approved garden theme and public URL. Review the prototype and output with `dearbloom-art-direction` for major UI work; never claim actual platform posting unless separately authorized and verified.
+
+## Persistent ownership
+
+Public invitations identify gardens only. Never share recovery credentials or owner URLs. Hide unavailable participation actions.

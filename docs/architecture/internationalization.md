@@ -2,7 +2,7 @@
 
 English is the default. Choose Filipino from the landing selector or inside the area menu. Existing paths keep working. The selector updates the current URL in place and the two navigation links carry `?lang=fil`. There is no cookie, storage, IP lookup or inferred language. Intl.Locale resolves supported regional tags to their base language. Invalid and unsupported tags fall back to English.
 
-The public server shell and initial hydration are always English. After hydration useSyncExternalStore reads the URL, listens for history and language changes, and updates document language and title. Filipino needs JavaScript and can briefly show English. Social metadata stays generic. Server rendering never varies by preference or visitor clock. Future translated server pages must include the validated locale in routes and every shared HTML, RSC and metadata cache key. Never share a visitor-local time rendering.
+English routes and matching /fil paths have separate static root layouts and locale contexts. A proxy redirects existing ?lang=fil links before rendering. In-place switching updates history and the document language without dropping form state. The URL drives later navigation. Both frameworks render Filipino HTML on the initial /fil request. Static owner pages localize headings before loading private state by POST. The visitor clock is client-only.
 
 ## Adding copy
 

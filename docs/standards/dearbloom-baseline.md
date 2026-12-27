@@ -6,18 +6,18 @@ This document records the agreed project constraints for the six local Dearbloom
 
 - Dearbloom is a mobile-first, Filipino-inspired interactive memory garden. Tagline: Let your words bloom.
 - One primary action: plant a chosen virtual flower with a heartfelt text message. Memories, gratitude, affection, encouragement and wishes are optional prompts, not separate modules.
-- Garden creation and guest participation are account-free. Verified email is optional owner recovery only.
+- Creation requires an email without registration. Verification is optional. Keep unverified contacts independent. Garden-specific codes recover one garden. Verified email restores explicitly linked gardens. Guests need no email.
 - Text-only contributions can be signed or anonymous. No image/video uploads, separate mailboxes, ponds, social feeds, direct messaging, real-time multiplayer or payments in the MVP.
 - Six initial flower choices: rose, sunflower, tulip, sampaguita, lavender and daisy.
 - Resolve January 1 midnight per garden using its IANA zone and season. Store one UTC instant, never silently reschedule, and enforce access with trusted server time and verified ownership. Asia/Manila is the 2027 demo only.
-- Use only Neon development and production. Pin the direct development endpoint independently and isolate test schemas within development. Never use production for development, testing or previews. Previews remain database-free.
+- Use only Neon development and production. Pin the direct development endpoint independently and isolate test schemas within development. Never use production for development, testing or previews. Use only explicitly isolated development resources for persistent previews. Never fall back to production.
 - Default to English. Use typed English and Filipino dictionaries, locale-aware number and date formatting and Unicode code-point limits. Preserve authored text. Keep locale, visitor zone and garden schedule independent. Never require IP lookup. Include locale in shared keys for localized responses.
-- A public invite ID is not a private credential. Only the verified, authorized garden owner may read their message contents after the reveal. Before reveal, private text is inaccessible even to the owner. Public access remains restricted to approved visual data afterward.
+- A public invite ID is not a private credential. Only the authorized garden owner, regardless of email verification, may read their message contents after the reveal. Before reveal, private text is inaccessible even to the owner. Public access remains restricted to approved visual data afterward.
 
 ## Architecture and privacy boundaries
 
 - Existing foundation: Next.js App Router with vinext/Vite for Cloudflare Workers, traditional Next.js fallback, strict TypeScript, Bun, Tailwind, modular feature organization, Neon PostgreSQL, Drizzle and the Neon HTTP driver.
-- Use Three.js and React Three Fiber for the bounded 3D garden with an accessible DOM fallback, Motion for DOM animation, Zustand only when shared state is justified, shadcn/ui where needed. Introduce Resend, Turnstile and Satori/Resvg only as relevant tasks implement recovery, anti-abuse and sharing.
+- Use Three.js and React Three Fiber for the bounded 3D garden with an accessible DOM fallback, Motion for DOM animation, Zustand only when shared state is justified, shadcn/ui where needed. Use Resend and Turnstile for transactional verification and abuse protection. Reserve Satori/Resvg for future sharing.
 - Neon is authoritative. Workers KV is approved only as the vinext persistent cache backend and for explicitly reviewed, non-sensitive public data. Isolate development, preview and production. Treat cache state as disposable and eventually consistent. Keep authorization, recovery, sessions and reveal decisions outside shared caches. The adapter and binding are implemented and verified locally. Remote namespace provisioning and deployment remain unverified.
 - No D1, R2, Redis, Durable Objects, Queues, Cloudflare Images or additional infrastructure without explicit approval. Use static bundled licensed/original assets. No photo-upload subsystem.
 - Keep database access, private credentials, input validation and authorization server-side. Never use production data or credentials in local tests and previews. Keep production migration/deployment actions separately authorized.
@@ -45,7 +45,10 @@ Create/update the following only when the relevant task establishes the decision
 | `docs/architecture/data-model.md` | Internal schema, migration and public DTO contracts | Task 4 development |
 | `docs/architecture/internationalization.md` | Language and formatting | Task 4 |
 | `docs/security/privacy-boundaries.md` | Feature-specific data allowlists and visibility rules | Tasks 4–8 and later |
-| `docs/security/ownership-and-recovery.md` | Approved session/recovery lifecycle | Tasks 5 and 10 |
+| `docs/security/ownership-and-recovery.md` | Scoped ownership and hybrid recovery | Task 5 |
+| `docs/security/email-verification.md` | Challenge and rate policies | Task 5 |
+| `docs/security/recovery-credentials.md` | Code lifecycle | Task 5 |
+| `docs/architecture/email-delivery.md` | Transport and test limits | Task 5 |
 | `docs/security/reveal-policy.md` | Schedule and future authorization boundary tests | Tasks 4 and 8 |
 | `docs/design/social-image-templates.md` | Accepted share image composition and safe fields | Task 9 |
 

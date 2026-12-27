@@ -1,6 +1,6 @@
 ---
 name: dearbloom-access-control
-description: Design, implement, and security-test Dearbloom's registration-free garden ownership, private owner sessions, optional verified email recovery, authorization, token lifecycle, deletion, and anonymous contribution abuse controls using Neon, Drizzle, and Cloudflare Workers. Use for garden creation, management, owner access, recovery, authorization or security regressions; not public garden visuals alone. Protect server-only persistence and isolate development databases.
+description: Design, implement, and security-test Dearbloom's registration-free garden ownership, private owner sessions, optional verified email recovery, authorization, token lifecycle, deletion, and anonymous contribution abuse controls using Neon, Drizzle, and Cloudflare Workers. Use for garden creation, management, owner access, recovery, authorization or security regressions; not public garden visuals alone. Protect server-only persistence and isolate development databases. Require creator contact, optional proof and scoped hybrid recovery.
 ---
 
 # Dearbloom Access Control
@@ -25,6 +25,12 @@ Read only the references needed for the task, starting with the indicated primar
 - [ownership-model.md](references/ownership-model.md): public/owner trust boundaries, contributions, deletion and access matrix
 - [session-lifecycle.md](references/session-lifecycle.md): credential/token policy, cookies, scope and session tests
 - [recovery-flow.md](references/recovery-flow.md): verified email, one-time recovery, abuse prevention and verification
+
+- [email-verification](references/email-verification.md)
+
+- [recovery-credentials](references/recovery-credentials.md)
+
+- [identity-security](references/identity-security.md)
 
 ## Shared project documents
 

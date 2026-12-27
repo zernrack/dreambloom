@@ -16,3 +16,7 @@ Verify missing, wrong-garden, expired and revoked sessions, invalid/oversized in
 ## Shared cache policy
 
 Never put sessions, owner credentials or authorization results in shared caches. Check revocation against authoritative state on every private request so a stale KV replica cannot prolong access. See `docs/architecture/cache-policy.md`.
+
+## Persistent ownership
+
+Keep garden and identity scopes exclusive. Rotate on creation, proof and recovery. Reject expired, revoked or wrong-scope credentials on every private operation. Logout revokes the browser session.

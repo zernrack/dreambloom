@@ -38,6 +38,30 @@ function cacheBinding({ isPreview, mode }: ConfigContext) {
   return bindings.kv({ id: preview ? previewId : productionId, dev });
 }
 
+// Miniflare only imports declared secrets. Never embed their values in build output.
+function ownerBindings({ mode, isPreview }: ConfigContext) {
+  const preview = isPreview || mode === "preview";
+  const local =
+    mode === "development" && !preview && process.env.WORKERS_CI !== "1";
+  const target = preview ? "preview" : "production";
+  if (!local && process.env.DEARBLOOM_OWNER_BINDINGS !== target)
+    return { APP_ENV: bindings.text("disabled") };
+  const keys = ["APP_URL", "DATABASE_URL", "EMAIL_CHALLENGE_SECRET"];
+  if (local || preview) keys.push("NEON_DEVELOPMENT_HOST");
+  if (local) keys.push("ALLOW_LOCAL_FORMS");
+  if (!local || process.env.DEARBLOOM_LOCAL_TURNSTILE === "1")
+    keys.push("TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY");
+  if (
+    process.env.DEARBLOOM_MAIL_BINDINGS === (local ? "development" : target)
+  ) {
+    keys.push("RESEND_API_KEY", "RESEND_FROM_EMAIL");
+    if (local || preview) keys.push("RESEND_TEST_RECIPIENT");
+  }
+  return {
+    APP_ENV: bindings.text(local ? "development" : target),
+    ...Object.fromEntries(keys.map((key) => [key, bindings.secret()])),
+  };
+}
 export default defineConfig((context) => ({
   worker: defineWorker({
     name: "dearbloom",
@@ -49,6 +73,7 @@ export default defineConfig((context) => ({
       runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
     },
     env: {
+      ...ownerBindings(context),
       ASSETS: bindings.assets(),
       VINEXT_KV_CACHE: cacheBinding(context),
     },

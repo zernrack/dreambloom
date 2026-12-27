@@ -7,3 +7,7 @@ Read [Living garden](../../../../docs/design/living-garden.md) and the [engine c
 - Validate only the serializable preset fields. Keep geometry local, batch interchangeable parts and reuse transforms. No identity, presence, private content, credentials or unlock decisions.
 - Wave once on entry. Alternate idle and a fixed path with a rest interval. A fresh confirmed local root interrupts walking for one short celebration. Cancel effects on reset or area change. Avoid timers and frame-driven React updates. Respect document and scene visibility.
 - Verify customization and motion toggles without replacing the renderer. Keep fictional notes in the DOM. Future public data must follow the [cache policy](../../../../docs/architecture/cache-policy.md).
+
+## Persistent ownership
+
+Use the saved schedule and greeting in the read-only porch. Edit via authorized management. Keep camera and environment effects local.

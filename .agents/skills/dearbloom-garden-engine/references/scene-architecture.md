@@ -36,3 +36,7 @@ Keep the landmark, decorative Keeper and transient public reactions separate fro
 ## International gardens
 
 Project only sanitized placements and validated Keeper presets from `docs/architecture/data-model.md`. Localize HTML controls and announcements. Preserve authored names and greetings outside meshes.
+
+## Persistent ownership
+
+Accept public visual projections only. Persistent mode begins empty. Never import owner state, email or credentials into Three.js.

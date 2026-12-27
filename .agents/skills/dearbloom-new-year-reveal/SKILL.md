@@ -1,6 +1,6 @@
 ---
 name: dearbloom-new-year-reveal
-description: Implement and verify Dearbloom's server-authoritative New Year's Day countdown, sealed flower visibility, owner-only reveal, UTC/timezone conversion, accessible opening flow, and private response/cache boundaries. Use for countdowns, reveal endpoints or pages, locked states, timezone and clock bugs, access-at-midnight tests, animations, or changes to flower message visibility. Validate per-garden IANA schedules and visitor-local display.
+description: Implement and verify Dearbloom's server-authoritative New Year's Day countdown, sealed flower visibility, owner-only reveal, UTC/timezone conversion, accessible opening flow, and private response/cache boundaries. Use for countdowns, reveal endpoints or pages, locked states, timezone and clock bugs, access-at-midnight tests, animations, or changes to flower message visibility. Validate per-garden IANA schedules and visitor-local display. Separate email proof from reveal eligibility.
 ---
 
 # Dearbloom New Year Reveal

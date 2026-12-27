@@ -25,8 +25,8 @@ Tagline: Let your words bloom.
 ## Product Boundaries
 
 - Focus on one core interaction: planting a flower with a text message. Memories, gratitude, encouragement, and wishes are writing prompts, not separate product modules.
-- Keep garden creation and guest participation account-free. Do not introduce registration, passwords, or mandatory email addresses.
-- Reserve verified email for optional owner access recovery.
+- Require a valid creator email and offer optional verification after immediate creation. No accounts or passwords. Visitors need no email.
+- Never merge unverified contacts. Linking needs garden authorization and inbox proof. A verified session may explicitly add a linked garden. Private codes restore one garden. Verified email restores only linked gardens. Neither email verification nor recovery replaces owner authorization or reveal checks.
 - Support signed or anonymous contributions. Do not require guests to upload anything.
 - Keep garden links shareable while separating public identifiers from private owner credentials.
 - Enforce ownership verification and New Year's Day message restrictions on the server. Only authorized owners may read unlocked messages.
@@ -81,17 +81,17 @@ Tagline: Let your words bloom.
 
 - Preserve the existing Next.js fallback, vinext, Vite, Cloudflare Workers, and deployment configurations.
 - Use Neon PostgreSQL with Drizzle ORM and the Neon serverless HTTP driver for standard persistent application queries. Use an appropriate transaction strategy when multi-step writes require atomicity.
-- Use only Neon development and production. Pin the direct development endpoint independently and isolate test schemas within development. Never use production for development, testing or previews. Previews remain database-free.
+- Use only Neon development and production. Pin the direct development endpoint independently and isolate test schemas within development. Never use production for development, testing or previews. Use only explicitly isolated development resources for persistent previews. Never fall back to production.
 - Default to English. Use typed English and Filipino dictionaries, locale-aware number and date formatting and Unicode code-point limits. Preserve authored text. Keep locale, visitor zone and garden schedule independent. Never require IP lookup. Include locale in shared keys for localized responses. See `docs/architecture/internationalization.md` and `docs/architecture/data-model.md`.
 - Keep builds independent of live database access. Use version-controlled migrations, review generated SQL, and never rewrite previously applied migrations.
 - Use database constraints and appropriate indexes to enforce integrity and support actual query patterns. Design retryable writes to avoid duplicate contributions.
 - Neon PostgreSQL remains authoritative. Cloudflare Workers KV is approved only for the vinext persistent cache adapter and explicitly reviewed, non-sensitive public data. Treat it as disposable and eventually consistent. Isolate development, preview, and production namespaces with no production fallback.
 - Keep private messages, sender details, owner credentials, sessions, recovery tokens, personalized responses, and authorization or reveal decisions out of all shared caches. Bypass framework caching on private paths and verify every private operation against authoritative state.
 - Use Cloudflare Workers Static Assets for bundled garden artwork. Do not introduce D1, R2, Redis, Durable Objects, Queues, Cloudflare Images, or additional infrastructure without justification and explicit approval.
-- Use Resend for verified email recovery, Cloudflare Turnstile and rate limiting for abuse prevention, and Satori/Resvg for social sharing when those features are implemented.
+- Use Resend for localized transactional proof and recovery. Separate keys by environment and use fake mail in tests. Require Turnstile for remote creation, code redemption and email requests. No unauthorized provisioning. Render English and Filipino by path before hydration. Keep locale independent of reveal time. Reserve Satori/Resvg for future sharing.
 - Treat private flower messages, recovery tokens, and owner credentials as sensitive. Never send sealed content through HTML, RSC payloads, client props, API responses, cached previews, or scene data before authorized reveal.
 - Keep messages private to verified owners after reveal. Public invite links do not grant owner access.
-- Use cryptographically secure credentials, securely stored token digests where applicable, and secure HTTP-only owner session cookies. Enforce expiration and revocation.
+- Use cryptographically secure credentials, securely stored token digests where applicable, and secure HTTP-only owner session cookies. Enforce expiration, revocation, scope, origin checks, durable abuse limits and atomic rotation. Store only digests of recovery and session secrets and keyed single-use OTP digests. Follow `docs/security/ownership-and-recovery.md`.
 - Validate authorization on every private read and mutation. Apply appropriate CSRF defenses to authenticated mutations, render user-authored text safely, and enforce abuse controls for signed and anonymous submissions.
 - Do not publicly cache private or personalized responses, including locked or unlocked message content. Never include private content in generated social images unless explicitly selected for sharing by the authorized owner.
 - Keep server-side secrets and local environment files out of version control. Never expose them through `VITE_`, `NEXT_PUBLIC_`, client props, URLs, logs, or analytics.
@@ -173,7 +173,7 @@ For applicable changes:
 - Test message access immediately before, at, and after the configured reveal instant, including timezone conversion and attempts by unauthorized users.
 - Verify the vinext KV adapter and VINEXT_KV_CACHE binding, isolated local, preview, and production targets, and rejection of production fallback. Exercise hits, misses, expiry, and invalidation where applicable. Verify private responses bypass shared caches and caching never decides ownership or reveal access.
 - Check public and private response/cache boundaries. Verify that public scene data and social images contain no unauthorized private content.
-- Verify live database connectivity only against an explicitly configured nonproduction environment. Keep mock and live test results distinct.
+- Verify live database connectivity only against an explicitly configured nonproduction environment. Keep mock and live test results distinct. Run db:check, test:integration and, after the Next build, test:ownership for ownership changes.
 
 Never report skipped, failed, or unavailable checks as passing. Report remaining limitations and unverified behavior.
 

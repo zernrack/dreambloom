@@ -34,3 +34,7 @@ Use a contextual porch visit with a visible return. Keep the character clear of 
 ## International gardens
 
 Match the native language selector on landing and in the area menu. Verify breathing room around the arrow, 44px controls, longer labels, localized accessible names, counts and both timezones. See `docs/architecture/internationalization.md`.
+
+## Persistent ownership
+
+Use the existing inputs, a single paste-friendly OTP field, focus management and clear optional verification. My gardens presents personal keepsakes.
