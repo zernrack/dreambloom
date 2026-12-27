@@ -1,0 +1,27 @@
+import type { PublicGarden } from "@/features/persistence/contracts";
+export type Managed = {
+  garden: PublicGarden;
+  email: string;
+  verified: boolean;
+  revision: string;
+  identitySession: boolean;
+};
+export type Feedback =
+  | "invalid"
+  | "denied"
+  | "later"
+  | "expired"
+  | "provider"
+  | "unavailable"
+  | "past"
+  | "duplicate"
+  | "proof";
+export type Result = {
+  error?: Feedback;
+  key?: string;
+  invite?: string;
+  items?: Managed[];
+  siteKey?: string;
+  seconds?: number;
+  cooldown?: number;
+};
