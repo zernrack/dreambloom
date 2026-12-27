@@ -1,3 +1,5 @@
+import { cardSource } from "@/features/cards/source";
+import { snapshot } from "@/features/cards/model";
 import { openFlower } from "@/features/reveal/service";
 import { contribute } from "@/features/persistence/services";
 import { test, vi, expect } from "vitest";
@@ -68,6 +70,11 @@ test(
         requestId: crypto.randomUUID(),
         ...letter,
       });
+      expect(
+        snapshot.parse(await cardSource(store, first, garden)),
+      ).toMatchObject({ count: 1, closed: false });
+      for (const hash of [guest, other])
+        expect(await cardSource(store, hash, garden)).toBeUndefined();
       expect(await read(first)).toBe("sealed");
       expect(await read(other)).toBe("denied");
       const [second] = await db
@@ -218,6 +225,10 @@ test(
       );
       expect(await read(first)).toBe("denied");
       expect(await read(wide)).toBe("denied");
+      expect(await cardSource(store, linked, b.invite!)).toBeUndefined();
+      const card = snapshot.parse(await cardSource(store, linked, garden));
+      expect(card.closed).toBe(true);
+      expect(JSON.stringify(card)).not.toMatch(/CANARY|example.test/);
       expect(await read(linked)).toEqual(letter);
       expect(await read(linked, next.invite!)).toBe("sealed");
       expect(await read(linked, b.invite!)).toBe("denied");
