@@ -34,14 +34,40 @@ export function shareData(origin: string, id: string, locale: Locale) {
     url: origin + invitationPath(id, locale),
   };
 }
-export function invitationMetadata(locale: Locale) {
+export function invitationMetadata(
+  locale: Locale,
+  origin?: URL,
+  invite?: string,
+) {
   const { t } = translations(locale);
   const title = t.invitationTitle,
     description = t.invitationDescription;
+  const id = invitationId.safeParse(invite);
+  const url =
+    origin && id.success
+      ? origin.origin + invitationPath(id.data, locale)
+      : undefined;
+  const images = origin
+    ? [
+        {
+          url: origin.origin + "/social/" + locale + ".png",
+          width: 1200,
+          height: 630,
+          alt: t.cardAlt,
+        },
+      ]
+    : undefined;
   return {
+    alternates: url ? { canonical: url } : undefined,
+    twitter: {
+      card: "summary_large_image" as const,
+      title,
+      description,
+      images,
+    },
     title,
     description,
-    openGraph: { title, description, siteName: "Dearbloom" },
+    openGraph: { url, images, title, description, siteName: "Dearbloom" },
     robots: { index: false, follow: false },
     referrer: "same-origin" as const,
   };

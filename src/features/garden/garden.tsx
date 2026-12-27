@@ -552,7 +552,15 @@ export function Garden({
       </div>
       <div className={styles.dock}>
         <p role="status">
-          {instruction()}
+          {instruction()}{" "}
+          {completed && guest && (
+            <Link
+              className="block underline underline-offset-4"
+              href={href("/create")}
+            >
+              {t.cardCreate}
+            </Link>
+          )}
           {submission.stale && <span className="block">{t.staleGarden}</span>}
         </p>
         <div className="flex flex-wrap justify-center gap-2">

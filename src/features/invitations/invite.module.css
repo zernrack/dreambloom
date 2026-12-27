@@ -9,7 +9,7 @@
   text-align: start;
   font-weight: 600;
 }
-.card input {
+.card input:not([type="checkbox"]) {
   display: block;
   width: 100%;
   border: 2px solid var(--foreground);
