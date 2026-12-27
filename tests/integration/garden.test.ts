@@ -49,14 +49,14 @@ test("isolated development schema enforces migration constraints, rollback and c
   try {
     const record = await createGarden(store, {
       name: "Mga alaala 🌷",
-      season: 2027,
+      season: 2080,
       zone: "Asia/Manila",
     });
     const read = () => readPublicGarden(store, record.inviteId);
     expect(await read()).toMatchObject({
       available: 200,
       count: 0,
-      instant: "2026-12-31T16:00:00.000Z",
+      instant: "2079-12-31T16:00:00.000Z",
     });
     const settings = {
       welcome: "Kumusta",
@@ -123,7 +123,7 @@ test("isolated development schema enforces migration constraints, rollback and c
     // Check the complete versioned SQL location list against the scene fixture.
     const dense = await createGarden(store, {
       name: "Full fixture",
-      season: 2027,
+      season: 2080,
       zone: "Asia/Kathmandu",
     });
     const roots = clearings.flatMap(({ id: area, slots }) =>
@@ -145,10 +145,27 @@ test("isolated development schema enforces migration constraints, rollback and c
           roots.map(({ id }) => ({ flowerId: id, message: "🌼".repeat(500) })),
         ),
     ]);
+    const { id: flowerId, ...last } = roots.at(-1)!;
+    expect(flowerId).toBeTruthy();
+    expect(
+      await contribute(store, {
+        ...last,
+        message: "🌼".repeat(500),
+        sender: null,
+      }),
+    ).toBe("replayed");
+    expect(
+      await contribute(store, {
+        ...last,
+        message: "overflow",
+        sender: null,
+        requestId: crypto.randomUUID(),
+      }),
+    ).toBe("occupied");
     expect(await readPublicGarden(store, dense.inviteId)).toMatchObject({
       count: 200,
       available: 0,
-      instant: "2026-12-31T18:15:00.000Z",
+      instant: "2079-12-31T18:15:00.000Z",
     });
   } finally {
     // Only drop the random schema successfully created by this invocation.

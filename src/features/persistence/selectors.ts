@@ -1,5 +1,6 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { acceptsPlanting } from "./schedule";
+import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { capacity } from "@/features/garden/model";
 import { publicKeeper, publicPlacement, type PublicGarden } from "./contracts";
@@ -8,12 +9,13 @@ import { validated } from "./schemas";
 export function readPublicGarden(
   { db, gardens: g, flowers: f }: Store,
   invite: string,
-): Promise<PublicGarden | null> {
+): Promise<(PublicGarden & { closed: boolean }) | null> {
   const key = validated(z.uuid(), invite);
   return guarded(async () => {
     const rows = await db
       .select({
         inviteId: g.inviteId,
+        closed: sql<boolean>`not (${acceptsPlanting(sql`${g.revealAt}`, sql`statement_timestamp()`)})`,
         name: g.name,
         theme: g.theme,
         layout: g.layout,
@@ -45,6 +47,7 @@ export function readPublicGarden(
     );
     return {
       inviteId: row.inviteId,
+      closed: row.closed,
       name: row.name,
       layout: row.layout,
       theme: row.theme,
