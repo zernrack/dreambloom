@@ -84,4 +84,4 @@ See [Git connection](https://developers.cloudflare.com/workers/ci-cd/builds/), [
 
 ## Language isolation
 
-Both public routes use the same English shell for all language choices. [Client formatting](internationalization.md) reads the URL and visitor zone after hydration. Future localized public rendering must key every response and derived entry by validated locale. Never share a personalized time display or authorization decision.
+English and /fil have distinct static paths. Legacy ?lang=fil links redirect to the Filipino tree. Keep private data out of both. The POST-only /api/owner endpoint uses explicit private no-store browser and CDN headers with fresh Neon authorization. My gardens reloads after edits, so there is no application snapshot to invalidate. Never cache codes, contacts, rate windows, scopes or [visitor clock displays](internationalization.md).

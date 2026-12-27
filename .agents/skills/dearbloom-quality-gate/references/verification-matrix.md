@@ -42,3 +42,7 @@ Exercise WebGL and simple-view porch access, camera restore, lantern, chime, Kee
 ## International gardens
 
 Run db:check and review generated SQL. On verified development only run test:integration in an isolated schema. Test uniqueness, concurrent claims, replay and batch rollback. Cover fractional offsets, regional boundaries, dictionary keys and placeholders, plurals, Unicode limits, switching languages and mobile fit.
+
+## Persistent ownership
+
+After required sequential checks run db:check, test:integration and test:ownership with an existing Next build. Distinguish real Neon writes from intercepted email.

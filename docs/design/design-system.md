@@ -31,3 +31,7 @@ Calculated sRGB contrast ratios are 11.61 for page text, 6.49 for muted dialog t
 - `src/app/home.module.css:80` — the desktop secondary link crossed the ridge. It now has an ivory backing.
 - `src/features/garden/garden.tsx:119` — initial direct visits could accept input before hydration. Controls are inert until ready.
 - `src/features/garden/garden.module.css:4` — tightened spacing on short screens. Short landscape views use compact rows.
+
+## Ownership surfaces
+
+Use pixel typography at readable sizes with the existing shadcn inputs, dark focus rings and wrapping labels. Keep one paste-friendly OTP field. Display private codes in grouped monospace, with explicit copy and acknowledgment. Mask credentials in screenshots and use fictional mailboxes. Keep the creation, recovery and verification pages free of WebGL.

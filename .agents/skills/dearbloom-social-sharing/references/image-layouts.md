@@ -24,3 +24,7 @@ A future 3D garden image may depict allowlisted public geometry and flowers. Exc
 ## Living garden
 
 Future public scenes may depict the house and explicitly approved public Keeper appearance. Exclude private notes, owner credentials, recovery data and any unapproved visual fields.
+
+## Persistent ownership
+
+Never capture a management screen, private key, OTP or email in a share image. Use public projections.

@@ -1,10 +1,10 @@
 # Dearbloom persistence
 
-The preview still uses fixtures. Only trusted internal callers can use the server-only store, selectors and services in `src/features/persistence`. No HTTP interface, public action, private read service or credential table is part of this change.
+The preview still uses fixtures. Only trusted internal callers can use the server-only store, selectors and services in `src/features/persistence`. The Task 5 owner POST handler operates on explicitly scoped projections. No public contribution action or private message read exists.
 
 ## PostgreSQL schema
 
-Drizzle defines schema `dearbloom` in `src/db/schema/garden.ts`. Each table has a creation instant. PostgreSQL generates UUIDs for gardens and flowers, with the batch service supplying a flower UUID in advance to link both inserts.
+Drizzle defines schema `dearbloom` in `src/db/schema/garden.ts`. Gardens, flowers, messages and security records have creation instants. Rate rows hold only a bounded timestamp array. PostgreSQL generates UUIDs for gardens and flowers, with the batch service supplying a flower UUID in advance to link both inserts.
 
 - **gardens** has an internal primary key and independently generated unique public invite UUID, name (1–80), enchanted theme, layout 4, season (2000–9999), IANA zone and checked January 1 local midnight stored as timestamptz. The server computes [the instant](../security/reveal-policy.md). The invite grants no private access.
 - Customization is a single row update on gardens. Empty welcome (0–300) or Keeper name (0–24) selects the localized demo default in presentation. Visibility is boolean. Skin, hair, shade, outfit, fabric, accessory and eyewear have individual text checks generated from the actual sanctuary presets. Typed columns allow PostgreSQL to reject unknown choices. Add a migration before expanding a preset set. No identity or scene runtime objects belong here.
@@ -28,3 +28,14 @@ Use only the development branch and a direct TLS URL independently matched to NE
 3. After target verification and authorization run `bun run db:migrate` on development. Drizzle tracks history under dearbloom_migrations. Never rewrite a recorded migration.
 
 The initial 0000_numerous_stick migration creates the schema, three tables, checks, unique keys and foreign keys without dropping existing objects. Applied on development. Isolated tests verified collision, retry, rollback, FK, customization and public projection. Production needs a separately authorized release with migration review and recovery plan. No preview database or extra Neon branch is required.
+
+## Ownership migration 0001_bent_bullseye
+
+The additive migration adds an en/fil garden locale and five tables. No existing garden receives invented credentials, a guessed identity or a transfer. Legacy rows without ownership stay inaccessible to owner queries and require separate review. The default English locale does not establish ownership.
+
+- identities has a unique verified mailbox, locale and audit instants. ownership has one row per garden, a nonunique candidate address, optional indexed identity FK with verification timestamp, contact version, unique creation key, unique active recovery digest, revision and rotation instant.
+- sessions indexes expiry and uses a digest primary key. Its constraint requires one scope. challenges keys by flow digest and indexes mailbox/purpose and expiry. It binds association to garden, contact version and initiating session. Recovery can reference only a preexisting identity or an ineligible request. OTP, lifecycle and attempt rules are in [email verification](../security/email-verification.md).
+- budgets serializes rolling admission using a hashed primary key and a bounded timestamp array. Rate admission commits independently of failed credentials.
+- Server operations use [Neon](https://neon.com/docs) HTTP and [Drizzle](https://orm.drizzle.team/docs/overview) batch for creation and data-modifying CTEs for atomic challenge and recovery transitions. No interactive HTTP transactions. Changes to layout and schedule are absent from the edit schema.
+
+Reviewed and applied on pinned development only. Production migration and real provider configuration remain pending.

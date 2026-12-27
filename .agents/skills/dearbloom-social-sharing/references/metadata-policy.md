@@ -19,3 +19,7 @@ Only deterministic allowlisted public metadata and public assets qualify for cac
 ## International gardens
 
 For future localized public images and metadata, key shared output by locale and format the stored instant in the garden zone. Preserve approved user text. Never use private content or viewer-specific time in shared previews.
+
+## Persistent ownership
+
+Keep public metadata separate from management and recovery. Exclude addresses, OTPs, claims and private previews.

@@ -2,7 +2,7 @@
 
 ## Establish the trust boundaries
 
-Read AGENTS.md, the assigned task, existing schema/migrations, server services, environment and security utilities, tests, and installed runtime documentation. Preserve the account-free product. Do not introduce account registration, passwords, mandatory email, or a new infrastructure provider.
+Read AGENTS.md, the assigned task, existing schema/migrations, server services, environment and security utilities, tests, and installed runtime documentation. Preserve the account-free product. Do not introduce account registration, passwords, guest email requirements, or a new infrastructure provider.
 
 Model three distinct actors: public/guest, authorized garden owner, and the trusted server. A public garden slug or flower ID identifies an object; it never proves ownership. Anonymous sender choice affects display only, not validation or abuse enforcement.
 
@@ -29,4 +29,8 @@ A Garden Keeper preset is public decoration, never an owner credential or presen
 
 ## International gardens
 
-Keep public projections separate from private messages and future account-free credential digests. Locale grants no access. Bind ownership atomically during future creation. Use only pinned development resources and isolated test schemas outside production. Follow `docs/security/privacy-boundaries.md`.
+Keep public projections separate from private messages and account-free credential digests. Locale grants no access. Bind ownership atomically during creation. Use only pinned development resources and isolated test schemas outside production. Follow `docs/security/privacy-boundaries.md`.
+
+## Persistent ownership
+
+An email match never links independent gardens. Link only with current garden authority and fresh inbox proof, or explicit creation from that verified scope. Review cross-owner selectors and writes against `docs/security/ownership-and-recovery.md`.

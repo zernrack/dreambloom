@@ -30,3 +30,7 @@ Reject extra identity properties in appearance. The fictional welcome note, door
 ## International gardens
 
 Reject missing or mismatched development pins. No production access in testing. Check private DTO omissions, locale isolation across cached responses and absence of visitor-specific timestamps in the server shell.
+
+## Persistent ownership
+
+Test cross-garden denial, contact correction, private response cache headers, stale session and identity isolation. Verify no secrets in logs, URLs, screenshots or public scenes.

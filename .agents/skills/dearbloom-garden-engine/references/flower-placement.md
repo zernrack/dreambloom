@@ -29,3 +29,7 @@ Preserve plan v4 across nine areas with 200 locations. Keep paths behind the las
 ## International gardens
 
 Persist layout version, numeric area and stable local spot. Neon uniqueness arbitrates concurrent claims. Never persist translated labels or screen coordinates. Start real gardens empty.
+
+## Persistent ownership
+
+Preserve the version 4 mapping for all 200 roots across nine areas. Six flowers are fictional. No guest writes in saved mode.

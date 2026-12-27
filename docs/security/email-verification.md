@@ -1,0 +1,13 @@
+# Email proof and abuse controls
+
+Trim surrounding whitespace, use Zod email syntax, lowercase the domain and preserve local-part case, dots and plus tags. This conservative policy can keep provider aliases separate. The candidate is private and nonunique. A verified identity has one unique comparison address. International text fields allow Unicode. Email syntax is restricted to the supported Zod format.
+
+Verification needs both a valid session for that garden and a six-digit code. Correcting an unverified address increments its contact version by assigning a fresh UUID and invalidates previous challenges. Confirmation locks the authorized owner row and checks version, purpose, session, address, expiration and browser flow. A single conditional SQL statement increments attempts, consumes once, upserts identity, links only this garden and rotates the session. A different garden with the same unverified contact stays independent.
+
+Recovery snapshots the verified identity at issuance. Unknown and unverified recipients get the same generic browser response with no mail and no trusted identity. Delivery runs after the response. The recovery challenge cannot attach a garden. Keep any rate, timing and email provider signals under review before launch.
+
+The flow cookie has 256 random bits and a digest in PostgreSQL. HMAC-SHA-256 binds the numeric OTP to that digest, purpose and garden. Generate digits with rejection sampling. Neither OTP nor flow secret is persisted in plaintext. One browser can hold one flow per purpose. Resend supersedes previous challenges. Default validity is ten minutes and five attempts. Server expiry and consumption prevail over UI timers.
+
+Neon sliding windows serialize updates per hashed key. Per hour and client allow 10 creates, 12 private-code attempts, 15 email requests and 60 other mutations per action. Per address allow five sends per hour, one per 60 seconds and 15 guesses per hour across flows. Excess recovery sends still return neutral copy. Turnstile checks hostname and action on creation, private redemption and email issuance. Siteverify enforces token expiry and single use. Local exceptions require explicit loopback development configuration. Never enable them on a remote origin.
+
+Before production define retention and purge jobs for expired flows, revoked sessions and idle rate rows. Apply provider limits and monitor aggregate failures without addresses or credentials. Review [email validation](https://cheatsheetseries.owasp.org/cheatsheets/Email_Validation_and_Verification_Cheat_Sheet.html) and [recovery](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html).

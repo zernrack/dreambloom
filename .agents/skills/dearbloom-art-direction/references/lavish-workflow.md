@@ -23,3 +23,7 @@ Compare real mobile and desktop captures in Lavish. Include empty and populated 
 ## Living garden
 
 Compare actual house and Keeper close-ups across portrait and landscape. Check camera return, lighting, accessories and celebration interactively. Record feedback separately from approval.
+
+## Persistent ownership
+
+Use only fictional data and mask keys and OTPs before any ownership review. Check mobile, desktop, long Filipino labels, keyboard and failure cases.

@@ -1,6 +1,6 @@
 ---
 name: dearbloom-quality-gate
-description: Validate Dearbloom application changes before handoff using sequential Bun lint, formatting, Vitest, Playwright, Next.js and vinext builds, type checking, security and privacy checks, Neon environment isolation, mobile rendering verification, and authorized GH AXI pull request and CI workflows. Use for every Dearbloom application code change, regression investigation, release-readiness review, or task delivery. Verify schema, timezone and translation changes.
+description: Validate Dearbloom application changes before handoff using sequential Bun lint, formatting, Vitest, Playwright, Next.js and vinext builds, type checking, security and privacy checks, Neon environment isolation, mobile rendering verification, and authorized GH AXI pull request and CI workflows. Use for every Dearbloom application code change, regression investigation, release-readiness review, or task delivery. Verify schema, timezone and translation changes. Test scoped ownership, verification, recovery and provider isolation.
 ---
 
 # Dearbloom Quality Gate
@@ -25,6 +25,12 @@ Read only the references needed for the task, starting with the indicated primar
 - [verification-matrix.md](references/verification-matrix.md): required command sequence and evidence standards
 - [security-checklist.md](references/security-checklist.md): risk-based security, environment and regression review
 - [delivery-workflow.md](references/delivery-workflow.md): authorized GitHub delivery, PR and completion report
+
+- [email-test-matrix](references/email-test-matrix.md)
+
+- [recovery-test-matrix](references/recovery-test-matrix.md)
+
+- [environment-isolation](references/environment-isolation.md)
 
 ## Shared project documents
 

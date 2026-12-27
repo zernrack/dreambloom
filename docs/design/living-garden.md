@@ -12,7 +12,7 @@ In Home meadow, visit with the house button, tap the building or tap the visible
 
 ## Garden Keeper
 
-Edit welcome note simulates an owner editing a public greeting. Type up to 300 characters, review the signed text, then choose Apply to preview. Cancel or leaving discards edits. Use default or apply blank text to restore the fictional greeting. The local preview has no real owner role. Future garden creation and edits must validate the greeting separately from sealed notes and require server authorization for changes.
+Edit welcome note simulates an owner editing a public greeting. Type up to 300 characters, review the signed text, then choose Apply to preview. Cancel or leaving discards edits. Use default or apply blank text to restore the fictional greeting. The local preview has no real owner role. Persistent owners edit separately in My gardens. The saved porch shows greeting and calendar without draft or preview controls. The same character fields work for creation and edits.
 
 The optional Keeper name signs the public greeting and labels the porch button. It uses a 24-character input limit. Blank names restore “Garden Keeper”. This nickname lives only in the preview DOM state, separate from scene data and owner identity. Reset or reload clears it.
 

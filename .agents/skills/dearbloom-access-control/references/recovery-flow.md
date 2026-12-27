@@ -2,11 +2,11 @@
 
 ## Optional email recovery
 
-Only implement recovery when it is in scope. Keep email optional for the host and never require it for a guest. Distinguish a verified owner recovery address from an unverified claim. Use Resend when approved; do not make delivery success or email provider availability a sign of ownership.
+Only implement recovery when it is in scope. Require email from creators, with optional verification. Never require it for guests. Distinguish a verified owner recovery address from an unverified claim. Use Resend when approved; do not make delivery success or email provider availability a sign of ownership.
 
 1. For address enrollment, require existing owner authorization and verify address control before activating recovery. Avoid storing unnecessary personal data.
 2. For recovery requests, return consistent public responses to reduce address/garden enumeration. Apply rate limiting, Turnstile where implemented, and appropriate cooldowns. Never send recovery mail to an unverified replacement address.
-3. Use a short-lived, single-use, purpose-bound recovery token generated securely and stored as a digest with expiry/consumed state. Send only a private recovery link to the verified address. Do not put reusable credentials in that URL. Avoid logging recovery URL tokens and strip sensitive URL state after exchange.
+3. Use a short-lived, single-use, purpose-bound recovery token generated securely and stored as a digest with expiry/consumed state. Send a six-digit OTP to the verified address. Do not use link credentials.
 4. Avoid consuming a token solely on a GET (email link scanners may follow it). Perform an explicit, protected exchange with atomic validation and consumption. Reject expired, altered, replayed, revoked, or wrong-garden tokens.
 5. Establish the authorized session only on successful recovery. Define and implement session revocation or rotation policy. Return neutral failures with safe retry guidance.
 
@@ -32,3 +32,7 @@ Reserve verified email for optional recovery; do not add mandatory registration.
 ## Shared cache policy
 
 Keep recovery email, tokens, digests, and exchange state out of KV and shared caches. Use authoritative atomic consumption and bypass shared caching for recovery responses, including errors. See `docs/architecture/cache-policy.md`.
+
+## Persistent ownership
+
+Garden codes restore only one garden. Verified email restores existing associations only. Explain permanent loss when neither a session nor a code survives for an unverified owner.

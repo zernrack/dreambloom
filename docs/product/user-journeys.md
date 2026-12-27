@@ -1,10 +1,10 @@
 # Dearbloom journeys
 
-The [shared baseline](../standards/dearbloom-baseline.md) defines privacy and season boundaries. The only application routes delivered here are the landing page and the local garden simulation. The design study is fictional and carries no launch or owner approval.
+The [shared baseline](../standards/dearbloom-baseline.md) defines privacy and season boundaries. The demo and the persistent owner experience have independent entry points. The design study is fictional and carries no launch or owner approval.
 
 ## Implemented
 
-- **Visitor at /** reads the invitation and follows How it works or Explore the garden. The latter opens `/preview/garden`. There is no creation submission.
+- **Visitor at /** reads the invitation and follows How it works or Explore the garden. The latter opens `/preview/garden`. Create a garden opens /create. Save the private code and continue without waiting for email. Optionally verify the contact to link the garden.
 - **Guest in the preview** orbits six sample flowers, opens the picker, chooses a species and taps a soil ring to preview a rooted model. Write a note confirms the location. Cancel clears the preview. When WebGL fails the illustrated view supports the same flow. List spots works with the keyboard and without a visible landscape. The composition drawer becomes a centered dialog on larger screens. An empty message or missing signature focuses the invalid field. A taken spot explains why the guest must choose another. Confirmation simulates a bloom and increments the count. Reload or reset restores the sample arrangement.
 - **Public inspection** shows species, count, sealed state and the date. The preview never retains message or name after submission. Its reveal label is explanatory only. No device clock can unlock a flower.
 
@@ -34,4 +34,8 @@ From Home meadow, Visit bahay kubo opens a fictional public greeting. Edit welco
 
 ## Language and schedule
 
-Choose English or Filipino on the landing page or inside the preview area menu. Switching language keeps the current planting state and authored greeting or nickname. Calendar shows the scheduled time and local equivalent. No preview submission writes to Neon. Future hosts will review a suggested zone before scheduling. Every visitor sees a localized representation of the same instant.
+Choose English or Filipino on the landing page or inside the preview area menu. Switching language keeps the current planting state and authored greeting or nickname. Calendar shows the scheduled time and local equivalent. No preview submission writes to Neon. Hosts review a suggested zone before scheduling. Every visitor sees a localized representation of the same instant.
+
+## Persistent paths
+
+My gardens shows linked keepsakes or a single recovered garden. Edit changes the name, greeting, Keeper name, visibility and appearance. Correct an unverified contact before requesting another verification code. The saved 3D view is read-only and starts empty. No working invitation or private read is offered. Find my gardens exchanges one saved key for a rotated single-garden key or restores explicitly linked gardens through verified email. Save the new code privately. See [loss scenarios](../security/recovery-credentials.md).

@@ -36,3 +36,7 @@ At both sides of midnight, vary Keeper visibility, door animation and lantern st
 ## International gardens
 
 Verify Tokyo, Kathmandu, Kolkata, Sydney, London and both US coasts as well as the Manila demo. Test fractional offsets, zone failures, skipped or ambiguous midnight and different visitor dates at one instant. Changing language or viewer zone cannot affect access.
+
+## Persistent ownership
+
+Repeat before, at and after midnight for both ownership scopes. Cover recovered credentials, viewer zone changes and stale public state. Recovery cannot unlock early.
