@@ -5,3 +5,5 @@ Keep the warm porch and parol visible through a quiet return to the garden. Let 
 See [individual reveal](../../../../docs/architecture/reveal-engine.md) for the query, private response and reading lifecycle.
 
 Keep celebration sharing in the invitation panel outside the reader. See [Keepsake composition](share-card-art-direction.md).
+
+Apply [Security and abuse reporting](security-experience.md) when reviewing new year reveal experience.

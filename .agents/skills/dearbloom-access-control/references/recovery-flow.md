@@ -42,3 +42,5 @@ A planting receipt cannot recover a garden. Keep private keys out of invite link
 Keep the invitation stable when a private recovery key rotates. See [Public access boundaries](public-access-boundaries.md).
 
 Recovery restores access without rescheduling any garden. See [Message access control](message-access-control.md).
+
+Apply [Authorization, rate limits and Turnstile](security-hardening.md) when reviewing recovery flow.

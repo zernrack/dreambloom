@@ -96,6 +96,9 @@ Tagline: Let your words bloom.
 
 ## Database, Infrastructure, and Security
 
+- Follow the [authorization matrix](docs/security/authorization-matrix.md). Deny by default. Require fresh server-side scope, validated origins, bounded schemas, least-privilege private modules and explicit projections. Keep recovery swaps atomic, identity linking explicit and one-time codes expiring and rate limited. Preserve account-free planting, proof checks, durable budgets and atomic idempotent writes.
+- Classify findings in the [threat model](docs/security/threat-model.md), add regression tests and document unresolved blockers. Follow the [operator checklist](docs/operations/security.md) for redaction, dependency and secret reviews, retention and incident response. Never log credentials or private content. Never accept arbitrary remote export assets.
+
 - Preserve the existing Next.js fallback, vinext, Vite, Cloudflare Workers, and deployment configurations.
 - Use Neon PostgreSQL with Drizzle ORM and the Neon serverless HTTP driver for standard persistent application queries. Use an appropriate transaction strategy when multi-step writes require atomicity.
 - Use only Neon development and production. Pin the direct development endpoint independently and isolate test schemas within development. Never use production for development, testing or previews. Use only explicitly isolated development resources for persistent previews. Never fall back to production.

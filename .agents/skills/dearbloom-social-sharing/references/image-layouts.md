@@ -36,3 +36,5 @@ Keep the owner postcard in the app. Personalized exports use local Canvas. See [
 Never reuse the private reader in story cards. See [Sharing after New Year](post-reveal-privacy.md).
 
 Use the cream or dark green panel, local artwork and measured text for both sizes. See [Rendering, QR and native export](share-card-rendering.md).
+
+Apply [Share security](share-security.md) when reviewing image layouts.

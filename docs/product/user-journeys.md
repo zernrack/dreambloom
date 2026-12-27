@@ -47,3 +47,7 @@ After saving the key, choose Share garden. Visitors can expand the greeting, pla
 ## Garden cards
 
 Owners can [make a keepsake](../design/social-image-templates.md) from Share garden before or after verification. Guests can choose to start their own garden after confirmed planting. Never require sharing or a referral.
+
+### Help and safety
+
+Open the public welcome for garden or spam concerns. Only the authorized reader includes message help after an individual read. Recovery and My Gardens offer privacy, access and deletion inquiries. Each disclosure explains that support sees the email address and asks for a description without secrets or message text. The owner chooses whether to send via their email client. Without an approved public contact, show unavailable status. See [operator prerequisites](../operations/security.md).

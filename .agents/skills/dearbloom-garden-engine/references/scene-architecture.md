@@ -48,3 +48,5 @@ Never hydrate owner controls from a visitor response. See [Public garden experie
 Never put sender or note data in canvas attributes or meshes. See [Bahay kubo and flower opening](reveal-interactions.md).
 
 Use independent browser Canvas 2D for owner cards. See [Garden illustration](garden-visual-export.md).
+
+Apply [Protect anonymous planting](contribution-abuse-prevention.md) when reviewing scene architecture.

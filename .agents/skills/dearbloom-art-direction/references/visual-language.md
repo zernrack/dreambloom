@@ -35,3 +35,5 @@ Keep the countdown legible against bright foliage without covering camera contro
 Pair pixel flowers with legible, selectable letter text. See [New Year and private reading](new-year-reveal-experience.md).
 
 Use a single wordmark and a readable, high-contrast date. See [Keepsake composition](share-card-art-direction.md).
+
+Apply [Security and abuse reporting](security-experience.md) when reviewing visual language.

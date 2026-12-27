@@ -48,3 +48,5 @@ Compare Manila, Los Angeles, London, Kolkata and Sydney with distant visitors, s
 Test one millisecond before, at, one millisecond after and a day later. Include seven zones and a manipulated browser. See [Private reveal and trusted time](private-reveal-service.md).
 
 Test equality with a full garden and an empty garden. See [Availability and keepsakes](post-reveal-sharing.md).
+
+Apply [Private read checks](reveal-security-checklist.md) when reviewing boundary test matrix.

@@ -9,3 +9,5 @@ See [public routing](../../../../docs/architecture/public-routing.md) for origin
 Keep visitor greetings separate from the private reader. See [New Year and private reading](new-year-reveal-experience.md).
 
 Include a keyboard-accessible entry to card customization. See [Keepsake composition](share-card-art-direction.md).
+
+Apply [Security and abuse reporting](security-experience.md) when reviewing invitation experience.

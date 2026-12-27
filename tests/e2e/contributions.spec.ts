@@ -332,6 +332,17 @@ for (const count of [0, 50, 100, 200]) {
         c.close();
       });
       await expect(page.getByText(/Tuloy po/)).toHaveCount(0);
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(
+        page.getByRole("link", { name: "Find my gardens" }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Open your flowers" }),
+      ).toHaveCount(0);
+      // A fresh summary can still outlive its session before a subsequent read.
+      await page.reload();
+      await click(page, "Open your flowers");
+      await click(page, "Open your flowers");
       await click(page, "Open flower");
       await expect(
         page.getByRole("link", { name: "Find my gardens" }),

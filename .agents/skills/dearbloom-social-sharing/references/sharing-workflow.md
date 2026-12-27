@@ -28,3 +28,5 @@ Verify both languages and cancellation with a clean browser context. See [Unlist
 No automatic exports or share action inside the reader. See [Sharing after New Year](post-reveal-privacy.md).
 
 Feature-test files, respect activation and cancellation and retain download plus link copy. See [Rendering, QR and native export](share-card-rendering.md).
+
+Apply [Share security](share-security.md) when reviewing sharing workflow.

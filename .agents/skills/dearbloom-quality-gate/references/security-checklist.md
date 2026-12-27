@@ -42,3 +42,5 @@ Verify that forwarded links never carry credentials, grant ownership or expose s
 Block release for unauthorized disclosure through any channel. See [Private message security and accessibility checks](reveal-test-matrix.md).
 
 Reject extra resource fields, cross-garden card requests and private metadata. See [Export and metadata checks](share-card-test-matrix.md).
+
+Apply [Security regression and release checks](security-audit-matrix.md) when reviewing security checklist.

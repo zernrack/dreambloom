@@ -90,3 +90,25 @@ test("landing and owner pages share a bare wordmark and padded pixel pickers", a
     }
   }
 });
+
+test("security headers, support safety and rate feedback", async ({ page }) => {
+  await page.route("**/api/owner", (route) =>
+    route.fulfill({ status: 429, json: { error: "later" } }),
+  );
+  const response = await page.goto("/recover");
+  const headers = response!.headers();
+  expect(headers["content-security-policy"]).toContain(
+    "frame-ancestors 'none'",
+  );
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["referrer-policy"]).toBe("same-origin");
+  await expect(page.locator("main").getByRole("alert")).toContainText(
+    "Too many requests",
+  );
+  await page.getByText("Help, privacy and deletion requests").press("Enter");
+  await expect(page.getByText(/Describe the issue without/)).toBeVisible();
+  await page.goto("/fil/recover");
+  await expect(page.locator("main").getByRole("alert")).toContainText(
+    "Maraming kahilingan",
+  );
+});

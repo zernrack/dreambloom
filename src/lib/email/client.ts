@@ -60,6 +60,8 @@ export function resend(env: Record<string, string | undefined>): Mailer {
     const from = email.safeParse(env.RESEND_FROM_EMAIL);
     if (
       !from.success ||
+      !email.safeParse(to).success ||
+      !["development", "preview", "production"].includes(env.APP_ENV ?? "") ||
       !env.RESEND_API_KEY ||
       (env.APP_ENV !== "production" && env.RESEND_TEST_RECIPIENT !== to)
     )
@@ -67,7 +69,9 @@ export function resend(env: Record<string, string | undefined>): Mailer {
     const body = JSON.stringify({
       from: "Dearbloom <" + from.data + ">",
       to: [to],
-      ...content,
+      subject: content.subject,
+      text: content.text,
+      html: content.html,
     });
     for (let i = 0; i < 2; i++) {
       try {

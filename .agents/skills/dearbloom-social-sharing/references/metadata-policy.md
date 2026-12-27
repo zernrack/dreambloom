@@ -31,3 +31,5 @@ Use generic localized titles, noindex, nofollow and same-origin referrers. Omit 
 Keep generic localized metadata after closure. See [Sharing after New Year](post-reveal-privacy.md).
 
 Set generic static images from configured APP_URL and locale only. See [Rendering, QR and native export](share-card-rendering.md).
+
+Apply [Share security](share-security.md) when reviewing metadata policy.

@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useState } from "react";
+import { Support } from "@/components/support";
 import { useLanguage } from "@/lib/i18n/client";
 import { formatInstant, suggestedZone } from "@/lib/schedule";
 import type { PublicGarden } from "../persistence/contracts";
@@ -58,6 +59,7 @@ export function Welcome({
             {formatInstant(garden.instant, local, locale)} · {local}
           </div>
         )}
+        <Support topic="reportGarden" />
       </section>
     </details>
   );

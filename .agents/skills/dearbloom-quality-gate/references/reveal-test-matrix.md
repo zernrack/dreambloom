@@ -7,3 +7,5 @@ Verify 0, 50, 100 and 200 flowers with no bulk reads. Check 3D and list opening,
 See [individual reveal](../../../../docs/architecture/reveal-engine.md) for the query, private response and reading lifecycle.
 
 After reveal, verify the card snapshot contains no letter fields. See [Export and metadata checks](share-card-test-matrix.md).
+
+Apply [Security regression and release checks](security-audit-matrix.md) when reviewing reveal test matrix.

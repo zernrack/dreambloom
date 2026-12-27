@@ -36,3 +36,5 @@ Update the countdown separately from the frame loop. Check 200 flowers and reduc
 Check all 200 slots with bounded effects and no bulk text reads. See [Bahay kubo and flower opening](reveal-interactions.md).
 
 Release temporary canvases and reuse decoded assets. See [Garden illustration](garden-visual-export.md).
+
+Apply [Protect anonymous planting](contribution-abuse-prevention.md) when reviewing rendering performance.

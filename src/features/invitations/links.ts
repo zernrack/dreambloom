@@ -18,6 +18,7 @@ export function configuredOrigin(
   if (
     url.protocol !== "https:" ||
     local ||
+    url.hostname.includes("*") ||
     /(^|\.)localhost\.?$|^127\./.test(url.hostname)
   )
     return;

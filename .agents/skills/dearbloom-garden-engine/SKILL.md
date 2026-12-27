@@ -20,6 +20,8 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Protect anonymous planting](references/contribution-abuse-prevention.md)
+
 - [Garden illustration](references/garden-visual-export.md)
 
 - [Bahay kubo and flower opening](references/reveal-interactions.md)

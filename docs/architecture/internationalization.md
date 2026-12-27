@@ -25,3 +25,5 @@ Translate reader controls and anonymous labels only. Preserve all author text, U
 ## Garden cards
 
 Card language controls copy, plural forms and date formatting. Use the stored garden zone. Preserve the display name and the page language of the public QR destination.
+
+Keep rate, challenge and session errors generic in both languages. Localize the support disclosure and unavailable state. Do not include private text in email drafts or diagnostic translations.

@@ -83,7 +83,13 @@ test("real Next routes, isolated Neon, intercepted mail and browser scope", asyn
         r.url() === origin + "/api/owner" &&
         r.request().postDataJSON()?.command?.action === "create",
     );
-    await page.goto(origin + "/create");
+    const shell = await page.goto(origin + "/create");
+    expect(shell!.headers()["content-security-policy"]).toContain(
+      "frame-ancestors 'none'",
+    );
+    expect(shell!.headers()["content-security-policy"]).not.toContain(
+      "unsafe-eval",
+    );
     await page.getByLabel("Garden name").fill("Tala 🌼");
     await page.getByLabel("Garden time zone").selectOption("America/New_York");
     await page.getByLabel(/Public greeting/).fill("Maligayang pagdating!");

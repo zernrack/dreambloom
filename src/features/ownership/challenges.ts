@@ -43,7 +43,7 @@ export async function issue(
   if (verify && (!owner || owner.identity_id)) return { error: "denied" };
   const address = owner?.email ?? cmd.email!;
   const { secret, cooldown, minutes } = settings;
-  const emailKey = await mac(secret, "email", address);
+  const emailKey = await mac(secret, "email", address.toLowerCase());
   const flow = token(),
     id = await digest(flow);
   const result = { flow, cooldown, seconds: minutes * 60 };
@@ -90,7 +90,7 @@ export async function consume(
   const id = await digest(flow);
   const prior = (
     await db.execute<{ email: string; expired: boolean }>(
-      sql`select email,expires<=clock_timestamp() as expired from ${challenges} where flow=${id} and purpose=${purpose}`,
+      sql`select email,expires<=clock_timestamp() as expired from ${challenges} where flow=${id} and purpose=${purpose} and invalidated is null and consumed is null and attempts<${settings.attempts}`,
     )
   ).rows[0];
   if (!prior) return { error: "invalid" };
@@ -98,7 +98,8 @@ export async function consume(
   if (
     !(await reserve(
       store,
-      "attempt:" + (await mac(settings.secret, "email", prior.email)),
+      "attempt:" +
+        (await mac(settings.secret, "email", prior.email.toLowerCase())),
       15,
       3600,
     ))
@@ -115,13 +116,13 @@ export async function consume(
     next = await digest(session);
   const authorized = verify
     ? sql`and c.session=${hash} and (c.garden_id,c.contact_version) in (select garden_id,contact_version from (${access(store, hash, garden!)}) a where a.email=c.email and a.identity_id is null)`
-    : sql`and c.identity_id is not null`;
+    : sql``;
   const link = verify
     ? sql`
  person as (insert into ${identities}(email,locale) select email,${locale} from accepted
  on conflict(email) do update set updated_at=now() returning id),
  linked as (update ${ownership} o set identity_id=p.id,verified_at=now() from person p,accepted a where o.garden_id=a.garden_id and o.identity_id is null and o.contact_version=a.contact_version returning o.identity_id)`
-    : sql`linked as (select identity_id from accepted)`;
+    : sql`linked as (select identity_id from accepted where identity_id is not null)`;
   const result = await db.execute(sql`
  with tried as (update ${challenges} c set attempts=attempts+1,consumed=case when digest=${signature} then clock_timestamp() end
  where flow=${id} and purpose=${purpose} and consumed is null and invalidated is null and attempts<${settings.attempts} and expires>clock_timestamp() ${authorized}

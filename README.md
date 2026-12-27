@@ -145,3 +145,11 @@ The preview and download use the same locally generated PNG. On supported secure
 Use the existing exact runtime `APP_URL` for each environment. Localized 1200 × 630 generic Open Graph images are bundled under `/social`. External services can cache previews. No extra binding, mail setup or migration is required. See [sharing architecture](docs/architecture/social-sharing.md).
 
 Run `bun run test` and `PLAYWRIGHT_CHANNEL=chrome bun run test:e2e cards.spec --workers=1`. Set `CARD_SAMPLES=yes` for synthetic downloads in .lavish/cards9. The browser tests decode the QR and simulate native file sharing. Use the pinned development tests above for real owner authorization.
+
+## Security and support
+
+See the [threat model](docs/security/threat-model.md), [authorization and quota matrix](docs/security/authorization-matrix.md), [data inventory](docs/security/data-retention.md) and [release and incident checklist](docs/operations/security.md). Owner access requires current server authorization. Save each replacement key privately. Neither recovery nor a verified address changes the reveal instant. Never send credentials, verification codes or private messages to support.
+
+Use exact APP_URL and separately pinned development Neon credentials for each preview. Register the matching Turnstile host for create, redeem, send and plant. Use separate sending-only Resend credentials and one approved nonproduction recipient. Neon limits email requests per client, address and application. New plantings are limited to 12 per client per garden in ten minutes alongside wider limits. A shared connection can reach a limit. Wait before retrying.
+
+Set NEXT_PUBLIC_SUPPORT_EMAIL to a monitored public address at build time. Rebuild and check both locales. Reporting opens a blank email in the user's mail client. Without a configured and staffed inbox, reporting is unavailable and launch is blocked. Before release confirm dashboard isolation, migrations, no-store behavior, challenge and mail delivery, operator alerts and maintenance. Run both Bun audits and the offline secret check after both builds. See the checklist for remaining transitive advisories and CSP limitations.

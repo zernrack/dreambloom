@@ -48,3 +48,5 @@ Check the actual preview origin and API responses separately from the Worker bui
 Report mocked clocks, synthetic captures and preview limitations. See [Private message security and accessibility checks](reveal-test-matrix.md).
 
 Provide synthetic exported files and state any unverified device behavior. See [Export and metadata checks](share-card-test-matrix.md).
+
+Apply [Security regression and release checks](security-audit-matrix.md) when reviewing delivery workflow.
