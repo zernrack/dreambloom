@@ -30,7 +30,9 @@ Tagline: Let your words bloom.
 - Public invites allow account-free planting. Each flower has one private plain text note and an optional private signature. Anonymous submissions store no sender. No visitor email, ownership or read access.
 - Keep preview fixtures separate. Use [atomic planting](docs/architecture/contribution-engine.md) with stable roots across nine areas, a 200-flower ceiling, Neon uniqueness, intent-bound retries and durable abuse limits. Require Turnstile for new remote planting attempts. Celebrate only confirmed new placements.
 - Stop accepting contributions at the immutable reveal instant using database time after contention. Client clocks cannot authorize a write or private read. No reveal operation exists yet.
-- Keep garden links shareable while separating public identifiers from private owner credentials.
+- Preserve [stable public invitations](docs/architecture/public-routing.md). Keep gardens unlisted with no directory, no sitemap entries, generic localized noindex metadata and same-origin referrers. Anyone with the link can visit.
+- Keep owner sharing behind scoped authorization with optional email verification. Share only the validated APP_URL plus localized invitation path and generic copy. Offer native sharing, clipboard and manual selection. Never include recovery data.
+- Keep visitor reads credentialless and outside shared caches. Preserve the accessible list, public Keeper preferences and exploration when full or closed. Synchronize countdowns with trusted time independently of language. Revalidate at zero without unlocking messages. Reserve private reading for Task 8 and custom cards for Task 9.
 - Enforce ownership verification and New Year's Day message restrictions on the server. Only authorized owners may read unlocked messages.
 - Resolve January 1 midnight per garden using its IANA zone and season. Store one UTC instant, never silently reschedule, and enforce access with trusted server time and verified ownership. Asia/Manila is the 2027 demo only.
 - Keep previews honest. Do not present unfinished functionality, simulated submissions, or placeholder data as operational.

@@ -42,3 +42,5 @@ Record actual house, customization, planting and navigation interactions alongsi
 Report actual migration target, fake versus live delivery, Turnstile status, unconfigured preview limitations and launch blockers. No provisioning by implication.
 
 Separate mock occupancy, live isolated development writes, simulated mail, Workers preview and physical GPU evidence. Report deadline, capacity and concurrency results.
+
+Check the actual preview origin and API responses separately from the Worker build. See [Invitation and visitor test matrix](public-invitation-test-matrix.md).

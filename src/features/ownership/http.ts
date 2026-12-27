@@ -63,11 +63,14 @@ export async function handle(
       : request.headers.get("CF-Connecting-IP") || "shared";
     const store = formStore(env, local);
     const { db, sessions } = store;
-    if (cmd.action === "list")
+    if (cmd.action === "list") {
+      const items = session ? await list(store, hash) : [];
       return respond({
-        items: session ? await list(store, hash) : [],
+        items,
         siteKey,
+        origin: items.length ? origin.origin : undefined,
       });
+    }
     if (
       !(await reserve(
         store,

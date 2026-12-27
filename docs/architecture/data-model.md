@@ -39,3 +39,5 @@ The additive migration adds an en/fil garden locale and five tables. No existing
 - Server operations use [Neon](https://neon.com/docs) HTTP and [Drizzle](https://orm.drizzle.team/docs/overview) batch for creation and data-modifying CTEs for atomic challenge and recovery transitions. No interactive HTTP transactions. Changes to layout and schedule are absent from the edit schema.
 
 Reviewed and applied on pinned development only. Production migration and real provider configuration remain pending.
+
+Preserve the unique invite UUID across owner recovery, edits and planting. See [public routing](../architecture/public-routing.md).

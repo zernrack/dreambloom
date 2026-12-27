@@ -3,7 +3,7 @@
 ## Share interaction
 
 - Provide one clear share action with native Web Share when supported and a user-initiated clipboard copy or selectable URL fallback when unavailable. Only claim success after the relevant host/browser action succeeds; handle rejection and permissions gracefully.
-- Keep public invite sharing available independently of owner authentication, while owner-only customized exports stay protected.
+- Anyone may forward an invitation. Only an authorized owner may open the management panel.
 - Make buttons accessible, touch-friendly, labeled, and honest about state. Support retry on export failure and no native share on unsupported clients. Don't assume that a platform allows direct posting through the web.
 - Keep shared text concise and invite a single action, e.g. plant a flower before New Year's Day. Do not force a platform, require a registration, or add tracking that exposes personal data.
 
@@ -22,3 +22,5 @@ Confirm share/copy/download actions only after success; handle cancellation with
 Public invitations identify gardens only. Never share recovery credentials or owner URLs. Hide unavailable participation actions.
 
 Use /g/[invite] or /fil/g/[invite]. Confirmed planting opens no sharing workflow. Never share submission keys.
+
+Verify both languages and cancellation with a clean browser context. See [Unlisted links and native sharing](public-invitations.md).

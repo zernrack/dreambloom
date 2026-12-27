@@ -22,6 +22,7 @@ export function Compose({
   guest,
   draft,
   pending,
+  blocked,
   errorCode,
   attempt,
 }: {
@@ -30,6 +31,7 @@ export function Compose({
   guest?: { siteKey?: string; location: string };
   draft?: Draft;
   pending: boolean;
+  blocked?: string;
   errorCode?: Problem;
   attempt: number;
 }) {
@@ -158,7 +160,8 @@ export function Compose({
               <Turnstile key={attempt} siteKey={guest.siteKey} action="plant" />
             )}
             {errorCode && <FieldError>{t[errorCode]}</FieldError>}
-            <Button type="submit" disabled={pending}>
+            {blocked && <p role="status">{blocked}</p>}
+            <Button type="submit" disabled={pending || !!blocked}>
               {pending
                 ? t.saving
                 : guest

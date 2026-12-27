@@ -20,6 +20,9 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Unlisted links and native sharing](references/public-invitations.md)
+
+
 Read only the references needed for the task, starting with the indicated primary reference.
 
 - [metadata-policy.md](references/metadata-policy.md): public allowlists, origin validation, URLs, private exports and cache rules

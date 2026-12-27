@@ -26,7 +26,7 @@ The Lavish study `gunita.html` (session `62e4a15a10fbe201`, closed) covered 21 s
 
 The public [experience reference](https://play-the-last-tree.vercel.app/) was inspected at its entry screen in Chrome. The transferable idea was a clear action within an environment. No game assets or mechanics were imported.
 
-Open decisions include final artwork, crowd grouping, production placement density, real retry semantics and owner and invitation copy. No owner, sharing or reveal logic is implemented.
+The study simulated sharing. The current owner panel uses real browser sharing and copying. Private revelation remains deferred.
 
 ## Implemented sanctuary preview
 
@@ -41,3 +41,5 @@ Choose English or Filipino on the landing page or inside the preview area menu. 
 My gardens shows linked keepsakes or a single recovered garden. Edit changes the name, greeting, Keeper name, visibility and appearance. Correct an unverified contact before requesting another verification code. The saved 3D view is read-only and starts empty. Open visitor link leads to the public planting flow. No private read is offered. Find my gardens exchanges one saved key for a rotated single-garden key or restores explicitly linked gardens through verified email. Save the new code privately. See [loss scenarios](../security/recovery-credentials.md).
 
 Guests choose a flower and bed, write anonymously or sign and confirm. Only a committed result blooms. A collision keeps the draft and requires a fresh choice. Explore full and closed gardens without opening private notes.
+
+After saving the key, choose Share garden. Visitors can expand the greeting, plant anonymously and keep exploring after confirmation. See [public routing](../architecture/public-routing.md).

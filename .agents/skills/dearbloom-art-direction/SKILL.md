@@ -20,6 +20,9 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Invitation and visitor experience](references/invitation-experience.md)
+
+
 Read only the references needed for the task, starting with the indicated primary reference.
 
 - [visual-language.md](references/visual-language.md): brand, typography, tokens, botanical art and themes

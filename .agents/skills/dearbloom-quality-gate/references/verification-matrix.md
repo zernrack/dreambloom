@@ -48,3 +48,5 @@ Run db:check and review generated SQL. On verified development only run test:int
 After required sequential checks run db:check, test:integration and test:ownership with an existing Next build. Distinguish real Neon writes from intercepted email.
 
 Test the [contribution engine](../../../../docs/architecture/contribution-engine.md) on isolated Neon. Race same and distinct spots, roll back failing child writes, retry identical and changed intent, delay past midnight and fill all 200. Exercise signed and anonymous browser flows, lost responses, fallback and full-area navigation.
+
+Run the isolated owner journey after the Next build. Track simulated email separately. See [Invitation and visitor test matrix](public-invitation-test-matrix.md).

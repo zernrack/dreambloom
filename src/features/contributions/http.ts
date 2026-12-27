@@ -1,4 +1,5 @@
 import "server-only";
+import { invitationId } from "@/features/invitations/links";
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 import {
@@ -16,7 +17,7 @@ import { readPublicGarden } from "@/features/persistence/selectors";
 import { contribute, priorContribution } from "@/features/persistence/services";
 import type { VisitReply, PlantReply } from "./contracts";
 
-const invite = z.strictObject({ invite: z.uuid().toLowerCase() });
+const invite = z.strictObject({ invite: invitationId });
 const requestSchema = z.union([
   invite,
   invite.extend({
@@ -43,7 +44,7 @@ export async function gardenRequest(request: Request, env: Env) {
     if (!("planting" in data)) {
       const garden = await read();
       return garden
-        ? respond({ garden, siteKey })
+        ? respond({ garden, siteKey, origin: origin.origin })
         : respond({ error: "missingGarden" }, 404);
     }
     const client = local
@@ -82,7 +83,13 @@ export async function gardenRequest(request: Request, env: Env) {
     const snapshot = await read();
     if (!snapshot) return respond({ error: "missingGarden" }, 404);
     const { closed, count, available, flowers } = snapshot;
-    const garden = { closed, count, available, flowers };
+    const garden = {
+      serverTime: snapshot.serverTime,
+      closed,
+      count,
+      available,
+      flowers,
+    };
     if (outcome === "created" || outcome === "replayed")
       return respond({ garden, outcome, flower: publicPlacement(p) });
     return respond(

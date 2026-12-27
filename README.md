@@ -114,7 +114,13 @@ Before enabling writes, obtain authorization for the isolated preview database a
 
 Production requires separate migration approval, live provider and abuse checks, and review of [recovery risk](docs/security/recovery-credentials.md), retention and session revocation. Never run development migration commands against production.
 
-## Visitor planting
+## Invitations and visitor planting
+
+After saving your recovery code, choose **Share garden**. You can also share from My gardens or the managed garden without verifying email. The link is unlisted. Anyone who receives it can visit and forward it. Keep the recovery code private. Supported browsers offer native sharing over HTTPS. Use **Copy link** or select the URL manually if browser permissions or support prevent sharing.
+
+Set an exact loopback `APP_URL` locally. Each preview needs its own matching HTTPS runtime `APP_URL`, development database pin and allowed Turnstile hostname. Production defaults to the existing domain. Optional build variable `DEARBLOOM_PRODUCTION_DOMAIN` sets the bare production hostname. See [public routing and preview checks](docs/architecture/public-routing.md).
+
+Expand the garden name to read the welcome and see the garden’s New Year date. The countdown follows the stored instant across visitor timezones. Full and closed gardens remain explorable. Invitations use generic noindex metadata. No invitation migration is required.
 
 Open **My gardens → Open visitor link** to visit `/g/[invite]` or `/fil/g/[invite]`. Anyone with the public link can plant without email while space and time remain. Pick a species and spot, write a plain text note and optionally sign. The default is anonymous. Notes and signatures are private. Message opening is unfinished. Never share the recovery code.
 

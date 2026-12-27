@@ -8,6 +8,7 @@ const flowers = clearings.flatMap(({ id: area, slots }) =>
 );
 const fixture = (count: number, closed = false) => ({
   inviteId,
+  serverTime: Date.parse("2079-12-25T00:00:00Z"),
   closed,
   count,
   available: 200 - count,
@@ -158,4 +159,99 @@ test("Filipino guest can copy an unsent draft when the last spot closes", async 
   await expect(page.getByLabel("Liham mo")).toHaveValue("Para sa iyo");
   await click(page, "Sa hardin");
   await expect(page.getByRole("button", { name: "Magtanim" })).toBeDisabled();
+});
+
+test("unlisted localized invitations recover from read errors and close on database time", async ({
+  page,
+  request,
+}) => {
+  for (const prefix of ["", "/fil"]) {
+    const html = await (await request.get(prefix + path)).text();
+    expect(html).toContain("noindex");
+    expect(html).toContain("same-origin");
+    expect(html).toContain(prefix ? "Inaanyayahan" : "You’re invited");
+  }
+  await page.goto("/g/not-a-valid-id");
+  await expect(page.getByText(/couldn’t find this garden/)).toBeVisible();
+  let reads = 0;
+  await page.route("**/api/garden", (r) => {
+    reads++;
+    return r.fulfill({
+      json:
+        reads === 1
+          ? { error: "plantUnavailable" }
+          : {
+              garden: {
+                ...fixture(0, reads >= 3),
+                serverTime: Date.parse(fixture(0).instant) - 3500,
+              },
+            },
+    });
+  });
+  await page.goto(path);
+  await page.getByRole("button", { name: /try again/i }).click();
+  await expect(page.getByText(/New Year in/)).toBeVisible();
+  await expect(page.getByText(/Planting has closed/)).toBeVisible({
+    timeout: 10000,
+  });
+  await expect(
+    page.getByRole("button", { name: "Plant a flower" }),
+  ).toBeDisabled();
+});
+
+test("owner shares only a public link with manual copy fallback", async ({
+  page,
+  baseURL,
+}) => {
+  await page.route("**/api/owner", (r) =>
+    r.fulfill({
+      json: {
+        origin: baseURL,
+        items: [
+          {
+            garden: fixture(6),
+            email: "owner-canary@example.test",
+            verified: false,
+          },
+        ],
+      },
+    }),
+  );
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async () => {
+          throw new Error();
+        },
+      },
+    });
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: async (data: ShareData) => {
+        document.body.dataset.shared = JSON.stringify(data);
+        throw new DOMException("cancel", "AbortError");
+      },
+    });
+  });
+  await page.goto("/my-gardens");
+  await click(page, "Share garden");
+  await click(page, "Share garden");
+  const shared = JSON.parse(
+    (await page.locator("body").getAttribute("data-shared"))!,
+  );
+  expect(shared.url).toBe(baseURL + path);
+  expect(JSON.stringify(shared)).not.toMatch(/owner-canary|my-gardens|Hello/);
+  await expect(page.getByRole("status")).toBeEmpty();
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "share", { value: undefined }),
+  );
+  await click(page, "Share garden");
+  await expect(page.getByText(/Sharing is unavailable/)).toBeVisible();
+  await click(page, "Copy link");
+  await expect(page.getByLabel("Public invitation link")).toBeFocused();
+  await expect(page.getByText(/Select and copy/)).toBeVisible();
+  await page.getByLabel("Language").selectOption("fil");
+  await expect(page.locator("input[readonly]")).toHaveValue(
+    baseURL + "/fil" + path,
+  );
 });

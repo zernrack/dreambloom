@@ -5,6 +5,7 @@ import {
   Schedule,
   useLanguage,
 } from "@/lib/i18n/client";
+import { Welcome } from "../invitations/welcome";
 import type { Draft } from "@/features/contributions/contracts";
 import { usePlanting } from "@/features/contributions/use-planting";
 import type { PublicGarden } from "@/features/persistence/contracts";
@@ -67,9 +68,11 @@ export function Garden({
   saved,
   back,
   guest,
+  share,
 }: {
   saved?: PublicGarden;
-  guest?: { siteKey?: string; closed: boolean };
+  share?: () => void;
+  guest?: { serverTime: number; siteKey?: string; closed: boolean };
   back?: () => void;
 } = {}) {
   const schedule = saved ?? demoSchedule;
@@ -123,14 +126,16 @@ export function Garden({
   const full = count === capacity;
   const [closed, setClosed] = useState(guest?.closed ?? false);
   const readOnly = !!saved && !guest;
-  const blocked = readOnly || closed || full;
+  const [serverTime, sync] = useState(guest?.serverTime);
   const submission = usePlanting(
     guest ? saved?.inviteId : undefined,
     (snapshot) => {
       setGarden(toMap(snapshot.flowers));
       setClosed(snapshot.closed);
+      sync(snapshot.serverTime);
     },
   );
+  const blocked = readOnly || closed || full || submission.stale;
   const completed = notice === "plantSaved";
   const localCount = Object.keys(flowers).length;
   const localFull = localCount === current.slots.length;
@@ -197,7 +202,7 @@ export function Garden({
     setPanel(undefined);
   }
   async function confirm(data: Draft, captcha: string) {
-    if (!selection || position === undefined || readOnly) return;
+    if (!selection || position === undefined || blocked) return;
     if (saved) {
       const result = await submission.submit(
         {
@@ -276,6 +281,7 @@ export function Garden({
   return (
     <main
       className={styles.garden}
+      data-guest={!!guest}
       data-visiting={!!sanctuary.visit}
       data-paused={quiet}
       data-ghost={
@@ -337,10 +343,20 @@ export function Garden({
             </Button>
           )}
         </div>
-        <p>
-          {formatInstant(schedule.instant, schedule.zone, locale)} ·{" "}
-          {schedule.zone}
-        </p>
+        {guest && saved ? (
+          <Welcome
+            garden={saved}
+            serverTime={serverTime ?? guest.serverTime}
+            closed={closed}
+            available={capacity - count}
+            refresh={submission.refresh}
+          />
+        ) : (
+          <p>
+            {formatInstant(schedule.instant, schedule.zone, locale)} ·{" "}
+            {schedule.zone}
+          </p>
+        )}
       </div>
 
       <div
@@ -526,9 +542,12 @@ export function Garden({
               {t.back}
             </Button>
           ) : readOnly ? (
-            <Button ref={action} onClick={back}>
-              {t.manage}
-            </Button>
+            <>
+              {share && <Button onClick={share}>{t.shareGarden}</Button>}
+              <Button ref={action} onClick={back}>
+                {t.manage}
+              </Button>
+            </>
           ) : (
             <Button
               ref={action}
@@ -584,9 +603,11 @@ export function Garden({
             </Button>
           ) : null}
         </div>
-        <small className="max-w-full wrap-anywhere">
-          {guest ? <bdi>{saved?.name}</bdi> : saved ? t.readOnly : t.disclaimer}
-        </small>
+        {!guest && (
+          <small className="max-w-full wrap-anywhere">
+            {saved ? t.readOnly : t.disclaimer}
+          </small>
+        )}
       </div>
       {sanctuary.visit && (
         <Porch
@@ -737,6 +758,15 @@ export function Garden({
               confirm={confirm}
               draft={submission.draft}
               pending={submission.pending}
+              blocked={
+                blocked
+                  ? closed
+                    ? t.plantClosed
+                    : submission.stale
+                      ? t.staleGarden
+                      : t.gardenFull
+                  : undefined
+              }
               errorCode={submission.error}
               attempt={submission.attempt}
               guest={

@@ -7,3 +7,5 @@ Neither preview nor language choice creates identity. Preview drafts stay in mem
 Use only development for isolated tests. Keep production credentials out of local, preview and build environments. Follow the [cache policy](../architecture/cache-policy.md).
 
 [Visitor writes](contribution-security.md) accept private text and an optional signature under a valid public invitation. Responses contain public occupancy or fixed errors. No reading rights follow a successful write.
+
+An unlisted URL may be forwarded. Exclude it from discovery, third-party referrers and diagnostics. No owner privileges travel with it. See [public routing](../architecture/public-routing.md).

@@ -52,6 +52,8 @@ test("isolated development schema enforces migration constraints, rollback and c
       season: 2080,
       zone: "Asia/Manila",
     });
+    expect(record.inviteId).not.toBe(record.id);
+    expect(await readPublicGarden(store, crypto.randomUUID())).toBeNull();
     const read = () => readPublicGarden(store, record.inviteId);
     expect(await read()).toMatchObject({
       available: 200,
@@ -64,7 +66,12 @@ test("isolated development schema enforces migration constraints, rollback and c
       keeper: { ...defaultKeeper, outfit: "Barong" },
     };
     expect(await replaceCustomization(store, record.id, settings)).toBe(true);
-    expect(await read()).toMatchObject(settings);
+    expect(await read()).toMatchObject({
+      ...settings,
+      inviteId: record.inviteId,
+      serverTime: expect.any(Number),
+      closed: false,
+    });
     const [row] = await db.select().from(gardens);
     await reject(
       db.insert(gardens).values({ ...row, id: crypto.randomUUID() }),

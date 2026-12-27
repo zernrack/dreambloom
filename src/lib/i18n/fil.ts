@@ -67,6 +67,25 @@ export const fil = {
   duplicate: "Nagawa na ito. Tingnan ang Mga hardin ko o gamitin ang code mo.",
   proof: "Kumpletuhin ang pagsusuri at subukan ulit.",
   readOnly: "Tanawin ng hardin · Selyado ang mga liham",
+  invitePeople: "Anyayahan ang mga mahal mo",
+  shareGarden: "Ibahagi ang hardin",
+  copyLink: "Kopyahin ang link",
+  publicLink: "Link ng paanyaya",
+  unlisted:
+    "Makakadalaw at makakapagbahagi ng link ang sinumang may hawak nito. Ikaw lang ang makakapamahala sa hardin.",
+  manualLink: "Piliin at kopyahin ang link sa itaas.",
+  shareFallback:
+    "Hindi magamit ang pagbabahagi rito. Kopyahin na lang ang link.",
+  invitationText:
+    "Gumawa ako ng munting hardin para sa Bagong Taon. Magtanim ka ng bulaklak at mag-iwan ng mensahe para sa akin.",
+  invitationTitle: "Inaanyayahan ka sa isang hardin sa Dearbloom",
+  invitationDescription:
+    "Magtanim ng bulaklak at mag-iwan ng taos-pusong mensahe para sa Bagong Taon.",
+  remaining: "{time} bago ang Bagong Taon",
+  ended: "Tapos na ang pagtatanim",
+  freePlaces: "{n} pang puwesto",
+  greeting: "Tuloy po",
+  checking: "Tinitingnan ang mga puwesto…",
   visitorLink: "Buksan ang link para sa bisita",
   missingGarden: "Hindi namin makita ang hardin. Tingnan ang link sa paanyaya.",
   plantInvalid: "Suriin ang paanyaya, bulaklak at liham, saka subukang muli.",

@@ -6,7 +6,13 @@ import {
 } from "cf/config";
 import { loadEnv } from "vite";
 
-const productionDomain = "dearbloom.app";
+const productionDomain =
+  process.env.DEARBLOOM_PRODUCTION_DOMAIN ?? "dearbloom.app";
+if (
+  !/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/.test(productionDomain) ||
+  productionDomain.endsWith(".localhost")
+)
+  throw new Error("Invalid production domain");
 
 function isPreviewTarget({ isPreview, mode }: ConfigContext) {
   return isPreview || mode === "preview";

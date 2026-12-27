@@ -9,12 +9,16 @@ import { validated } from "./schemas";
 export function readPublicGarden(
   { db, gardens: g, flowers: f }: Store,
   invite: string,
-): Promise<(PublicGarden & { closed: boolean }) | null> {
+): Promise<(PublicGarden & { closed: boolean; serverTime: number }) | null> {
   const key = validated(z.uuid(), invite);
   return guarded(async () => {
     const rows = await db
       .select({
         inviteId: g.inviteId,
+        serverTime:
+          sql<number>`floor(extract(epoch from statement_timestamp())*1000)`.mapWith(
+            Number,
+          ),
         closed: sql<boolean>`not (${acceptsPlanting(sql`${g.revealAt}`, sql`statement_timestamp()`)})`,
         name: g.name,
         theme: g.theme,
@@ -48,6 +52,7 @@ export function readPublicGarden(
     return {
       inviteId: row.inviteId,
       closed: row.closed,
+      serverTime: row.serverTime,
       name: row.name,
       layout: row.layout,
       theme: row.theme,

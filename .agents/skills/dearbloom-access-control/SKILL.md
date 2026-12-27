@@ -20,6 +20,9 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Public access boundaries](references/public-access-boundaries.md)
+
+
 Read only the references needed for the task, starting with the indicated primary reference.
 
 - [ownership-model.md](references/ownership-model.md): public/owner trust boundaries, contributions, deletion and access matrix

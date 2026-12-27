@@ -1,0 +1,7 @@
+# Public garden experience
+
+Resolve an invitation before mounting the scene. Offer home for missing links and retry for outages. Use the same public DTO for the canvas and accessible list. Keep the welcome, calendar, area menu, camera controls and occupancy usable when full or closed.
+
+Submit only through the shared contribution API. Revalidate stale state, preserve drafts on conflicts and confirm a replacement location before planting.
+
+See [public routing](../../../../docs/architecture/public-routing.md) for origin configuration, privacy and verification.

@@ -1,4 +1,5 @@
 import "server-only";
+import { configuredOrigin } from "@/features/invitations/links";
 import { createDb } from "@/db/client";
 import { gardenStore } from "@/features/persistence/store";
 export type Env = Record<string, string | undefined>;
@@ -56,7 +57,8 @@ export async function proof(
   );
 }
 export function formContext(request: Request, env: Env) {
-  const origin = new URL(env.APP_URL!);
+  const origin = configuredOrigin(env.APP_URL, env.APP_ENV);
+  if (!origin) return;
   const local =
     env.APP_ENV === "development" &&
     ["127.0.0.1", "localhost"].includes(origin.hostname);

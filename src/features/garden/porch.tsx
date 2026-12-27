@@ -16,14 +16,25 @@ import { type Sanctuary } from "./sanctuary";
 
 import styles from "./garden.module.css";
 const limit = limits.welcome;
-function Greeting({ text, signature }: { text: string; signature: string }) {
+function Greeting({
+  text,
+  signature,
+  persistent,
+}: {
+  text: string;
+  signature?: string;
+  persistent?: boolean;
+}) {
   const { t } = useLanguage();
   return (
     <p className="my-3 whitespace-pre-wrap wrap-anywhere">
-      <b>{text ? t.public : t.fiction}</b> · <bdi>{text || t.defaultText}</bdi>
-      <span className="block">
-        — <bdi>{signature || t.keeper}</bdi>
-      </span>
+      <b>{persistent || text ? t.public : t.fiction}</b> ·{" "}
+      <bdi>{text || t.defaultText}</bdi>
+      {signature !== undefined && (
+        <span className="block">
+          — <bdi>{signature || t.keeper}</bdi>
+        </span>
+      )}
     </p>
   );
 }
@@ -184,7 +195,11 @@ export function Porch({
                 />
               </p>
             ) : (
-              <Greeting text={welcome} signature={nickname} />
+              <Greeting
+                persistent={!!saved}
+                text={welcome}
+                signature={saved && !keeper.visible ? undefined : nickname}
+              />
             )}
           </div>
           {!saved && !calendar && (
@@ -214,21 +229,23 @@ export function Porch({
           <span role="status" className="block pt-3 text-center empty:hidden">
             {chime > 0 && (chime % 2 ? t.breeze : t.shine)}
           </span>
-          <Button
-            disabled={!!saved}
-            className="mt-3 w-full"
-            onClick={() => change({ visit: "keeper" })}
-          >
-            <span className="wrap-anywhere">
-              {t.keeper}
-              {nickname && (
-                <>
-                  {" "}
-                  · <bdi>{nickname}</bdi>
-                </>
-              )}
-            </span>
-          </Button>
+          {(!saved || keeper.visible) && (
+            <Button
+              disabled={!!saved}
+              className="mt-3 w-full"
+              onClick={() => change({ visit: "keeper" })}
+            >
+              <span className="wrap-anywhere">
+                {t.keeper}
+                {nickname && (
+                  <>
+                    {" "}
+                    · <bdi>{nickname}</bdi>
+                  </>
+                )}
+              </span>
+            </Button>
+          )}
         </>
       )}
       <small className="mt-2 block text-center">
