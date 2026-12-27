@@ -5,9 +5,15 @@ import {
   type ConfigContext,
 } from "cf/config";
 
-function cacheBinding({ isPreview, mode }: ConfigContext) {
+const productionDomain = "dearbloom.app";
+
+function isPreviewTarget({ isPreview, mode }: ConfigContext) {
+  return isPreview || mode === "preview";
+}
+
+function cacheBinding(context: ConfigContext) {
   // Preview builds can also have mode "production". Prefer cf's target signal.
-  const preview = isPreview || mode === "preview";
+  const preview = isPreviewTarget(context);
   const builds = process.env.WORKERS_CI === "1";
   const dev = { remote: false };
 
@@ -39,14 +45,17 @@ function cacheBinding({ isPreview, mode }: ConfigContext) {
 }
 
 // Miniflare only imports declared secrets. Never embed their values in build output.
-function ownerBindings({ mode, isPreview }: ConfigContext) {
-  const preview = isPreview || mode === "preview";
+function ownerBindings(context: ConfigContext) {
+  const preview = isPreviewTarget(context);
   const local =
-    mode === "development" && !preview && process.env.WORKERS_CI !== "1";
+    context.mode === "development" &&
+    !preview &&
+    process.env.WORKERS_CI !== "1";
   const target = preview ? "preview" : "production";
   if (!local && process.env.DEARBLOOM_OWNER_BINDINGS !== target)
     return { APP_ENV: bindings.text("disabled") };
-  const keys = ["APP_URL", "DATABASE_URL", "EMAIL_CHALLENGE_SECRET"];
+  const keys = ["DATABASE_URL", "EMAIL_CHALLENGE_SECRET"];
+  if (local || preview) keys.push("APP_URL");
   if (local || preview) keys.push("NEON_DEVELOPMENT_HOST");
   if (local) keys.push("ALLOW_LOCAL_FORMS");
   if (!local || process.env.DEARBLOOM_LOCAL_TURNSTILE === "1")
@@ -62,20 +71,35 @@ function ownerBindings({ mode, isPreview }: ConfigContext) {
     ...Object.fromEntries(keys.map((key) => [key, bindings.secret()])),
   };
 }
-export default defineConfig((context) => ({
-  worker: defineWorker({
-    name: "dearbloom",
-    entrypoint: "vinext/server/fetch-handler",
-    compatibilityDate: "2026-12-25",
-    assets: {
-      htmlHandling: "none",
-      notFoundHandling: "none",
-      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
-    },
-    env: {
-      ...ownerBindings(context),
-      ASSETS: bindings.assets(),
-      VINEXT_KV_CACHE: cacheBinding(context),
-    },
-  }),
-}));
+export default defineConfig((context) => {
+  const production =
+    !isPreviewTarget(context) &&
+    (context.mode === "production" || process.env.WORKERS_CI === "1");
+  return {
+    worker: defineWorker({
+      name: "dearbloom",
+      // A preview build can also use Vite production mode. Never attach the live domain there.
+      ...(production && {
+        domains: [productionDomain],
+        workersDev: false,
+        previewUrls: true,
+      }),
+      entrypoint: "vinext/server/fetch-handler",
+      compatibilityDate: "2026-12-25",
+      assets: {
+        htmlHandling: "none",
+        notFoundHandling: "none",
+        runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
+      },
+      env: {
+        ...ownerBindings(context),
+        // Match the Dashboard text variable even for deployments without ownership.
+        ...(production && {
+          APP_URL: bindings.text(`https://${productionDomain}`),
+        }),
+        ASSETS: bindings.assets(),
+        VINEXT_KV_CACHE: cacheBinding(context),
+      },
+    }),
+  };
+});

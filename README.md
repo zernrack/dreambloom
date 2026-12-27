@@ -96,11 +96,13 @@ Use the existing [Workers Builds commands](docs/architecture/cache-policy.md) fo
 
 Both IDs are checked for isolation. Only the selected namespace is bound. The Worker sets `APP_ENV` automatically. Use separate build scopes for the target flags. A mismatched owner flag disables ownership.
 
-**Runtime secrets** for persistent ownership belong on the corresponding Worker or preview base. Never put them in build variables or expose them to untrusted PRs. Never set `ALLOW_LOCAL_FORMS` remotely.
+**Runtime bindings.** Production uses the existing `dearbloom.app` custom domain with the default production `workers.dev` address disabled and preview URLs enabled. The config supplies `APP_URL=https://dearbloom.app` as plain text even when ownership is disabled. Keep the matching Dashboard text value. Verify the active hostname before changing it and avoid forced deployments.
+
+The remaining runtime secrets for persistent ownership belong on the corresponding Worker or preview base. Never put them in build variables or expose them to untrusted PRs. Never set `ALLOW_LOCAL_FORMS` remotely.
 
 | Runtime key                                       | Trusted preview                                       | Production                                 |
 | ------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------ |
-| `APP_URL`                                         | Exact stable HTTPS preview origin                     | Exact live HTTPS origin                    |
+| `APP_URL`                                         | Exact stable HTTPS preview origin (secret)            | Managed by config (text)                   |
 | `DATABASE_URL`                                    | Dedicated database and restricted role in development | Production database                        |
 | `NEON_DEVELOPMENT_HOST`                           | Verified direct development hostname                  | Omit                                       |
 | `EMAIL_CHALLENGE_SECRET`                          | Fresh 32-byte secret                                  | Separate fresh 32-byte secret              |
