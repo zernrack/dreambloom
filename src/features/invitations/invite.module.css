@@ -24,7 +24,11 @@
     sans-serif;
 }
 .card [role="status"]:empty {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .postcard {
   padding: 0 0 0.9rem;
@@ -59,7 +63,7 @@
   border-top: 2px dashed #be915c;
 }
 .welcome {
-  width: min(25rem, 100%);
+  width: min(25rem, calc(100% - 104px));
   min-width: 0;
   pointer-events: auto;
   position: relative;
@@ -125,7 +129,7 @@
 }
 @media (max-width: 440px) {
   .welcome {
-    width: calc(100% - 78px);
+    width: calc(100% - 104px);
   }
   .welcome summary {
     padding-inline: 10px 20px;

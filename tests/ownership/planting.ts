@@ -30,6 +30,18 @@ export async function plantAsVisitor(owner: Page, guest: Page, origin: string) {
   };
   await guest.setViewportSize({ width: 1440, height: 900 });
   await guest.goto(url);
+  await expect(guest.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    /noindex/,
+  );
+  await expect(guest.locator('meta[name="referrer"]')).toHaveAttribute(
+    "content",
+    "same-origin",
+  );
+  await expect(guest.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    url,
+  );
   await expect(guest.locator("main")).toHaveAttribute("data-renderer", "three");
   await expect(guest.getByText("0 flowers total · 0 here")).toBeVisible();
   await expect(

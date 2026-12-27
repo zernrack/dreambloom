@@ -52,6 +52,7 @@ export function Welcome({
   return (
     <details className={styles.welcome}>
       <summary>
+        <span className="sr-only">{t.greeting} · </span>
         <strong>
           <bdi>{garden.name}</bdi>
         </strong>

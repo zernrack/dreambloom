@@ -8,6 +8,7 @@ const flowers = clearings.flatMap(({ id: area, slots }) =>
 );
 const fixture = (count: number, closed = false) => ({
   inviteId,
+  serverTime: Date.parse("2079-12-25T00:00:00Z"),
   closed,
   count,
   available: 200 - count,

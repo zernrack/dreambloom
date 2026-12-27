@@ -281,6 +281,7 @@ export function Garden({
   return (
     <main
       className={styles.garden}
+      data-guest={!!guest}
       data-visiting={!!sanctuary.visit}
       data-paused={quiet}
       data-ghost={
@@ -602,9 +603,11 @@ export function Garden({
             </Button>
           ) : null}
         </div>
-        <small className="max-w-full wrap-anywhere">
-          {guest ? <bdi>{saved?.name}</bdi> : saved ? t.readOnly : t.disclaimer}
-        </small>
+        {!guest && (
+          <small className="max-w-full wrap-anywhere">
+            {saved ? t.readOnly : t.disclaimer}
+          </small>
+        )}
       </div>
       {sanctuary.visit && (
         <Porch
