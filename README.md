@@ -74,7 +74,7 @@ Run lint, format:check, test, test:e2e, build, build:vinext and typecheck sequen
 
 1. Complete [local setup](#environment-and-neon-isolation) and run `bun run dev:vinext`. The Next.js fallback `bun run dev` sets its own origin to `http://localhost:3000`. For another port use `NEXT_DEV_ORIGIN=http://localhost:3002 bun run dev --port 3002`.
 2. Open /create, save the garden-specific recovery code and acknowledge it. /my-gardens manages the current scope. /recover accepts a private code once and displays its replacement, or challenges a previously verified address. Entering an email never grants ownership. Without a verified link, losing both the code and all sessions can mean permanent loss.
-3. For real development mail set DEARBLOOM_MAIL_BINDINGS=development in the shell launching vinext. Set RESEND_API_KEY, RESEND_FROM_EMAIL and a single approved RESEND_TEST_RECIPIENT in the local secret file. Use a separate sending-only key, verified sender domain and disabled tracking. For real local Turnstile set DEARBLOOM_LOCAL_TURNSTILE=1 in the shell, remove the local exemption and provide both keys. See [email delivery](docs/architecture/email-delivery.md).
+3. For real development mail set RESEND_API_KEY, RESEND_FROM_EMAIL and a single approved RESEND_TEST_RECIPIENT in the local secret file. Use a separate sending-only key, verified sender domain and disabled tracking. For real local Turnstile set DEARBLOOM_LOCAL_TURNSTILE=1 in the shell, remove the local exemption and provide both keys. See [email delivery](docs/architecture/email-delivery.md).
 4. Run `bun run test:integration` on pinned development. After `bun run build`, run `PLAYWRIGHT_CHANNEL=chrome bun run test:ownership`. The latter starts an isolated Next server on loopback port 3215, intercepts Resend in the test process and exercises real HTTP and SQL. Both suites drop only their random schemas. Never run against production. The ordinary Playwright suite requires no database.
 
 ### Optional ownership settings
@@ -85,13 +85,12 @@ The server defaults to 30-day sessions (`OWNER_SESSION_DAYS`), 10-minute codes (
 
 Use the existing [Workers Builds commands](docs/architecture/cache-policy.md) for `dearbloom`. Keep `.env.local` on your machine. Configure each target independently.
 
-**Build variables.** Cloudflare selects persistence automatically. Remove any old `DEARBLOOM_OWNER_BINDINGS` setting. Only the two KV IDs are required at build time. Mail remains optional.
+**Build variables.** Cloudflare selects persistence automatically. Only the two KV IDs are required at build time. Remove obsolete `DEARBLOOM_OWNER_BINDINGS` and `DEARBLOOM_MAIL_BINDINGS` build flags after upgrading.
 
-| Variable                                                     | Trusted preview         | Production (main only)  |
-| ------------------------------------------------------------ | ----------------------- | ----------------------- |
-| `GUNITA_KV_PREVIEW_ID`                                       | Preview namespace ID    | Preview namespace ID    |
-| `GUNITA_KV_PRODUCTION_ID`                                    | Production namespace ID | Production namespace ID |
-| `DEARBLOOM_MAIL_BINDINGS` for optional mail with persistence | `preview`               | `production`            |
+| Variable                  | Trusted preview         | Production (main only)  |
+| ------------------------- | ----------------------- | ----------------------- |
+| `GUNITA_KV_PREVIEW_ID`    | Preview namespace ID    | Preview namespace ID    |
+| `GUNITA_KV_PRODUCTION_ID` | Production namespace ID | Production namespace ID |
 
 Both IDs are checked for isolation. Only the selected namespace is bound. The Worker sets `APP_ENV` automatically. Preview targets use `preview` even in Vite production mode. Only Workers Builds on `main` can select `production`. Local vinext development uses `development`, while local production builds and dry runs disable persistence. Keep runtime secrets separate for each target. Missing runtime settings can prevent deployment or cause API errors.
 
@@ -108,6 +107,8 @@ The remaining runtime secrets for persistent ownership belong on the correspondi
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`      | Preview hostname widget                               | Live hostname widget                       |
 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL` (mail only) | Development sending key and verified sender           | Production sending key and verified sender |
 | `RESEND_TEST_RECIPIENT` (mail only)               | One approved recipient                                | Omit                                       |
+
+Mail is optional. Set the Resend secrets directly on the target Worker to enable it. Existing previews need their own updates after changes to Previews Base. Without mail, use the private recovery code. Garden creation and planting still require their other bindings.
 
 Before enabling writes, obtain authorization for the isolated preview database and role within development, apply reviewed migrations there and configure [Turnstile](https://developers.cloudflare.com/turnstile/). Use the same exact origin for testing as `APP_URL`. Per-commit URLs with a different host will fail origin checks. Rebuild after changing build variables. On the trusted preview verify creation, reload and code rotation with synthetic data. Test email only with the approved recipient.
 

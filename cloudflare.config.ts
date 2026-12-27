@@ -4,6 +4,7 @@ import {
   defineWorker,
   type ConfigContext,
 } from "cf/config";
+import { loadEnv } from "vite";
 
 const productionDomain = "dearbloom.app";
 
@@ -63,9 +64,16 @@ function ownerBindings(context: ConfigContext) {
   if (local) keys.push("ALLOW_LOCAL_FORMS");
   if (!local || process.env.DEARBLOOM_LOCAL_TURNSTILE === "1")
     keys.push("TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY");
-  if (process.env.DEARBLOOM_MAIL_BINDINGS === target) {
-    keys.push("RESEND_API_KEY", "RESEND_FROM_EMAIL");
-    if (local || preview) keys.push("RESEND_TEST_RECIPIENT");
+  // cf preserves remote Worker secrets. Declaring optional mail here for
+  // remote targets would make missing Resend credentials block deployment.
+  if (local) {
+    const mail = loadEnv("development", process.cwd(), "RESEND_");
+    const required = [
+      "RESEND_API_KEY",
+      "RESEND_FROM_EMAIL",
+      "RESEND_TEST_RECIPIENT",
+    ];
+    if (required.every((key) => mail[key]?.trim())) keys.push(...required);
   }
   return {
     APP_ENV: bindings.text(target),

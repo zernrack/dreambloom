@@ -61,7 +61,7 @@ it.each([
   vi.stubEnv("GUNITA_KV_PREVIEW_ID", "preview");
   vi.stubEnv("GUNITA_KV_PRODUCTION_ID", "prod");
   vi.stubEnv("APP_ENV", "production");
-  vi.stubEnv("DEARBLOOM_MAIL_BINDINGS", "production");
+  vi.stubEnv("RESEND_API_KEY", "build-only-canary");
   const { worker } = config(ctx);
   expect(worker).not.toHaveProperty("domains");
   expect(worker.env).toMatchObject({
@@ -74,11 +74,8 @@ it.each([
   });
   expect(worker.env).not.toHaveProperty("ALLOW_LOCAL_FORMS");
   expect(worker.env).not.toHaveProperty("RESEND_API_KEY");
-  vi.stubEnv("DEARBLOOM_MAIL_BINDINGS", "preview");
-  expect(config(ctx).worker.env).toHaveProperty(
-    "RESEND_TEST_RECIPIENT.type",
-    "secret",
-  );
+  expect(worker.env).not.toHaveProperty("RESEND_TEST_RECIPIENT");
+  expect(worker.env).not.toHaveProperty("RESEND_FROM_EMAIL");
 });
 
 it("enables production persistence only in main Workers Builds", () => {
@@ -86,7 +83,7 @@ it("enables production persistence only in main Workers Builds", () => {
   vi.stubEnv("WORKERS_CI_BRANCH", "main");
   vi.stubEnv("GUNITA_KV_PREVIEW_ID", "preview");
   vi.stubEnv("GUNITA_KV_PRODUCTION_ID", "production");
-  vi.stubEnv("DEARBLOOM_MAIL_BINDINGS", undefined);
+  vi.stubEnv("RESEND_API_KEY", "build-only-canary");
   const { worker } = config({ isPreview: false, mode: "production" });
   expect(worker).toMatchObject({
     name: "dearbloom",
@@ -113,13 +110,23 @@ it("isolates local development and disables persistence in local build output", 
   vi.stubEnv("WORKERS_CI", undefined);
   vi.stubEnv("WORKERS_CI_BRANCH", "main");
   vi.stubEnv("APP_ENV", "production");
-  const { worker } = config({ isPreview: false, mode: "development" });
+  const dev = { isPreview: false, mode: "development" };
+  vi.stubEnv("RESEND_API_KEY", "dummy");
+  vi.stubEnv("RESEND_FROM_EMAIL", "sender@example.test");
+  vi.stubEnv("RESEND_TEST_RECIPIENT", "");
+  expect(config(dev).worker.env).not.toHaveProperty("RESEND_API_KEY");
+  vi.stubEnv("RESEND_TEST_RECIPIENT", "tester@example.test");
+  const { worker } = config(dev);
+  expect(JSON.stringify(worker.env)).not.toContain("dummy");
   expect(worker).not.toHaveProperty("domains");
   expect(worker.env).toMatchObject({
     APP_ENV: { value: "development" },
     APP_URL: { type: "secret" },
     NEON_DEVELOPMENT_HOST: { type: "secret" },
     ALLOW_LOCAL_FORMS: { type: "secret" },
+    RESEND_TEST_RECIPIENT: { type: "secret" },
+    RESEND_FROM_EMAIL: { type: "secret" },
+    RESEND_API_KEY: { type: "secret" },
   });
   for (const mode of ["production", "test"]) {
     const { env } = config({ isPreview: false, mode }).worker;

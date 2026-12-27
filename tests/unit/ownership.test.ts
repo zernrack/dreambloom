@@ -112,3 +112,53 @@ test("spring and fall display transitions never change the stored instant", asyn
   expect(local("2027-03-14T07:00Z")).toContain("3:00");
   expect(local("2027-11-07T05:30Z")).toEqual(local("2027-11-07T06:30Z"));
 });
+
+test("runtime secrets alone enable mail and restrict preview recipients", async () => {
+  const send = vi.fn().mockResolvedValue(new Response());
+  vi.stubGlobal("fetch", send);
+  try {
+    const to = "owner@example.test";
+    const content = letter("en", "protected", 10);
+    const keys = {
+      RESEND_FROM_EMAIL: "sender@example.test",
+      RESEND_API_KEY: "dummy",
+    };
+    for (const APP_ENV of ["production", "preview", "development"]) {
+      for (const missing of ["RESEND_API_KEY", "RESEND_FROM_EMAIL"]) {
+        expect(
+          await resend({
+            ...keys,
+            APP_ENV,
+            RESEND_TEST_RECIPIENT: to,
+            [missing]: undefined,
+          })(to, content, "id"),
+        ).toBe("failed");
+      }
+    }
+    for (const APP_ENV of ["preview", "development"]) {
+      for (const RESEND_TEST_RECIPIENT of [undefined, "other@example.test"]) {
+        expect(
+          await resend({ ...keys, APP_ENV, RESEND_TEST_RECIPIENT })(
+            to,
+            content,
+            "id",
+          ),
+        ).toBe("failed");
+      }
+    }
+    expect(send).not.toHaveBeenCalled();
+    expect(
+      await resend({ ...keys, APP_ENV: "production" })(to, content, "id"),
+    ).toBe("accepted");
+    expect(
+      await resend({ ...keys, APP_ENV: "preview", RESEND_TEST_RECIPIENT: to })(
+        to,
+        content,
+        "id",
+      ),
+    ).toBe("accepted");
+    expect(send).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
