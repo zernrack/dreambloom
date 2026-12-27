@@ -8,7 +8,7 @@ Use a fixed/controllable trusted server clock in tests. For a stored instant T:
 | --- | --- | --- | --- |
 | Unauthenticated public visitor | private text denied | denied | denied |
 | Wrong garden owner | denied | denied | denied |
-| Verified correct owner | sealed; no text | authorized reveal | authorized reveal |
+| Future authorized owner | sealed | eligible for authorized read | eligible for authorized read |
 | Revoked/expired owner session | denied | denied | denied |
 
 Also verify:
@@ -40,3 +40,5 @@ Verify Tokyo, Kathmandu, Kolkata, Sydney, London and both US coasts as well as t
 ## Persistent ownership
 
 Repeat before, at and after midnight for both ownership scopes. Cover recovered credentials, viewer zone changes and stale public state. Recovery cannot unlock early.
+
+Check new planting at T−1 ms, T and T+1 ms. Only the first qualifies. Test late lock acquisition, exact completed replay and changed sender rejection. No current endpoint releases text at any instant.

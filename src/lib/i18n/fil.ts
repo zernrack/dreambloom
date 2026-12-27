@@ -66,7 +66,33 @@ export const fil = {
   past: "Pumili ng darating na Bagong Taon sa napiling sona ng oras.",
   duplicate: "Nagawa na ito. Tingnan ang Mga hardin ko o gamitin ang code mo.",
   proof: "Kumpletuhin ang pagsusuri at subukan ulit.",
-  readOnly: "Hardin mo · Malapit nang makapagtanim ang mga bisita",
+  readOnly: "Tanawin ng hardin · Selyado ang mga liham",
+  visitorLink: "Buksan ang link para sa bisita",
+  missingGarden: "Hindi namin makita ang hardin. Tingnan ang link sa paanyaya.",
+  plantInvalid: "Suriin ang paanyaya, bulaklak at liham, saka subukang muli.",
+  plantUnavailable: "Hindi namin makumpirma ang kahilingan. Subukang muli.",
+  differentNote:
+    "Nagamit na ang kahilingang ito para sa ibang liham. I-refresh ang hardin.",
+  tryGarden: "Subukang muli",
+  locationPreview: "Napiling puwesto",
+  refreshSpots: "I-update ang mga bakanteng puwesto",
+  notPlanted: "Hindi naitanim ang liham. Kopyahin ito bago umalis.",
+  yourNote: "Liham mo",
+  privateNote:
+    "Pribado ang liham at lagda mo. Ang may-ari lang ang makababasa nito.",
+  plantNow: "Itanim ang bulaklak",
+  plantSaved:
+    "Naitanim na ang bulaklak mo. Selyado na ang liham para sa bagong taon.",
+  plantTaken:
+    "May naunang magtanim dito. Nandito pa ang liham mo. Pumili ng ibang puwesto.",
+  plantClosed:
+    "Tapos na ang pagtatanim. Maglibot muna habang selyado ang mga liham.",
+  gardenFull:
+    "Puno ng pagmamahal ang hardin. May bulaklak na sa bawat puwesto.",
+  staleGarden: "Hindi ma-update ang mga puwesto. Maaaring may nagbago na.",
+  sealedUntil:
+    "Mananatiling selyado ang mga liham hanggang {date} o mas matagal pa. Hindi pa magagamit ang pagbubukas.",
+  plantRetry: "Subukang itanim muli",
   existing:
     "Lilipat ang browser sa bagong hardin. Itabi muna ang kasalukuyang code.",
   linked: "Madadagdag ito sa mga hardin ng kumpirmadong email mo.",
@@ -90,7 +116,8 @@ export const fil = {
     "Pipili ng bulaklak ang bawat bisita at mag-iiwan ng selyadong liham. Puwedeng lagdaan o hindi.",
   open: "Buksan ang mga bulaklak",
   owner: "Ikaw lang ang makababasa ng mga liham mula {date}.",
-  coming: "Gumawa na ng hardin. Sa demo pa lang makapagtatanim ang mga bisita.",
+  coming:
+    "Gumawa ng hardin at anyayahan ang mga mahal mo sa buhay na magtanim ng liham.",
   title: "Silip sa hardin",
   ring: "Pumili ng maliwanag na bilog sa damuhan.",
   taken: "May tanim na rito. Pumili ng iba.",

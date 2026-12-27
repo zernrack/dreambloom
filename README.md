@@ -2,7 +2,7 @@
 
 **Let your words bloom.**
 
-Dearbloom is a mobile-first, Filipino-inspired memory garden. The planned experience lets someone share a garden link without registering. Visitors plant flowers containing text messages for the owner to read on New Year's Day. The landing page links to an interactive 3D Enchanted Garden preview at `/preview/garden`. It discards drafts and resets on reload. Persistent creation and passwordless management require configured runtime bindings. Guest submissions and reveal remain unavailable. See [journeys](docs/product/user-journeys.md) and the [garden specification](docs/design/garden-interaction-spec.md).
+Dearbloom is a mobile-first, Filipino-inspired memory garden. An owner can share a garden link without registering. Visitors plant flowers containing text messages for the owner to read on New Year's Day. The landing page links to an interactive 3D Enchanted Garden preview at `/preview/garden`. It discards drafts and resets on reload. Persistent creation and passwordless management require configured runtime bindings. Invited guests can plant with those bindings. Message opening is unavailable. See [journeys](docs/product/user-journeys.md) and the [garden specification](docs/design/garden-interaction-spec.md).
 
 See [naming and deployment compatibility](docs/architecture/system-architecture.md#naming-and-deployment-compatibility) before changing repository or Worker settings.
 
@@ -85,18 +85,17 @@ The server defaults to 30-day sessions (`OWNER_SESSION_DAYS`), 10-minute codes (
 
 Use the existing [Workers Builds commands](docs/architecture/cache-policy.md) for `dearbloom`. Keep `.env.local` on your machine. Configure each target independently.
 
-**Build variables** select the bindings. For a public demo without persistent ownership, supply the two distinct KV IDs and leave both Dearbloom flags unset. The owner API then returns 503 by design.
+**Build variables.** Cloudflare selects persistence automatically. Remove any old `DEARBLOOM_OWNER_BINDINGS` setting. Only the two KV IDs are required at build time. Mail remains optional.
 
 | Variable                                                     | Trusted preview         | Production (main only)  |
 | ------------------------------------------------------------ | ----------------------- | ----------------------- |
 | `GUNITA_KV_PREVIEW_ID`                                       | Preview namespace ID    | Preview namespace ID    |
 | `GUNITA_KV_PRODUCTION_ID`                                    | Production namespace ID | Production namespace ID |
-| `DEARBLOOM_OWNER_BINDINGS` for persistence                   | `preview`               | `production`            |
 | `DEARBLOOM_MAIL_BINDINGS` for optional mail with persistence | `preview`               | `production`            |
 
-Both IDs are checked for isolation. Only the selected namespace is bound. The Worker sets `APP_ENV` automatically. Use separate build scopes for the target flags. A mismatched owner flag disables ownership.
+Both IDs are checked for isolation. Only the selected namespace is bound. The Worker sets `APP_ENV` automatically. Preview targets use `preview` even in Vite production mode. Only Workers Builds on `main` can select `production`. Local vinext development uses `development`, while local production builds and dry runs disable persistence. Keep runtime secrets separate for each target. Missing runtime settings can prevent deployment or cause API errors.
 
-**Runtime bindings.** Production uses the existing `dearbloom.app` custom domain with the default production `workers.dev` address disabled and preview URLs enabled. The config supplies `APP_URL=https://dearbloom.app` as plain text even when ownership is disabled. Keep the matching Dashboard text value. Verify the active hostname before changing it and avoid forced deployments.
+**Runtime bindings.** Production uses the existing `dearbloom.app` custom domain with the default production `workers.dev` address disabled and preview URLs enabled. The config supplies `APP_URL=https://dearbloom.app` as plain text. Keep the matching Dashboard text value. Verify the active hostname before changing it and avoid forced deployments.
 
 The remaining runtime secrets for persistent ownership belong on the corresponding Worker or preview base. Never put them in build variables or expose them to untrusted PRs. Never set `ALLOW_LOCAL_FORMS` remotely.
 
@@ -110,6 +109,14 @@ The remaining runtime secrets for persistent ownership belong on the correspondi
 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL` (mail only) | Development sending key and verified sender           | Production sending key and verified sender |
 | `RESEND_TEST_RECIPIENT` (mail only)               | One approved recipient                                | Omit                                       |
 
-Before enabling writes, obtain authorization for the isolated preview database and role within development, apply reviewed migrations there and configure [Turnstile](https://developers.cloudflare.com/turnstile/). Use the same exact origin for testing as `APP_URL`. Per-commit URLs with a different host will fail origin checks. Rebuild after changing flags. On the trusted preview verify creation, reload and code rotation with synthetic data. Test email only with the approved recipient.
+Before enabling writes, obtain authorization for the isolated preview database and role within development, apply reviewed migrations there and configure [Turnstile](https://developers.cloudflare.com/turnstile/). Use the same exact origin for testing as `APP_URL`. Per-commit URLs with a different host will fail origin checks. Rebuild after changing build variables. On the trusted preview verify creation, reload and code rotation with synthetic data. Test email only with the approved recipient.
 
 Production requires separate migration approval, live provider and abuse checks, and review of [recovery risk](docs/security/recovery-credentials.md), retention and session revocation. Never run development migration commands against production.
+
+## Visitor planting
+
+Open **My gardens → Open visitor link** to visit `/g/[invite]` or `/fil/g/[invite]`. Anyone with the public link can plant without email while space and time remain. Pick a species and spot, write a plain text note and optionally sign. The default is anonymous. Notes and signatures are private. Message opening is unfinished. Never share the recovery code.
+
+[Persistent planting](docs/architecture/contribution-engine.md) uses the existing 0000 and 0001 migrations. No Task 6 migration is needed. New gardens start empty with 200 locations across nine areas. Planting closes at the stored UTC instant for January 1 midnight in the selected garden zone. Preview samples stay local.
+
+Use the persistence bindings above with the exact allowed origin, pinned development database and Turnstile action `plant`. See [write protections](docs/security/contribution-security.md). Resend is unnecessary for planting. Run `bun run db:check`, `bun run test:integration`, `PLAYWRIGHT_CHANNEL=chrome bun run test:e2e`, then after a Next build `PLAYWRIGHT_CHANNEL=chrome bun run test:ownership` for real isolated planting and fake email. Set PLANT_METRICS=yes for local fixture timings. Validate remote proof and persistence separately before launch.

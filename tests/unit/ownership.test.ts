@@ -9,7 +9,8 @@ import {
   mac,
 } from "@/features/ownership/tokens";
 import { letter, resend } from "@/lib/email/client";
-import { handle, proof, body } from "@/features/ownership/http";
+import { proof, body } from "@/lib/forms";
+import { handle } from "@/features/ownership/http";
 vi.mock("server-only", () => ({}));
 test("candidate contact requires exact local part and no provider aliases", () => {
   expect(email.parse(" T.ala+Sky@Example.COM ")).toBe("T.ala+Sky@example.com");

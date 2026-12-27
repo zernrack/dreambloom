@@ -44,30 +44,31 @@ function cacheBinding(context: ConfigContext) {
   return bindings.kv({ id: preview ? previewId : productionId, dev });
 }
 
+function persistenceTarget(context: ConfigContext) {
+  if (isPreviewTarget(context)) return "preview";
+  // cacheBinding rejects Workers Builds outside main for this target.
+  if (process.env.WORKERS_CI === "1") return "production";
+  // Local production-mode builds and dry runs must never select live secrets.
+  return context.mode === "development" ? "development" : "disabled";
+}
+
 // Miniflare only imports declared secrets. Never embed their values in build output.
 function ownerBindings(context: ConfigContext) {
-  const preview = isPreviewTarget(context);
-  const local =
-    context.mode === "development" &&
-    !preview &&
-    process.env.WORKERS_CI !== "1";
-  const target = preview ? "preview" : "production";
-  if (!local && process.env.DEARBLOOM_OWNER_BINDINGS !== target)
-    return { APP_ENV: bindings.text("disabled") };
+  const target = persistenceTarget(context);
+  const preview = target === "preview";
+  if (target === "disabled") return { APP_ENV: bindings.text(target) };
+  const local = target === "development";
   const keys = ["DATABASE_URL", "EMAIL_CHALLENGE_SECRET"];
-  if (local || preview) keys.push("APP_URL");
-  if (local || preview) keys.push("NEON_DEVELOPMENT_HOST");
+  if (local || preview) keys.push("APP_URL", "NEON_DEVELOPMENT_HOST");
   if (local) keys.push("ALLOW_LOCAL_FORMS");
   if (!local || process.env.DEARBLOOM_LOCAL_TURNSTILE === "1")
     keys.push("TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY");
-  if (
-    process.env.DEARBLOOM_MAIL_BINDINGS === (local ? "development" : target)
-  ) {
+  if (process.env.DEARBLOOM_MAIL_BINDINGS === target) {
     keys.push("RESEND_API_KEY", "RESEND_FROM_EMAIL");
     if (local || preview) keys.push("RESEND_TEST_RECIPIENT");
   }
   return {
-    APP_ENV: bindings.text(local ? "development" : target),
+    APP_ENV: bindings.text(target),
     ...Object.fromEntries(keys.map((key) => [key, bindings.secret()])),
   };
 }
@@ -93,7 +94,7 @@ export default defineConfig((context) => {
       },
       env: {
         ...ownerBindings(context),
-        // Match the Dashboard text variable even for deployments without ownership.
+        // Match the Dashboard text variable.
         ...(production && {
           APP_URL: bindings.text(`https://${productionDomain}`),
         }),

@@ -28,7 +28,7 @@ Home meadow has 24 positions. Palm bend, Mango grove, Lily bank, Bamboo walk, Su
 
 The local Lavish porch study used Dearbloom's existing Home meadow capture, pixel font and green, cream and gold tokens. Feedback requested richer character details. The model uses layered fringe, eye highlights, cheek color, woven hat edging, cuffs, pocket stitching and a flower accent. Chrome review caught a sunflower obscuring the portrait and led to the foreground adjustment. These are implemented choices open to review.
 
-See the [engine contract](../architecture/garden-engine.md) for ownership and measurement. Future authorized changes may validate an expressly public greeting and versioned appearance on the server. Keep draft notes, house state, reactions and camera state out of storage and shared caches. Only a verified owner and trusted server time against the authoritative reveal record may enable future private reads.
+See the [engine contract](../architecture/garden-engine.md) for ownership and measurement. Authorized edits validate an expressly public greeting and versioned appearance on the server. Keep draft notes, house state, reactions and camera state out of storage and shared caches. Only valid owner scope and trusted server time against the authoritative reveal record may enable future private reads.
 
 ### Preview captures
 

@@ -28,3 +28,5 @@ Future public scenes may depict the house and explicitly approved public Keeper 
 ## Persistent ownership
 
 Never capture a management screen, private key, OTP or email in a share image. Use public projections.
+
+Future renders must omit composition fields, ghosts and receipt overlays. Use only confirmed public flowers.

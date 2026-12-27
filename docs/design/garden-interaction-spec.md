@@ -1,6 +1,6 @@
 # Enchanted Garden interaction
 
-The [garden engine](../architecture/garden-engine.md) runs only on `/preview/garden`. The stack migration is approved. The riverside composition is implemented and open to review.
+The [garden engine](../architecture/garden-engine.md) supports previews, invitations and saved garden inspection. The stack migration is approved. The riverside composition is implemented and open to review.
 
 ## Explore
 
@@ -9,7 +9,7 @@ Drag horizontally to orbit or vertically to change elevation. Focus the clearing
 ## Plant
 
 1. Choose Plant a flower, then a species. Open roots gain small ground rings. Tap the soil near one or choose List spots. A smaller model and bright ring identify the proposed location. Tap elsewhere to change it. Invalid soil gives guidance. Occupied locations show the sealed dialog. Cancel drops the selection.
-2. Write a note opens the existing accessible sheet. A note needs nonblank text up to 500 UTF-16 units. Anonymous is the default. Signing requires a name of up to 48 units. Invalid fields receive focus. Escape closes and discards the draft.
+2. Write a note opens the existing accessible sheet. A note needs nonblank text up to 500 Unicode code points. Anonymous is the default. Signing requires a name of up to 48 code points. Invalid fields receive focus. Cancel clears the selection and retry draft.
 3. Plant in preview clears the draft and inserts one local flower. The stem grows for 850ms, with a small overshoot. The count and live status update even with motion disabled. A full area offers Next area to jump to the next available spot group. Only a full garden offers reset as the main action. Reset restores six fictional entries.
 
 ## Alternative views
@@ -18,7 +18,7 @@ List spots exposes numbered locations, species and occupancy, including offscree
 
 ## Garden areas
 
-Tap the area name above the garden to see available counts and switch areas. Home meadow has 24 spots. Eight other areas have 22 each. All share one count and one reset. Moving keeps a selected species if the destination has room, clears the old ghost and recenters the camera. List spots and the illustrated fallback follow the active area. No stored messages or live presence are involved.
+Tap the area name above the garden to see available counts and switch areas. Home meadow has 24 spots. Eight other areas have 22 each. All share one count. Only the demo can reset. Moving keeps a selected species if the destination has room, clears the old ghost and recenters the camera. List spots and the illustrated fallback follow the active area. No private note or live presence enters the scene.
 
 ## Home meadow expansion
 
@@ -37,3 +37,9 @@ The retro revision keeps the original painting as the source and uses a reduced 
 ## Home meadow visits
 
 Follow the [living garden interaction](living-garden.md) for porch selection, camera return and the optional Garden Keeper. Explore mode accepts landmark taps after checking flowers. Selecting a species removes landmark actions until the planting flow ends. List spots remains available regardless of scenery.
+
+The invitation sheet pairs a flower with its area and numbered spot. A visible counter tracks code points. Submit once, keep the draft through errors, and choose a new location after conflict. A full area advances on Next area or returning from success. Closed and full gardens preserve exploration. If the last spot disappears while submitting, offer the draft for copying. See [planting](../architecture/contribution-engine.md).
+
+### Visitor review
+
+The Lavish study prompted a tighter layout. Compare the compact [desktop note](review/note6.png), [mobile fallback](review/mobile6.png), [saved flower](review/saved6.png) and [full fixture](review/full6.png). The first three are from a Chrome journey on a disposable Neon development garden. The last uses controlled occupancy with real WebGL. The browser tests separately verify reload, a lost response and a collision.

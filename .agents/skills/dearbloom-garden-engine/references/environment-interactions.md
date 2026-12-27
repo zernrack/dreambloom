@@ -11,3 +11,5 @@ Read [Living garden](../../../../docs/design/living-garden.md) and the [engine c
 ## Persistent ownership
 
 Use the saved schedule and greeting in the read-only porch. Edit via authorized management. Keep camera and environment effects local.
+
+Keep an unconfirmed root visually distinct. Announce committed results with reduced motion and suppress animation for replays.

@@ -34,3 +34,5 @@ Reject missing or mismatched development pins. No production access in testing. 
 ## Persistent ownership
 
 Test cross-garden denial, contact correction, private response cache headers, stale session and identity isolation. Verify no secrets in logs, URLs, screenshots or public scenes.
+
+Send synthetic canaries. Inspect errors, success, HTML, RSC, owner projections, cache directives and logs. Reject forged origins, invalid layouts, missing remote proof and oversized writes. Check durable limits.

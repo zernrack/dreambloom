@@ -6,7 +6,7 @@
 - Create: name, theme if implemented, relevant configuration and privacy expectations; avoid an account signup funnel.
 - Public garden: owner-selected public name, visual flowers/count, clear plant action and reveal status. Never depict private messages, private names, or owner access controls as publicly visible.
 - Contribution: select a flower by visible name and meaning, write text, choose signed or anonymous identity, review and plant. No photo control. Label fields; keep the submission CTA above or accessible to the keyboard on small screens.
-- Success: confirm only a successful real submission; show the newly planted flower or appropriate fallback and a create-your-own CTA.
+- Success confirms a real submission with the planted flower and a return action. Clearly identify simulated blooms.
 - Owner reveal: clearly distinguish locked, unlocked, loading, error, and unauthorized states. Only show message text after trusted authorization and reveal. Never simulate a countdown as access control.
 - Sharing: share the public invite URL and owner-approved public content, not credentials or sealed text.
 
@@ -38,3 +38,5 @@ Match the native language selector on landing and in the area menu. Verify breat
 ## Persistent ownership
 
 Use the existing inputs, a single paste-friendly OTP field, focus management and clear optional verification. My gardens presents personal keepsakes.
+
+Use [guest planting](../../../../docs/design/garden-interaction-spec.md). Default to anonymous, offer an optional signature and retain drafts on collisions. Announce pending, retry, success, full and closed states in both languages.

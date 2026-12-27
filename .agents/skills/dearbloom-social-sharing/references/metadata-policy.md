@@ -23,3 +23,5 @@ For future localized public images and metadata, key shared output by locale and
 ## Persistent ownership
 
 Keep public metadata separate from management and recovery. Exclude addresses, OTPs, claims and private previews.
+
+Public placement and aggregate counts may come only from [safe projections](../../../../docs/architecture/data-model.md). Exclude signatures, private notes and all owner or proof data.

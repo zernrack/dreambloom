@@ -27,14 +27,16 @@ Tagline: Let your words bloom.
 - Focus on one core interaction: planting a flower with a text message. Memories, gratitude, encouragement, and wishes are writing prompts, not separate product modules.
 - Require a valid creator email and offer optional verification after immediate creation. No accounts or passwords. Visitors need no email.
 - Never merge unverified contacts. Linking needs garden authorization and inbox proof. A verified session may explicitly add a linked garden. Private codes restore one garden. Verified email restores only linked gardens. Neither email verification nor recovery replaces owner authorization or reveal checks.
-- Support signed or anonymous contributions. Do not require guests to upload anything.
+- Public invites allow account-free planting. Each flower has one private plain text note and an optional private signature. Anonymous submissions store no sender. No visitor email, ownership or read access.
+- Keep preview fixtures separate. Use [atomic planting](docs/architecture/contribution-engine.md) with stable roots across nine areas, a 200-flower ceiling, Neon uniqueness, intent-bound retries and durable abuse limits. Require Turnstile for new remote planting attempts. Celebrate only confirmed new placements.
+- Stop accepting contributions at the immutable reveal instant using database time after contention. Client clocks cannot authorize a write or private read. No reveal operation exists yet.
 - Keep garden links shareable while separating public identifiers from private owner credentials.
 - Enforce ownership verification and New Year's Day message restrictions on the server. Only authorized owners may read unlocked messages.
 - Resolve January 1 midnight per garden using its IANA zone and season. Store one UTC instant, never silently reschedule, and enforce access with trusted server time and verified ownership. Asia/Manila is the 2027 demo only.
 - Keep previews honest. Do not present unfinished functionality, simulated submissions, or placeholder data as operational.
 - Do not introduce uploads, albums, traditional user accounts, separate mailboxes, wishing ponds, social feeds, direct messaging, real-time multiplayer, payments, controllable players, or unrelated game mechanics within the MVP.
 - The bahay kubo, decorative Garden Keeper and environmental reactions support planting. Never imply online presence, grant access through scenery or add farming, progression, multiplayer or profile requirements.
-- Implement only the requested task scope. Do not prematurely introduce persistence, recovery, or other future functionality.
+- Implement only the requested task scope.
 
 ## Architecture and Style
 
@@ -90,7 +92,7 @@ Tagline: Let your words bloom.
 - Use Cloudflare Workers Static Assets for bundled garden artwork. Do not introduce D1, R2, Redis, Durable Objects, Queues, Cloudflare Images, or additional infrastructure without justification and explicit approval.
 - Use Resend for localized transactional proof and recovery. Separate keys by environment and use fake mail in tests. Require Turnstile for remote creation, code redemption and email requests. No unauthorized provisioning. Render English and Filipino by path before hydration. Keep locale independent of reveal time. Reserve Satori/Resvg for future sharing.
 - Treat private flower messages, recovery tokens, and owner credentials as sensitive. Never send sealed content through HTML, RSC payloads, client props, API responses, cached previews, or scene data before authorized reveal.
-- Keep messages private to verified owners after reveal. Public invite links do not grant owner access.
+- Future reads require valid owner scope and trusted reveal time regardless of email verification. Public invite links do not grant owner access.
 - Use cryptographically secure credentials, securely stored token digests where applicable, and secure HTTP-only owner session cookies. Enforce expiration, revocation, scope, origin checks, durable abuse limits and atomic rotation. Store only digests of recovery and session secrets and keyed single-use OTP digests. Follow `docs/security/ownership-and-recovery.md`.
 - Validate authorization on every private read and mutation. Apply appropriate CSRF defenses to authenticated mutations, render user-authored text safely, and enforce abuse controls for signed and anonymous submissions.
 - Do not publicly cache private or personalized responses, including locked or unlocked message content. Never include private content in generated social images unless explicitly selected for sharing by the authorized owner.

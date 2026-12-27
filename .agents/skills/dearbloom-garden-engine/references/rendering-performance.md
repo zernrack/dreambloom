@@ -28,3 +28,5 @@ Bound pixel ratio, batch repeated geometry and profile overdraw and draw calls. 
 ## Living garden
 
 Batch accessories, chime and wings. Confirm changing a preset retains the canvas and static landscape. Check animation teardown, pause and real crowded-area performance.
+
+Exercise 0, 50, 100, 199 and 200 across nine areas. Measure one active canvas, rotation, list latency and fallback parity.

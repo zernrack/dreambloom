@@ -1,6 +1,6 @@
 ---
 name: dearbloom-art-direction
-description: Design and review Dearbloom's mobile-first Filipino-inspired memory garden with Kunchen Lavish, including visual identity, tokens, original botanical assets, themes, responsive screens, flower selection, planting and reveal interaction prototypes, accessibility, and implementation review. Use for Dearbloom branding, design system, new screens, substantial visual changes, or Task 2; not routine backend work. Review English and Filipino localization. Review onboarding, private code presentation and bilingual mail.
+description: Design and review Dearbloom's mobile-first Filipino-inspired memory garden with Kunchen Lavish, including visual identity, tokens, original botanical assets, themes, responsive screens, flower selection, planting and reveal interaction prototypes, accessibility, and implementation review. Use for Dearbloom branding, design system, new screens, substantial visual changes, or Task 2; not routine backend work. Review English and Filipino localization. Review onboarding, private code presentation and bilingual mail. Review persistent planting and collision feedback.
 ---
 
 # Dearbloom Art Direction

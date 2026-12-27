@@ -34,3 +34,5 @@ Keep public projections separate from private messages and account-free credenti
 ## Persistent ownership
 
 An email match never links independent gardens. Link only with current garden authority and fresh inbox proof, or explicit creation from that verified scope. Review cross-owner selectors and writes against `docs/security/ownership-and-recovery.md`.
+
+A valid invite allows guest planting without identity. Apply the same rules to owners in the visitor flow. Follow [guest protections](../../../../docs/security/contribution-security.md).

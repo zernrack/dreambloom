@@ -9,3 +9,5 @@ For 2027, Manila maps to 2026-12-31T16:00Z, Kathmandu to 2026-12-31T18:15Z and N
 Future private reads require a fresh authorized owner session for that garden and trusted server time at or beyond reveal_at. Test before, exactly at and after, across viewer zones and stale public displays. Neither countdown, client clock, door animation, locale nor KV grants access. No private read or unlock endpoint exists today.
 
 Creation rejects a passed January 1 without substituting another year on submission. Editors cannot change this schedule. Both garden and verified identity sessions need valid garden scope for future private reads. Email verification is optional. No recovery, calendar, animation or cookie alone opens a sealed message.
+
+[Planting](../architecture/contribution-engine.md) closes at equality. A matched completed retry can reconcile after midnight. Even then no response contains the note or sender.

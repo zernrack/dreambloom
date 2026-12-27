@@ -20,3 +20,5 @@ Never put sessions, owner credentials or authorization results in shared caches.
 ## Persistent ownership
 
 Keep garden and identity scopes exclusive. Rotate on creation, proof and recovery. Reject expired, revoked or wrong-scope credentials on every private operation. Logout revokes the browser session.
+
+Omit cookies on guest requests. Require the configured origin, durable budgets and a fresh plant proof on remote new writes. Never issue a guest session.

@@ -178,7 +178,10 @@ export function Porch({
           <div aria-live="polite">
             {calendar ? (
               <p className="my-3">
-                <Schedule schedule={saved} label="door" />
+                <Schedule
+                  schedule={saved}
+                  label={saved ? "sealedUntil" : "door"}
+                />
               </p>
             ) : (
               <Greeting text={welcome} signature={nickname} />

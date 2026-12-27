@@ -1,5 +1,13 @@
 import "server-only";
 import { isZone } from "@/lib/schedule";
+import { sql, type SQL } from "drizzle-orm";
+
+// Keep the clock in Postgres, including after waits on competing writers.
+export const acceptsPlanting = (
+  deadline: SQL,
+  clock = sql`clock_timestamp()`,
+) => sql<boolean>`${clock}<${deadline}`;
+
 // Sample both sides of zone transitions then require exactly one matching wall time.
 export function resolveMidnight(year: number, zone: string) {
   if (!Number.isInteger(year) || year < 2000 || year > 9999 || !isZone(zone))

@@ -15,3 +15,5 @@ Keep name, note, signature and message text verbatim across language changes. Ne
 ## Review evidence
 
 Chrome rendered the built local Worker in English and Filipino with Three.js. The Lavish comparison used Dearbloom's existing palette and pixel type. Review feedback led to extra padding around the native language selector and its arrow. See the updated [landing](../design/review/fil-landing320.png), [calendar](../design/review/fil-calendar320.png), [Keeper](../design/review/fil-keeper320.png) and [desktop garden](../design/review/fil-garden1440.png). Playwright also exercised the Filipino fallback with WebGL disabled. These are desktop browser viewports, not device benchmarks.
+
+Use /g/[invite] and /fil/g/[invite] for localized visitor shells. Resolve safe error keys in the current dictionary. Never translate notes, signatures or greetings.

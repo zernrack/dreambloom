@@ -1,7 +1,5 @@
 import "server-only";
 import { sql } from "drizzle-orm";
-import { createDb } from "@/db/client";
-import { gardenStore } from "@/features/persistence/store";
 import { resend } from "@/lib/email/client";
 import { requestSchema } from "./schemas";
 import { digest } from "./tokens";
@@ -10,13 +8,15 @@ import { manage, type Internal } from "./services";
 import { issue, consume } from "./challenges";
 import type { Result } from "./contracts";
 
-type Env = Record<string, string | undefined>;
-const headers = {
-  "Cache-Control": "private, no-store, max-age=0",
-  "CDN-Cache-Control": "no-store",
-  "Cloudflare-CDN-Cache-Control": "no-store",
-  "X-Content-Type-Options": "nosniff",
-};
+import {
+  formStore,
+  formContext,
+  headers,
+  body,
+  proof,
+  type Env,
+} from "@/lib/forms";
+
 function respond(result: Result, status = 200) {
   return Response.json(result, { headers, status });
 }
@@ -28,58 +28,11 @@ function cookie(request: Request, name: string) {
   const value = pair?.slice(name.length + 1);
   return value && /^[0-9a-f]{64}$/.test(value) ? value : "";
 }
-export async function body(request: Request) {
-  const reader = request.body?.getReader();
-  if (!reader) return;
-  const decoder = new TextDecoder("utf-8", { fatal: true });
-  let size = 0,
-    text = "";
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    size += value.length;
-    if (size > 16384) {
-      await reader.cancel();
-      return;
-    }
-    text += decoder.decode(value, { stream: true });
-  }
-  return JSON.parse(text + decoder.decode());
-}
 function setting(value: string | undefined, fallback: number, max: number) {
   const n = value === undefined ? fallback : Number(value);
   if (!Number.isInteger(n) || n < 1 || n > max)
     throw new Error("Invalid policy");
   return n;
-}
-export async function proof(
-  secret: string,
-  response: string,
-  hostname: string,
-  action: string,
-) {
-  if (!response) return false;
-  const res = await fetch(
-    "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-    {
-      method: "POST",
-      body: new URLSearchParams({ secret, response }),
-      signal: AbortSignal.timeout(5000),
-      redirect: "error",
-      cache: "no-store",
-    },
-  );
-  if (!res.ok) return false;
-  const result = (await res.json()) as {
-    success: boolean;
-    hostname: string;
-    action: string;
-  };
-  return (
-    result.success === true &&
-    result.hostname === hostname &&
-    result.action === action
-  );
 }
 export async function handle(
   request: Request,
@@ -87,21 +40,9 @@ export async function handle(
   defer: (job: () => Promise<void>) => void,
 ) {
   try {
-    const origin = new URL(env.APP_URL!);
-    const local =
-      env.APP_ENV === "development" &&
-      ["127.0.0.1", "localhost"].includes(origin.hostname);
-    if (
-      request.headers.get("origin") !== origin.origin ||
-      (request.headers.get("host") ?? new URL(request.url).host) !==
-        origin.host ||
-      !/^application\/json(?:;|$)/i.test(
-        request.headers.get("content-type") ?? "",
-      ) ||
-      (!local && origin.protocol !== "https:") ||
-      request.headers.get("sec-fetch-site") === "cross-site"
-    )
-      return respond({ error: "denied" }, 403);
+    const context = formContext(request, env);
+    if (!context) return respond({ error: "denied" }, 403);
+    const { local, origin } = context;
     const parsed = requestSchema.safeParse(
       await body(request).catch(() => null),
     );
@@ -120,11 +61,7 @@ export async function handle(
     const client = local
       ? "local"
       : request.headers.get("CF-Connecting-IP") || "shared";
-    const namespace =
-      local && /^test_[a-f0-9]{32}$/.test(env.OWNER_TEST_SCHEMA ?? "")
-        ? env.OWNER_TEST_SCHEMA
-        : undefined;
-    const store = gardenStore(createDb(env), namespace);
+    const store = formStore(env, local);
     const { db, sessions } = store;
     if (cmd.action === "list")
       return respond({

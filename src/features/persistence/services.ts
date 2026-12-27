@@ -1,7 +1,7 @@
 import "server-only";
-import { and, eq } from "drizzle-orm";
+import { sql, eq } from "drizzle-orm";
 import { z } from "zod";
-import { resolveMidnight } from "./schedule";
+import { acceptsPlanting, resolveMidnight } from "./schedule";
 import { gardenInput, customization, contribution, validated } from "./schemas";
 import { guarded, type Store } from "./store";
 import { publicKeeper } from "./contracts";
@@ -36,48 +36,52 @@ export function replaceCustomization(
       ).length === 1,
   );
 }
-export async function contribute(
+
+// Compare the complete intent inside Postgres. Never select private values into JS.
+export async function priorContribution(
   { db, flowers, messages }: Store,
   input: unknown,
 ) {
-  const { message, sender, ...placement } = validated(contribution, input);
-  const id = crypto.randomUUID();
-  try {
-    await db.batch([
-      db.insert(flowers).values({ ...placement, id }),
-      db.insert(messages).values({ flowerId: id, message, sender }),
-    ]);
-    return "created" as const;
-  } catch (error) {
-    const cause = error instanceof Error && error.cause ? error.cause : error;
-    if (
-      !cause ||
-      typeof cause !== "object" ||
-      !("code" in cause) ||
-      cause.code !== "23505"
-    )
-      throw new Error("Contribution failed");
-    return guarded(async () => {
-      // A request key is single-use. Replaying it never changes the first message.
-      const [prior] = await db
-        .select({
-          area: flowers.area,
-          spot: flowers.spot,
-          species: flowers.species,
-        })
-        .from(flowers)
-        .where(
-          and(
-            eq(flowers.gardenId, placement.gardenId),
-            eq(flowers.requestId, placement.requestId),
-          ),
-        );
-      if (!prior) return "occupied" as const;
-      return prior.area === placement.area &&
-        prior.spot === placement.spot &&
-        prior.species === placement.species
-        ? ("replayed" as const)
-        : ("conflict" as const);
-    });
-  }
+  const p = validated(contribution, input);
+  return guarded(async () => {
+    const { rows } = await db.execute<{ same: boolean }>(sql`
+      select (f.layout = ${p.layout} and f.area = ${p.area} and f.spot = ${p.spot}
+        and f.species = ${p.species} and m.message = ${p.message}
+        and m.sender is not distinct from ${p.sender}::text) as same
+      from ${flowers} f join ${messages} m on m.flower_id = f.id
+      where f.garden_id = ${p.gardenId} and f.request_id = ${p.requestId}
+    `);
+    if (rows.length)
+      return rows[0].same ? ("replayed" as const) : ("conflict" as const);
+  });
+}
+export async function contribute(store: Store, input: unknown) {
+  const p = validated(contribution, input);
+  const { db, gardens, flowers, messages } = store;
+  return guarded(async () => {
+    // Serialize writers per garden. Sample the wall clock after waiting for the row lock.
+    const { rows } = await db.execute<{ created: boolean; open: boolean }>(sql`
+      with target as materialized (
+        select id, reveal_at from ${gardens}
+        where id = ${p.gardenId} and layout = ${p.layout}
+        for update
+      ), eligible as materialized (
+        select id from target where ${acceptsPlanting(sql`reveal_at`)}
+      ), planted as (
+        insert into ${flowers} (garden_id, layout, area, spot, species, request_id)
+        select id, ${p.layout}, ${p.area}, ${p.spot}, ${p.species}, ${p.requestId}
+        from eligible on conflict do nothing returning id
+      ), sealed as (
+        insert into ${messages} (flower_id, message, sender)
+        select id, ${p.message}, ${p.sender} from planted returning flower_id
+      )
+      select exists(select from sealed) as created, exists(select from eligible) as open
+    `);
+    if (rows[0].created) return "created" as const;
+    // A competing writer may have committed after the statement snapshot.
+    return (
+      (await priorContribution(store, p)) ??
+      (rows[0].open ? ("occupied" as const) : ("closed" as const))
+    );
+  });
 }
