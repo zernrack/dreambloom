@@ -1,42 +1,105 @@
 .sky {
   min-height: 100svh;
-  padding: clamp(12px, 3vw, 36px) clamp(10px, 4vw, 56px) 12vh;
-  background: #fce4bc url(/art/valley.png) center bottom/cover fixed;
+  isolation: isolate;
+  padding: clamp(1.4rem, 4svh, 4rem) 1rem 12svh;
   font-size: 1.125rem;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
-.sky header {
-  max-width: 960px;
-  margin: 0 auto clamp(18px, 5vh, 52px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+.sky::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #fce4bc url(/art/valley.png) center bottom / 100% 100% no-repeat;
+  image-rendering: pixelated;
 }
-.sky header a {
-  font-weight: 700;
-  font-size: clamp(1.4rem, 5vw, 2.2rem);
-  background: var(--background);
-  padding: 6px 12px;
-  border-radius: 12px;
+@media (max-aspect-ratio: 1/1) {
+  .sky {
+    padding-top: 7svh;
+  }
+  .sky::before {
+    background-image: url(/art/valley-tall.png);
+  }
+}
+@media (max-height: 740px) and (max-aspect-ratio: 1/1) {
+  .sky {
+    padding-top: 5svh;
+  }
 }
 .paper {
-  width: min(100%, 490px);
-  margin: auto;
-  padding: clamp(15px, 4vw, 36px);
+  width: min(100%, 31rem);
+  margin: clamp(2rem, 5svh, 4rem) auto 0;
+  padding: clamp(1rem, 4vw, 2rem);
   border: 2px solid var(--foreground);
-  box-shadow: 0 6px var(--foreground);
+  box-shadow:
+    0 5px var(--foreground),
+    inset 0 4px white,
+    inset 0 -5px #e9c78f;
   background: var(--background);
-  border-radius: 12px;
+  border-radius: var(--radius);
 }
 .paper h1 {
-  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  font-size: clamp(1.75rem, 5vw, 2.375rem);
   line-height: 1.09;
   text-align: center;
-  margin-bottom: 18px;
+  margin-bottom: 1.25rem;
   outline: none;
+  box-shadow: none;
   text-wrap: balance;
+}
+.paper h1::before {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 0.625rem;
+  background: url(/art/garden-links.svg) left center / 300% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.paper:is(
+    [data-view="recover"],
+    [data-view="key"],
+    [data-view="replace"],
+    [data-view="redeem"],
+    [data-view="email"],
+    [data-view="verify"]
+  )
+  h1::before {
+  background-position: center;
+}
+.paper h1 + p {
+  text-align: center;
+  text-wrap: balance;
+}
+.paper [data-slot="field-group"] {
+  gap: 1.25rem;
+}
+.paper details {
+  background: var(--secondary);
+  border-block: 2px solid #e9c78f;
+  padding-inline: 0.75rem;
+}
+.paper details[open] {
+  padding-bottom: 1rem;
+}
+.paper [data-slot="field"]:has(h2) {
+  border-top: 2px dashed var(--border);
+  padding-top: 1rem;
+}
+.paper [data-slot="textarea"],
+.paper input:not([type="checkbox"]) {
+  background-color: var(--popover);
+  border-radius: var(--radius);
+  box-shadow: inset 0 3px #153c320e;
+}
+.paper [data-slot="button"][data-variant="ghost"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.paper [role="alert"] {
+  margin-block: 1rem 0;
+  font-weight: 600;
 }
 .paper h2 {
   font-size: 1.55rem;
@@ -56,8 +119,37 @@
   min-height: 44px;
   font-weight: 600;
   padding: 10px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  list-style: none;
 }
-.paper select,
+.paper summary::-webkit-details-marker {
+  display: none;
+}
+.paper summary::after {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 8px;
+  background: url(/art/chevron.svg) center/contain no-repeat;
+}
+.paper details[open] summary::after {
+  transform: rotate(180deg);
+}
+@media (forced-colors: active) {
+  .paper summary::after {
+    content: "+";
+    height: auto;
+  }
+  .paper details[open] summary::after {
+    content: "−";
+  }
+}
+.paper select {
+  width: 100%;
+}
 .paper input:not([type="checkbox"]) {
   width: 100%;
   min-height: 44px;
@@ -87,32 +179,20 @@
   outline: 3px solid var(--ring);
   outline-offset: 3px;
 }
-.sky header a,
 .paper article h2 {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.sky header a:before,
 .paper article h2:before {
   content: "";
   flex: none;
   width: 28px;
   height: 32px;
-  background: url(../../app/icon.svg) center/contain no-repeat;
+  background: url(/art/flowers/sunflower.svg) center/contain no-repeat;
   image-rendering: pixelated;
 }
-.paper article h2:before {
-  background-image: url(/art/flowers/sunflower.svg);
-}
+
 .paper article:nth-child(even) h2:before {
   background-image: url(/art/flowers/rose.svg);
-}
-@media (max-width: 374px) {
-  .sky header a:before {
-    display: none;
-  }
-  .sky header a {
-    padding: 8px;
-  }
 }

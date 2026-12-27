@@ -53,38 +53,30 @@ export function Language() {
   );
   const { locale, t } = useLanguage();
   return (
-    <div className="relative inline-grid text-secondary-foreground">
-      <select
-        disabled={!ready}
-        className="min-h-11 appearance-none rounded-xl bg-secondary py-2 pl-5 pr-11 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
-        aria-label={t.language}
-        value={locale}
-        onChange={(event) => {
-          const url = new URL(location.href);
-          if (event.target.value === "en") url.searchParams.delete("lang");
-          else url.searchParams.set("lang", event.target.value);
-          const path = url.pathname.replace(/^\/fil(\/|$)/, "/");
-          url.pathname =
-            event.target.value === "en"
-              ? path
-              : "/fil" + (path === "/" ? "" : path);
-          history.replaceState(null, "", url);
-          window.dispatchEvent(new Event("language-choice"));
-        }}
-      >
-        {Object.entries(locales).map(([key, value]) => (
-          <option key={key} lang={key} value={key}>
-            {value}
-          </option>
-        ))}
-      </select>
-      <span
-        aria-hidden
-        className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2"
-      >
-        ▾
-      </span>
-    </div>
+    <select
+      disabled={!ready}
+      data-language=""
+      aria-label={t.language}
+      value={locale}
+      onChange={(event) => {
+        const url = new URL(location.href);
+        if (event.target.value === "en") url.searchParams.delete("lang");
+        else url.searchParams.set("lang", event.target.value);
+        const path = url.pathname.replace(/^\/fil(\/|$)/, "/");
+        url.pathname =
+          event.target.value === "en"
+            ? path
+            : "/fil" + (path === "/" ? "" : path);
+        history.replaceState(null, "", url);
+        window.dispatchEvent(new Event("language-choice"));
+      }}
+    >
+      {Object.entries(locales).map(([key, value]) => (
+        <option key={key} lang={key} value={key}>
+          {value}
+        </option>
+      ))}
+    </select>
   );
 }
 export function Schedule({

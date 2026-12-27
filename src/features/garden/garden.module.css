@@ -342,13 +342,18 @@
 }
 
 .area {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   min-height: 44px;
-  padding: 0 6px;
+  padding: 0 0.625rem;
   cursor: pointer;
   color: var(--background);
   line-height: 1.1;
 }
-.area span {
+.area svg {
+  flex: none;
   color: var(--gold);
 }
 @media (max-height: 559px) and (min-width: 560px) {
@@ -356,7 +361,8 @@
     margin-left: 0;
     min-width: 44px;
     text-align: left;
-    padding: 0;
+    justify-content: start;
+    padding-inline: 0 0.625rem;
   }
   .header p {
     margin-top: 0;
@@ -395,14 +401,11 @@
 }
 .options select {
   display: block;
-  background: white;
   width: 100%;
-  min-height: 44px;
-  border: 1px solid var(--input);
-  padding: 4px;
 }
-.options select:focus-visible {
-  outline: 3px solid var(--primary);
+.options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.75rem;
 }
 .garden[data-visiting="true"] :is(.tools, .dock, .header, .load) {
   visibility: hidden;

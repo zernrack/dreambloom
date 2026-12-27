@@ -10,6 +10,8 @@
 | `src/app/icon.svg`                      | 20 × 20 viewBox | Transparent mark, favicon and wordmark companion            |
 | `src/features/garden/garden.module.css` | Responsive      | Radial light layer, pixel grass, shadows and planting rings |
 
+The original pixel controls in `public/art/garden-links.svg` use three 20 × 20 cells for the potted bloom, brass key and field guide. Landing shortcuts and ownership headings share the same strip. The 14 × 8 pixel caret in `public/art/chevron.svg` marks selectors and the Keeper disclosure. Both files use the repository MIT license. Visible text labels remain independent of these decorative images.
+
 The new static scenes are original pixel artwork drawn for Dearbloom with seeded shapes, layered ridges, individually placed palms, a stilt house and flowering branches. The indexed PNGs and 16 × 16 action glyphs in `src/components/pixel-icon.tsx` use the repository MIT license. The CSS backgrounds scale with pixelated sampling. No scene script runs on the homepage.
 
 | File                         | Pixels    | Role                                 |

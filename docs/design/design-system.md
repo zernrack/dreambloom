@@ -35,3 +35,7 @@ Calculated sRGB contrast ratios are 11.61 for page text, 6.49 for muted dialog t
 ## Ownership surfaces
 
 Use pixel typography at readable sizes with the existing shadcn inputs, dark focus rings and wrapping labels. Keep one paste-friendly OTP field. Display private codes in grouped monospace, with explicit copy and acknowledgment. Mask credentials in screenshots and use fictional mailboxes. Keep the creation, recovery and verification pages free of WebGL.
+
+## Shared navigation
+
+Use `SiteHeader` on landing and ownership screens. Center the flower and wordmark directly over the sky, with a visible focus ring when the mark links home. The immersive garden keeps its compact area bar. Use native selects with a 44px minimum height, a 14px caret inset 14px from the right and 40px reserved for it at the default font size. In forced colors, show the native arrow. Let Keeper fields stack when a second column would crowd the values.

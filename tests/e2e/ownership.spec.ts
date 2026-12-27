@@ -52,3 +52,41 @@ test("localized initial shells, no WebGL on recovery and no shared private respo
     await expect(page.locator("canvas")).toHaveCount(0);
   }
 });
+
+test("landing and owner pages share a bare wordmark and padded pixel pickers", async ({
+  page,
+}) => {
+  await page.route("**/api/owner", (route) =>
+    route.fulfill({ json: { items: [] } }),
+  );
+  for (const [width, locale] of [
+    [320, "/fil"],
+    [390, ""],
+    [1024, ""],
+  ] as const) {
+    await page.setViewportSize({ width, height: 800 });
+
+    for (const path of ["/", "/create", "/recover", "/my-gardens"]) {
+      await page.goto(locale + path);
+      const mark = page.getByText("Dearbloom", { exact: true });
+      await expect(mark).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(mark).toHaveCSS("border-top-width", "0px");
+      await expect(mark).toHaveCSS("font-size", width <= 600 ? "28px" : "38px");
+      if (path !== "/") await expect(page.locator("header a")).toBeVisible();
+      if (path === "/create") {
+        await page.locator("summary").press("Enter");
+        await expect(page.locator("details select").first()).toBeVisible();
+        await page.locator("#zone").selectOption("America/Los_Angeles");
+      }
+      for (const select of await page.locator("select:visible").all()) {
+        await expect(select).toHaveCSS("padding-right", "40px");
+        await expect(select).toHaveCSS("background-image", /chevron.svg/);
+      }
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+    }
+  }
+});

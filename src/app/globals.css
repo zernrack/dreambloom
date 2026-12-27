@@ -176,3 +176,43 @@ input[type="checkbox"]:checked {
     appearance: auto;
   }
 }
+
+/* Native pickers keep keyboard and touch behavior. Reserve space for the pixel caret. */
+select {
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 2.5rem 0.5rem 0.75rem;
+  border: 2px solid var(--input);
+  border-radius: var(--radius);
+  background: var(--popover) url(/art/chevron.svg) right 0.875rem center / 14px
+    8px no-repeat;
+  color: var(--foreground);
+  font: inherit;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+select[data-language] {
+  padding-left: 1rem;
+  background-color: var(--background);
+  font-weight: 600;
+  border: none;
+  box-shadow: var(--shadow);
+}
+select[data-language]:hover {
+  background-color: var(--secondary);
+}
+select:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 7px white;
+}
+@media (forced-colors: active) {
+  select {
+    appearance: auto;
+    padding-right: 0.75rem;
+    background-image: none;
+    border: 1px solid ButtonText;
+  }
+}
