@@ -6,7 +6,16 @@ export async function plantAsVisitor(owner: Page, guest: Page, origin: string) {
     .first()
     .getAttribute("href");
   expect(link).toMatch(/^\/g\//);
-  const url = origin + link;
+  await owner
+    .getByRole("button", { name: "Share garden", exact: true })
+    .first()
+    .click();
+  await expect(owner.locator("code")).toHaveCount(0);
+  await owner.getByRole("button", { name: "Copy link", exact: true }).click();
+  await expect(owner.getByRole("status")).toHaveText("Copied");
+  const url = await owner.evaluate(() => navigator.clipboard.readText());
+  expect(url).toBe(origin + link);
+  await owner.getByRole("button", { name: "My gardens", exact: true }).click();
   const click = (name: string | RegExp) =>
     guest
       .getByRole("button", { name, exact: typeof name === "string" })
@@ -23,6 +32,12 @@ export async function plantAsVisitor(owner: Page, guest: Page, origin: string) {
   await guest.goto(url);
   await expect(guest.locator("main")).toHaveAttribute("data-renderer", "three");
   await expect(guest.getByText("0 flowers total · 0 here")).toBeVisible();
+  await expect(
+    guest.getByRole("button", { name: "Manage garden" }),
+  ).toHaveCount(0);
+  await guest.locator("summary").first().click();
+  await expect(guest.getByText("Maligayang pagdating!")).toBeVisible();
+  await guest.locator("summary").first().click();
   await click("Plant a flower");
   await click(/^Rose/);
   await click("List spots");
@@ -65,6 +80,7 @@ export async function plantAsVisitor(owner: Page, guest: Page, origin: string) {
   });
   expect(ownerResponse.ok()).toBe(true);
   clean(await ownerResponse.text());
+  expect((await ownerResponse.json()).items[0].garden.count).toBe(1);
   await guest.addInitScript(() =>
     Object.defineProperty(window, "WebGL2RenderingContext", {
       value: undefined,
