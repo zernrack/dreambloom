@@ -6,7 +6,7 @@ import { test, vi, expect } from "vitest";
 import { sql } from "drizzle-orm";
 import { isolated } from "./isolated";
 import { manage } from "@/features/ownership/services";
-import { digest } from "@/features/ownership/tokens";
+import { digest, mac } from "@/features/ownership/tokens";
 import { issue, consume } from "@/features/ownership/challenges";
 import { list, reserve } from "@/features/ownership/store";
 import { defaultKeeper } from "@/features/garden/sanctuary";
@@ -172,6 +172,20 @@ test(
         expect((await confirm(locked.flow!, wrong)).error).toBe("invalid");
       expect((await confirm(locked.flow!)).error).toBe("invalid");
       await clear();
+      // Model a previous flow with 15 attempts while the new cooldown has elapsed.
+      const attemptKey = await digest(
+        "attempt:" +
+          (await mac(ctx.settings.secret, "email", email.toLowerCase())),
+      );
+      await db.execute(
+        sql`insert into ${budgets}(key,hits) values(${attemptKey},array_fill(clock_timestamp(),array[15]))`,
+      );
+      const rotated = await issue(ctx, send);
+      expect((await confirm(rotated.flow!)).error).toBe("later");
+      expect(
+        (await issue(ctx, { ...recover, email: email.toUpperCase() })).flow,
+      ).toBeUndefined();
+      await clear();
       const timed = await issue(ctx, send);
       await db.update(challenges).set({ expires: new Date(0) });
       expect((await confirm(timed.flow!)).error).toBe("expired");
@@ -310,4 +324,29 @@ test(
       expect(await res.json()).toEqual({ items: [] });
     }),
   90000,
+);
+
+test(
+  "bounded cleanup preserves active budgets and replay protection",
+  async () =>
+    isolated(async (store) => {
+      const { prune } = await import("../../scripts/retention");
+      await store.db.execute(
+        sql`insert into ${store.budgets}(key,hits) select n::text,array[now()-interval '2 days'] from generate_series(1,201) as n`,
+      );
+      expect(await reserve(store, "active", 1, 60)).toBe(true);
+      expect(await prune(store)).toEqual({
+        flows: 0,
+        sessions: 0,
+        windows: 200,
+      });
+      expect(await prune(store, true)).toEqual({
+        flows: 0,
+        sessions: 0,
+        windows: 200,
+      });
+      expect((await prune(store)).windows).toBe(1);
+      expect(await reserve(store, "active", 1, 60)).toBe(false);
+    }),
+  30000,
 );
