@@ -2,7 +2,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Language, useLanguage } from "@/lib/i18n/client";
+import { SiteHeader } from "@/components/site-header";
+import { useLanguage } from "@/lib/i18n/client";
 import { formatInstant } from "@/lib/schedule";
 import type { Feedback, Managed, Result } from "./contracts";
 import { GardenForm } from "./garden-form";
@@ -164,11 +165,8 @@ export function Ownership({ start }: { start: Entry }) {
   }[view];
   return (
     <main className={styles.sky}>
-      <header>
-        <a href={href("/")}>Dearbloom</a>
-        <Language />
-      </header>
-      <section className={styles.paper}>
+      <SiteHeader />
+      <section className={styles.paper} data-view={view}>
         <h1 tabIndex={-1} ref={heading}>
           {title}
         </h1>

@@ -230,7 +230,7 @@ export function Garden({
               aria-haspopup="dialog"
               onClick={() => setPanel("areas")}
             >
-              {areaLabel(area)} <span aria-hidden>▾</span>
+              {areaLabel(area)} <PixelIcon name="down" size={16} />
             </button>
             <span
               className="font-sans text-sm font-semibold tracking-normal"

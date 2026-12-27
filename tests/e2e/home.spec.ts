@@ -317,3 +317,60 @@ test("switching clearings keeps distinct flowers and reset restores the whole pr
   await button(page, /Change garden area/).click();
   await expect(button(page, /Palm bend/)).toContainText("22 open");
 });
+
+test("landing actions keep readable colors, aligned targets and keyboard focus", async ({
+  page,
+}) => {
+  for (const [route, width] of [
+    ["/", 1024],
+    ["/fil", 768],
+    ["/", 375],
+    ["/fil", 320],
+  ] as const) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    await fits(page);
+    const links = page.locator("section").first().getByRole("link");
+    await expect(links).toHaveCount(5);
+    const [create, explore] = await page
+      .locator('main [data-slot="button"]')
+      .evaluateAll((nodes) =>
+        nodes.map((el) => {
+          const style = getComputedStyle(el);
+          const luminance = (rgb: string) => {
+            const [r, g, b] = rgb
+              .match(/\d+/g)!
+              .slice(0, 3)
+              .map((v) => {
+                const c = Number(v) / 255;
+                return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+              });
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          };
+          const fg = luminance(style.color),
+            bg = luminance(style.backgroundColor);
+          const { width, height, top } = el.getBoundingClientRect();
+          return {
+            width,
+            height,
+            top,
+            contrast: (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05),
+          };
+        }),
+      );
+    expect(create.contrast).toBeGreaterThanOrEqual(4.5);
+    expect(explore.contrast).toBeGreaterThanOrEqual(4.5);
+    expect(create.width).toEqual(explore.width);
+    expect(create.height).toEqual(explore.height);
+    if (width >= 640) expect(create.top).toEqual(explore.top);
+    await page.getByRole("combobox").focus();
+    for (const link of await links.all()) {
+      await page.keyboard.press("Tab");
+      await expect(link).toBeFocused();
+      await expect(link).toHaveCSS("outline-style", "solid");
+    }
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#how$/);
+  }
+});
