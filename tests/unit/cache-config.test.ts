@@ -51,68 +51,79 @@ it.each([
     expect(() => binding()).toThrow(error);
   },
 );
-it("exposes only opted-in runtime declarations with a pinned preview environment", () => {
+
+it.each([
+  { isPreview: true, mode: "production" },
+  { isPreview: false, mode: "preview" },
+])("pins persistence to preview for %o even on main", (ctx) => {
+  vi.stubEnv("WORKERS_CI", "1");
+  vi.stubEnv("WORKERS_CI_BRANCH", "main");
   vi.stubEnv("GUNITA_KV_PREVIEW_ID", "preview");
   vi.stubEnv("GUNITA_KV_PRODUCTION_ID", "prod");
-  vi.stubEnv("DEARBLOOM_OWNER_BINDINGS", "production");
-  const preview = () =>
-    config({ isPreview: true, mode: "production" }).worker.env;
-  expect(preview()).not.toHaveProperty("DATABASE_URL");
-  vi.stubEnv("DEARBLOOM_OWNER_BINDINGS", "preview");
-  vi.stubEnv("DEARBLOOM_MAIL_BINDINGS", "preview");
-  expect(preview()).toMatchObject({
-    APP_ENV: { type: "text", value: "preview" },
+  vi.stubEnv("APP_ENV", "production");
+  vi.stubEnv("DEARBLOOM_MAIL_BINDINGS", "production");
+  const { worker } = config(ctx);
+  expect(worker).not.toHaveProperty("domains");
+  expect(worker.env).toMatchObject({
+    APP_ENV: { value: "preview" },
+    APP_URL: { type: "secret" },
     DATABASE_URL: { type: "secret" },
     NEON_DEVELOPMENT_HOST: { type: "secret" },
-    RESEND_TEST_RECIPIENT: { type: "secret" },
+    EMAIL_CHALLENGE_SECRET: { type: "secret" },
     TURNSTILE_SECRET_KEY: { type: "secret" },
   });
-  expect(preview()).not.toHaveProperty("ALLOW_LOCAL_FORMS");
+  expect(worker.env).not.toHaveProperty("ALLOW_LOCAL_FORMS");
+  expect(worker.env).not.toHaveProperty("RESEND_API_KEY");
+  vi.stubEnv("DEARBLOOM_MAIL_BINDINGS", "preview");
+  expect(config(ctx).worker.env).toHaveProperty(
+    "RESEND_TEST_RECIPIENT.type",
+    "secret",
+  );
 });
 
-it.each([undefined, "production"] as const)(
-  "keeps production routing and public origin with owner flag %s",
-  (flag) => {
-    vi.stubEnv("WORKERS_CI", "1");
-    vi.stubEnv("WORKERS_CI_BRANCH", "main");
-    vi.stubEnv("GUNITA_KV_PREVIEW_ID", "preview");
-    vi.stubEnv("GUNITA_KV_PRODUCTION_ID", "production");
-    vi.stubEnv("DEARBLOOM_OWNER_BINDINGS", flag);
-    const { worker } = config({ isPreview: false, mode: "production" });
-    expect(worker).toMatchObject({
-      name: "dearbloom",
-      domains: ["dearbloom.app"],
-      workersDev: false,
-      previewUrls: true,
-      env: {
-        APP_URL: { type: "text", value: "https://dearbloom.app" },
-        APP_ENV: { value: flag ?? "disabled" },
-        VINEXT_KV_CACHE: { id: "production" },
-      },
-    });
-    if (flag) expect(worker.env).toHaveProperty("DATABASE_URL.type", "secret");
-    else expect(worker.env).not.toHaveProperty("DATABASE_URL");
-    expect(worker.env).not.toHaveProperty("NEON_DEVELOPMENT_HOST");
-  },
-);
-
-it("keeps production domain and origin out of previews and local development", () => {
+it("enables production persistence only in main Workers Builds", () => {
+  vi.stubEnv("WORKERS_CI", "1");
+  vi.stubEnv("WORKERS_CI_BRANCH", "main");
   vi.stubEnv("GUNITA_KV_PREVIEW_ID", "preview");
   vi.stubEnv("GUNITA_KV_PRODUCTION_ID", "production");
-  vi.stubEnv("DEARBLOOM_OWNER_BINDINGS", "preview");
+  vi.stubEnv("DEARBLOOM_MAIL_BINDINGS", undefined);
+  const { worker } = config({ isPreview: false, mode: "production" });
+  expect(worker).toMatchObject({
+    name: "dearbloom",
+    domains: ["dearbloom.app"],
+    workersDev: false,
+    previewUrls: true,
+    env: {
+      APP_URL: { type: "text", value: "https://dearbloom.app" },
+      APP_ENV: { value: "production" },
+      DATABASE_URL: { type: "secret" },
+      TURNSTILE_SECRET_KEY: { type: "secret" },
+      VINEXT_KV_CACHE: { id: "production" },
+    },
+  });
+  for (const key of [
+    "ALLOW_LOCAL_FORMS",
+    "NEON_DEVELOPMENT_HOST",
+    "RESEND_API_KEY",
+  ])
+    expect(worker.env).not.toHaveProperty(key);
+});
+
+it("isolates local development and disables persistence in local build output", () => {
   vi.stubEnv("WORKERS_CI", undefined);
-  for (const ctx of [
-    { isPreview: true, mode: "production" },
-    { isPreview: false, mode: "preview" },
-    { isPreview: false, mode: "development" },
-  ]) {
-    const { worker } = config(ctx);
-    expect(worker).not.toHaveProperty("domains");
-    expect(worker.workersDev).not.toBe(false);
-    expect(worker.env).toHaveProperty("APP_URL.type", "secret");
+  vi.stubEnv("WORKERS_CI_BRANCH", "main");
+  vi.stubEnv("APP_ENV", "production");
+  const { worker } = config({ isPreview: false, mode: "development" });
+  expect(worker).not.toHaveProperty("domains");
+  expect(worker.env).toMatchObject({
+    APP_ENV: { value: "development" },
+    APP_URL: { type: "secret" },
+    NEON_DEVELOPMENT_HOST: { type: "secret" },
+    ALLOW_LOCAL_FORMS: { type: "secret" },
+  });
+  for (const mode of ["production", "test"]) {
+    const { env } = config({ isPreview: false, mode }).worker;
+    expect(env.APP_ENV).toMatchObject({ value: "disabled" });
+    expect(env).not.toHaveProperty("DATABASE_URL");
   }
-  vi.stubEnv("DEARBLOOM_OWNER_BINDINGS", undefined);
-  expect(
-    config({ isPreview: true, mode: "production" }).worker.env,
-  ).not.toHaveProperty("APP_URL");
 });

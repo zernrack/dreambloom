@@ -85,18 +85,17 @@ The server defaults to 30-day sessions (`OWNER_SESSION_DAYS`), 10-minute codes (
 
 Use the existing [Workers Builds commands](docs/architecture/cache-policy.md) for `dearbloom`. Keep `.env.local` on your machine. Configure each target independently.
 
-**Build variables** select the bindings. For a public demo without persistent ownership, supply the two distinct KV IDs and leave both Dearbloom flags unset. The owner API then returns 503 by design.
+**Build variables.** Cloudflare selects persistence automatically. Remove any old `DEARBLOOM_OWNER_BINDINGS` setting. Only the two KV IDs are required at build time. Mail remains optional.
 
 | Variable                                                     | Trusted preview         | Production (main only)  |
 | ------------------------------------------------------------ | ----------------------- | ----------------------- |
 | `GUNITA_KV_PREVIEW_ID`                                       | Preview namespace ID    | Preview namespace ID    |
 | `GUNITA_KV_PRODUCTION_ID`                                    | Production namespace ID | Production namespace ID |
-| `DEARBLOOM_OWNER_BINDINGS` for persistence                   | `preview`               | `production`            |
 | `DEARBLOOM_MAIL_BINDINGS` for optional mail with persistence | `preview`               | `production`            |
 
-Both IDs are checked for isolation. Only the selected namespace is bound. The Worker sets `APP_ENV` automatically. Use separate build scopes for the target flags. A mismatched owner flag disables ownership.
+Both IDs are checked for isolation. Only the selected namespace is bound. The Worker sets `APP_ENV` automatically. Preview targets use `preview` even in Vite production mode. Only Workers Builds on `main` can select `production`. Local vinext development uses `development`, while local production builds and dry runs disable persistence. Keep runtime secrets separate for each target. Missing runtime settings can prevent deployment or cause API errors.
 
-**Runtime bindings.** Production uses the existing `dearbloom.app` custom domain with the default production `workers.dev` address disabled and preview URLs enabled. The config supplies `APP_URL=https://dearbloom.app` as plain text even when ownership is disabled. Keep the matching Dashboard text value. Verify the active hostname before changing it and avoid forced deployments.
+**Runtime bindings.** Production uses the existing `dearbloom.app` custom domain with the default production `workers.dev` address disabled and preview URLs enabled. The config supplies `APP_URL=https://dearbloom.app` as plain text. Keep the matching Dashboard text value. Verify the active hostname before changing it and avoid forced deployments.
 
 The remaining runtime secrets for persistent ownership belong on the corresponding Worker or preview base. Never put them in build variables or expose them to untrusted PRs. Never set `ALLOW_LOCAL_FORMS` remotely.
 
@@ -110,7 +109,7 @@ The remaining runtime secrets for persistent ownership belong on the correspondi
 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL` (mail only) | Development sending key and verified sender           | Production sending key and verified sender |
 | `RESEND_TEST_RECIPIENT` (mail only)               | One approved recipient                                | Omit                                       |
 
-Before enabling writes, obtain authorization for the isolated preview database and role within development, apply reviewed migrations there and configure [Turnstile](https://developers.cloudflare.com/turnstile/). Use the same exact origin for testing as `APP_URL`. Per-commit URLs with a different host will fail origin checks. Rebuild after changing flags. On the trusted preview verify creation, reload and code rotation with synthetic data. Test email only with the approved recipient.
+Before enabling writes, obtain authorization for the isolated preview database and role within development, apply reviewed migrations there and configure [Turnstile](https://developers.cloudflare.com/turnstile/). Use the same exact origin for testing as `APP_URL`. Per-commit URLs with a different host will fail origin checks. Rebuild after changing build variables. On the trusted preview verify creation, reload and code rotation with synthetic data. Test email only with the approved recipient.
 
 Production requires separate migration approval, live provider and abuse checks, and review of [recovery risk](docs/security/recovery-credentials.md), retention and session revocation. Never run development migration commands against production.
 
