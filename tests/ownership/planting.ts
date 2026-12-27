@@ -35,6 +35,11 @@ export async function plantAsVisitor(owner: Page, guest: Page, origin: string) {
       await guest.screenshot({ path: ".lavish/" + name + ".png" });
   };
   await guest.setViewportSize({ width: 1440, height: 900 });
+  const sounds: string[] = [];
+  guest.on("request", (r) => {
+    const path = new URL(r.url()).pathname;
+    if (path.startsWith("/audio/")) sounds.push(path);
+  });
   await guest.goto(url);
   await expect(guest.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
@@ -56,6 +61,9 @@ export async function plantAsVisitor(owner: Page, guest: Page, origin: string) {
   await guest.locator("summary").first().click();
   await expect(guest.getByText("Maligayang pagdating!")).toBeVisible();
   await guest.locator("summary").first().click();
+  expect(sounds).toEqual([]);
+  await click("Enable garden sounds");
+  await expect.poll(() => sounds).toContain("/audio/v1/morning.mp3");
   await click("Plant a flower");
   await click(/^Rose/);
   await click("List spots");
@@ -73,6 +81,9 @@ export async function plantAsVisitor(owner: Page, guest: Page, origin: string) {
       el.click();
     });
   const result = await post;
+  await expect
+    .poll(() => sounds.filter((s) => s.endsWith("/plant.mp3")).length)
+    .toBe(1);
   expect(result.status()).toBe(200);
   expect(result.headers()["cache-control"]).toContain("no-store");
   expect(result.headers()["set-cookie"]).toBeUndefined();

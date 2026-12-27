@@ -18,17 +18,24 @@ export async function reveal(
   const clean = (s: string) => expect(s).not.toMatch(/PRIVATE-CANARY/);
   const click = (name: string) =>
     owner.getByRole("button", { name, exact: true }).click();
+  const sounds: string[] = [];
+  owner.on("request", (r) => {
+    const path = new URL(r.url()).pathname;
+    if (path.startsWith("/audio/")) sounds.push(path);
+  });
   await owner.reload();
   await owner.evaluate(() => {
     Date.now = () => Date.parse("2100-02-01T00:00:00Z");
   });
   await click("Open garden");
+  await click("Enable garden sounds");
   await click("List spots");
   await owner.getByRole("button", { name: /Spot 4 · Rose/ }).click();
   await expect(owner.getByText("Message sealed")).toBeVisible();
   expect(await (await read(owner)).json()).toEqual({ error: "sealed" });
   clean(await owner.content());
   await owner.keyboard.press("Escape");
+  expect(sounds.some((p) => /bloom|door|year/.test(p))).toBe(false);
   await advance();
   await owner.reload();
   await expect(
@@ -49,6 +56,7 @@ export async function reveal(
   clean(await publicRead.text());
   expect((await publicRead.json()).garden.closed).toBe(true);
   await click("Open your flowers");
+  await click("Enable garden sounds");
   await click("Visit bahay kubo");
   await owner
     .getByRole("dialog")
@@ -60,6 +68,7 @@ export async function reveal(
       r.url().endsWith("/api/owner") &&
       r.request().postDataJSON()?.command.action === "open",
   );
+  expect(sounds.some((p) => /bloom|door|year/.test(p))).toBe(false);
   await click("Open flower");
   const result = await reply;
   expect(result.headers()["cache-control"]).toContain("no-store");
@@ -67,6 +76,8 @@ export async function reveal(
     letter: { message: "PRIVATE-CANARY 🌻", sender: "PRIVATE-CANARY Name" },
   });
   await expect(owner.getByText("PRIVATE-CANARY Name")).toBeVisible();
+  for (const cue of ["door", "year", "bloom"])
+    await expect.poll(() => sounds).toContain("/audio/v1/" + cue + ".mp3");
   await click("Next");
   clean(await owner.content());
   await click("Open flower");
