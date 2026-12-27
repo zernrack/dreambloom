@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import "./globals.css";
+import "../globals.css";
 
 const description =
   "Let your words bloom. Dearbloom is a Filipino-inspired memory garden.";

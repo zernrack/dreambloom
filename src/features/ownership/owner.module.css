@@ -1,0 +1,118 @@
+.sky {
+  min-height: 100svh;
+  padding: clamp(12px, 3vw, 36px) clamp(10px, 4vw, 56px) 12vh;
+  background: #fce4bc url(/art/valley.png) center bottom/cover fixed;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.sky header {
+  max-width: 960px;
+  margin: 0 auto clamp(18px, 5vh, 52px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sky header a {
+  font-weight: 700;
+  font-size: clamp(1.4rem, 5vw, 2.2rem);
+  background: var(--background);
+  padding: 6px 12px;
+  border-radius: 12px;
+}
+.paper {
+  width: min(100%, 490px);
+  margin: auto;
+  padding: clamp(15px, 4vw, 36px);
+  border: 2px solid var(--foreground);
+  box-shadow: 0 6px var(--foreground);
+  background: var(--background);
+  border-radius: 12px;
+}
+.paper h1 {
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  line-height: 1.09;
+  text-align: center;
+  margin-bottom: 18px;
+  outline: none;
+  text-wrap: balance;
+}
+.paper h2 {
+  font-size: 1.55rem;
+}
+.paper form,
+.paper article {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.paper article {
+  border-bottom: 2px dashed var(--border);
+  padding-bottom: 14px;
+}
+.paper summary {
+  cursor: pointer;
+  min-height: 44px;
+  font-weight: 600;
+  padding: 10px 0;
+}
+.paper select,
+.paper input:not([type="checkbox"]) {
+  width: 100%;
+  min-height: 44px;
+  background: var(--popover);
+  border: 2px solid var(--input);
+  padding: 6px 10px;
+}
+.paper small {
+  font-size: 1rem;
+  color: var(--muted-foreground);
+}
+.paper code {
+  display: block;
+  background: var(--secondary);
+  user-select: all;
+  white-space: normal;
+  padding: 14px;
+  text-align: center;
+  font: bold 1.2rem/1.6 monospace;
+}
+.paper :is(button, a) {
+  white-space: normal;
+  height: auto;
+  min-height: 46px;
+}
+.paper :is(input, select, summary, a):focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+.sky header a,
+.paper article h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sky header a:before,
+.paper article h2:before {
+  content: "";
+  flex: none;
+  width: 28px;
+  height: 32px;
+  background: url(../../app/icon.svg) center/contain no-repeat;
+  image-rendering: pixelated;
+}
+.paper article h2:before {
+  background-image: url(/art/flowers/sunflower.svg);
+}
+.paper article:nth-child(even) h2:before {
+  background-image: url(/art/flowers/rose.svg);
+}
+@media (max-width: 374px) {
+  .sky header a:before {
+    display: none;
+  }
+  .sky header a {
+    padding: 8px;
+  }
+}

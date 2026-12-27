@@ -1,0 +1,494 @@
+"use client";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Language, useLanguage } from "@/lib/i18n/client";
+import { formatInstant } from "@/lib/schedule";
+import type { Feedback, Managed, Result } from "./contracts";
+import { GardenForm } from "./garden-form";
+import { Turnstile } from "./turnstile";
+import styles from "./owner.module.css";
+const Garden = lazy(() =>
+  import("@/features/garden/garden").then((m) => ({ default: m.Garden })),
+);
+type Entry = "create" | "recover" | "my-gardens";
+type View =
+  Entry | "edit" | "verify" | "email" | "redeem" | "key" | "replace" | "garden";
+async function request(locale: string, command: object): Promise<Result> {
+  try {
+    const response = await fetch("/api/owner", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      cache: "no-store",
+      redirect: "error",
+      body: JSON.stringify({ locale, command }),
+    });
+    return await response.json();
+  } catch {
+    return { error: "unavailable" };
+  }
+}
+export function Ownership({ start }: { start: Entry }) {
+  const { locale, t, href, one, message } = useLanguage();
+  const [view, setView] = useState<View>(start);
+  const [items, setItems] = useState<Managed[]>();
+  const [target, targetGarden] = useState("");
+  const [siteKey, site] = useState<string>();
+  const [key, show] = useState("");
+  const [created, isNew] = useState(false);
+  const [error, fail] = useState<Feedback>();
+  const [pending, busy] = useState(false);
+  const [attempt, retry] = useState(0);
+  const [ack, saved] = useState(false);
+  const [copied, copy] = useState<"copied" | "manual">();
+  const [until, wait] = useState(0);
+  const [expires, expire] = useState(0);
+  const [now, tick] = useState(0);
+  const job = useRef(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const item = items?.find((i) => i.garden.inviteId === target) ?? items?.[0];
+  useEffect(() => {
+    if (!key || ack) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [key, ack]);
+  const personal = view === "verify";
+  const purpose = personal ? "verify" : "recover";
+  const garden = personal ? item?.garden.inviteId : undefined;
+  const cooldown = Math.max(0, Math.ceil((until - now) / 1000));
+  useEffect(() => {
+    let cancelled = false;
+    request("en", { action: "list" }).then((r) => {
+      if (!cancelled) {
+        setItems(r.items ?? []);
+        site(r.siteKey);
+        fail(r.error);
+      }
+    });
+    const restore = (event: PageTransitionEvent) => {
+      if (event.persisted) location.reload();
+    };
+    window.addEventListener("pageshow", restore);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("pageshow", restore);
+    };
+  }, []);
+  useEffect(() => {
+    document.title = t.mine + " | Dearbloom";
+    document.documentElement.lang = locale;
+  }, [locale, t]);
+  useEffect(() => {
+    heading.current?.focus();
+  }, [view]);
+  useEffect(() => {
+    if (!expires) return;
+    const timer = setInterval(() => {
+      const n = Date.now();
+      tick(n);
+      if (n >= Math.max(expires, until)) clearInterval(timer);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [expires, until]);
+  function go(next: View, id = target) {
+    show("");
+    saved(false);
+    copy(undefined);
+    expire(0);
+    wait(0);
+    fail(undefined);
+    targetGarden(id);
+    setView(next);
+  }
+  async function run(
+    cmd: { action: string; [key: string]: unknown },
+    next: View = "my-gardens",
+    id = target,
+  ) {
+    if (job.current) return;
+    job.current = true;
+    busy(true);
+    fail(undefined);
+    try {
+      const result = await request(locale, cmd);
+      retry((n) => n + 1);
+      if (result.seconds) {
+        const n = Date.now();
+        tick(n);
+        expire(n + result.seconds * 1000);
+        wait(n + (result.cooldown ?? 60) * 1000);
+      }
+      if (result.error) {
+        fail(result.error);
+        return;
+      }
+      if (cmd.action === "send") return;
+      if (result.key) {
+        go("key", result.invite ?? (cmd.action === "replace" ? target : ""));
+        isNew(cmd.action === "create");
+        show(result.key);
+      }
+      if (result.key || cmd.action === "confirm" || cmd.action === "logout") {
+        history.replaceState(null, "", href("/my-gardens"));
+      }
+      const updated = await request(locale, { action: "list" });
+      setItems(updated.items ?? []);
+      if (!result.key) go(next, id);
+      if (updated.error) fail(updated.error);
+    } finally {
+      job.current = false;
+      busy(false);
+    }
+  }
+  if (view === "garden" && item)
+    return (
+      <Suspense fallback={<p role="status">{t.loading}</p>}>
+        <Garden saved={item.garden} back={() => go("my-gardens")} />
+      </Suspense>
+    );
+  const title = {
+    create: t.createTitle,
+    recover: t.returning,
+    "my-gardens": t.mine,
+    edit: t.editGarden,
+    verify: t.verify,
+    email: t.recoverMail,
+    redeem: t.recoverCode,
+    key: created ? t.ready : t.newKey,
+    replace: t.rotateKey,
+    garden: t.mine,
+  }[view];
+  return (
+    <main className={styles.sky}>
+      <header>
+        <a href={href("/")}>Dearbloom</a>
+        <Language />
+      </header>
+      <section className={styles.paper}>
+        <h1 tabIndex={-1} ref={heading}>
+          {title}
+        </h1>
+        {view === "create" && <p className="mb-5 text-center">{t.sanctuary}</p>}
+        {items && (
+          <fieldset disabled={pending} className="grid min-w-0 gap-5">
+            {(view === "create" || view === "edit") && (
+              <GardenForm
+                item={view === "edit" ? item : undefined}
+                current={items[0]}
+                siteKey={siteKey}
+                attempt={attempt}
+                submit={(cmd) => run(cmd)}
+              />
+            )}
+            {view === "my-gardens" && (
+              <>
+                {!items.length && (
+                  <>
+                    <p>{t.nothing}</p>
+                    <Button asChild>
+                      <a href={href("/recover")}>{t.find}</a>
+                    </Button>
+                  </>
+                )}
+                {items.map(({ garden: g, verified, revision }) => (
+                  <article key={g.inviteId}>
+                    <small>{verified ? t.verified : t.unverified}</small>
+                    <h2>
+                      <bdi>{g.name}</bdi>
+                    </h2>
+                    <p>
+                      {formatInstant(g.instant, g.zone, locale)} · {g.zone}
+                    </p>
+                    <p>
+                      {message(one(g.count) ? "singleGarden" : "countGarden", {
+                        n: g.count,
+                        open: g.available,
+                      })}
+                    </p>
+                    <Button onClick={() => go("garden", g.inviteId)}>
+                      {t.openGarden}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      onClick={() => go("edit", g.inviteId)}
+                    >
+                      {t.editGarden}
+                    </Button>
+                    {!verified && (
+                      <Button
+                        variant="secondary"
+                        onClick={() => go("verify", g.inviteId)}
+                      >
+                        {t.verify}
+                      </Button>
+                    )}
+                    <Button
+                      variant="ghost"
+                      onClick={() => go("replace", g.inviteId)}
+                      key={revision}
+                    >
+                      {t.rotateKey}
+                    </Button>
+                  </article>
+                ))}
+                <Button asChild variant="outline">
+                  <a href={href("/create")}>{t.create}</a>
+                </Button>
+                {!!items.length && (
+                  <Button
+                    variant="ghost"
+                    onClick={() => run({ action: "logout" })}
+                  >
+                    {t.logout}
+                  </Button>
+                )}
+              </>
+            )}
+            {view === "recover" && (
+              <>
+                <Button onClick={() => go("redeem")}>{t.recoverCode}</Button>
+                <Button variant="secondary" onClick={() => go("email")}>
+                  {t.recoverMail}
+                </Button>
+              </>
+            )}
+            {view === "redeem" && (
+              <form
+                autoComplete="off"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const form = new FormData(e.currentTarget);
+                  void run({
+                    action: "redeem",
+                    code: form.get("key"),
+                    captcha: form.get("cf-turnstile-response") ?? "",
+                  });
+                }}
+              >
+                <label>
+                  {t.key}
+                  <Input
+                    name="key"
+                    autoComplete="off"
+                    spellCheck={false}
+                    required
+                  />
+                </label>
+                <p>{t.replaceWarning}</p>
+                <Turnstile key={attempt} siteKey={siteKey} action="redeem" />
+                <Button type="submit">{t.recoverKey}</Button>
+              </form>
+            )}
+            {view === "replace" && item && (
+              <>
+                <p>{t.replaceWarning}</p>
+                <Button
+                  onClick={() =>
+                    run({
+                      action: "replace",
+                      garden: item.garden.inviteId,
+                      revision: item.revision,
+                    })
+                  }
+                >
+                  {t.replaceConfirm}
+                </Button>
+              </>
+            )}
+            {view === "key" && (
+              <>
+                <h2>{t.key}</h2>
+                <code dir="ltr">{key}</code>
+                <Button
+                  variant="secondary"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(key);
+                      copy("copied");
+                    } catch {
+                      copy("manual");
+                    }
+                  }}
+                >
+                  {t.copy}
+                </Button>
+                {copied && <span role="status">{t[copied]}</span>}
+                <p>{item?.verified ? t.protectKey : t.lost}</p>
+                <label className="flex min-h-11 items-center gap-3">
+                  <input
+                    type="checkbox"
+                    className="size-5"
+                    checked={ack}
+                    onChange={(e) => saved(e.target.checked)}
+                  />
+                  {t.ack}
+                </label>
+                {item && !item.verified && (
+                  <>
+                    <p>{t.unverified}</p>
+                    <Button
+                      disabled={!ack}
+                      variant="secondary"
+                      onClick={() => go("verify", item.garden.inviteId)}
+                    >
+                      {t.verify}
+                    </Button>
+                  </>
+                )}
+                <Button
+                  disabled={!ack}
+                  onClick={() =>
+                    item
+                      ? go("garden", item.garden.inviteId)
+                      : location.assign(href("/my-gardens"))
+                  }
+                >
+                  {t.continueGarden}
+                </Button>
+              </>
+            )}
+            {(personal || view === "email") && (
+              <>
+                {personal && item && (
+                  <>
+                    <p>
+                      <bdi>{item.email}</bdi>
+                    </p>
+                    <details key={item.email}>
+                      <summary>{t.changeEmail}</summary>
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          void run(
+                            {
+                              action: "correct",
+                              garden,
+                              email: new FormData(e.currentTarget).get("email"),
+                            },
+                            "verify",
+                          );
+                        }}
+                      >
+                        <label>
+                          {t.email}
+                          <Input
+                            name="email"
+                            type="email"
+                            required
+                            defaultValue={item.email}
+                          />
+                        </label>
+                        <Button type="submit">{t.save}</Button>
+                      </form>
+                    </details>
+                  </>
+                )}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const data = new FormData(e.currentTarget);
+                    void run({
+                      action: "send",
+                      purpose,
+                      garden,
+                      email: personal ? undefined : data.get("email"),
+                      captcha: data.get("cf-turnstile-response") ?? "",
+                    });
+                  }}
+                >
+                  {!personal && (
+                    <label>
+                      {t.email}
+                      <Input
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        required
+                      />
+                    </label>
+                  )}
+                  <Turnstile key={attempt} siteKey={siteKey} action="send" />
+                  <Button
+                    type="submit"
+                    variant={expires ? "secondary" : "default"}
+                    disabled={cooldown > 0}
+                  >
+                    {cooldown
+                      ? message("waitCode", { n: cooldown })
+                      : expires
+                        ? t.again
+                        : t.send}
+                  </Button>
+                </form>
+                {!!expires && (
+                  <form
+                    autoComplete="off"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void run({
+                        action: "confirm",
+                        purpose,
+                        garden,
+                        code: new FormData(e.currentTarget).get("otp"),
+                      });
+                    }}
+                  >
+                    <p role="status">
+                      {now >= expires
+                        ? t.expired
+                        : personal
+                          ? t.check
+                          : t.generic}
+                    </p>
+                    <label>
+                      {t.code}
+                      <Input
+                        name="otp"
+                        inputMode="numeric"
+                        pattern="[0-9]{6}"
+                        maxLength={6}
+                        required
+                        autoComplete="one-time-code"
+                      />
+                    </label>
+                    <Button type="submit" disabled={now >= expires}>
+                      {t.submitCode}
+                    </Button>
+                  </form>
+                )}
+              </>
+            )}
+            {view !== "key" && view !== "my-gardens" && (
+              <Button
+                variant="ghost"
+                onClick={() =>
+                  go(
+                    view === "redeem" || view === "email"
+                      ? "recover"
+                      : "my-gardens",
+                  )
+                }
+              >
+                {personal
+                  ? t.laterVerify
+                  : view === "create" || view === "recover"
+                    ? t.mine
+                    : t.cancel}
+              </Button>
+            )}
+          </fieldset>
+        )}
+        {(pending || !items) && <p role="status">{t.saving}</p>}
+        {error && (
+          <p role="alert" className="text-destructive">
+            {t[error]}
+          </p>
+        )}
+      </section>
+    </main>
+  );
+}

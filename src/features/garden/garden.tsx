@@ -5,6 +5,7 @@ import {
   Schedule,
   useLanguage,
 } from "@/lib/i18n/client";
+import type { PublicGarden } from "@/features/persistence/contracts";
 import { demoSchedule, formatInstant } from "@/lib/schedule";
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore } from "react";
@@ -52,21 +53,35 @@ function useReady() {
   );
 }
 type Panel = "areas" | "choose" | "list" | "compose" | "sealed" | "reset";
-export function Garden() {
+export function Garden({
+  saved,
+  back,
+}: { saved?: PublicGarden; back?: () => void } = {}) {
+  const schedule = saved ?? demoSchedule;
   useDocumentLanguage(true);
-  const { locale, t, suffix, message, one } = useLanguage();
+  const { locale, t, href, message, one } = useLanguage();
   const areaLabel = (id: number) => t[("area" + id) as keyof typeof t];
-  const [sanctuary, setSanctuary] = useState(initialSanctuary);
+  const [sanctuary, setSanctuary] = useState({
+    ...initialSanctuary,
+    keeper: saved?.keeper ?? initialSanctuary.keeper,
+  });
   function enter(visit: Visit) {
     if (!selection && !panel && !area)
       setSanctuary((prev) => ({ ...prev, visit }));
   }
   const ready = useReady();
-  const [welcome, setWelcome] = useState("");
-  const [keeperName, setKeeperName] = useState("");
+  const [welcome, setWelcome] = useState(saved?.welcome ?? "");
+  const [keeperName, setKeeperName] = useState(saved?.keeperName ?? "");
   const entrance = useRef<HTMLButtonElement>(null);
   const action = useRef<HTMLButtonElement>(null);
-  const [garden, setGarden] = useState<GardenMap>({ 0: initial });
+  const [garden, setGarden] = useState<GardenMap>(() => {
+    if (!saved) return { 0: initial };
+    const map: GardenMap = {};
+    for (const f of saved.flowers) {
+      (map[f.area] ??= {})[f.spot] = f.species;
+    }
+    return map;
+  });
   const [area, setArea] = useState(0);
   const current = clearings[area];
   const flowers = garden[area] ?? {};
@@ -139,6 +154,7 @@ export function Garden() {
       setPanel("sealed");
       return;
     }
+    if (saved) return;
     setInspected(undefined);
     setPosition(index);
     center(index);
@@ -185,7 +201,7 @@ export function Garden() {
         ? t.allFull
         : localFull
           ? t.areaFull
-          : localCount === 0
+          : !saved && localCount === 0
             ? t.firstPlant
             : mode === "fallback"
               ? t.drag
@@ -203,7 +219,7 @@ export function Garden() {
       <div className={styles.header}>
         <div className="flex items-center justify-between gap-2">
           <Button variant="secondary" size="icon" asChild>
-            <Link href={"/" + suffix} aria-label={t.backHome}>
+            <Link href={href("/")} aria-label={t.backHome}>
               <PixelIcon name="back" aria-hidden />
             </Link>
           </Button>
@@ -226,19 +242,25 @@ export function Garden() {
               })}
             </span>
           </h1>
-          <Button
-            variant="secondary"
-            size="icon"
-            aria-label={t.reset}
-            title={t.reset}
-            onClick={() => setPanel("reset")}
-          >
-            <PixelIcon name="reset" aria-hidden />
-          </Button>
+          {saved ? (
+            <Button variant="secondary" onClick={back}>
+              {t.exit}
+            </Button>
+          ) : (
+            <Button
+              variant="secondary"
+              size="icon"
+              aria-label={t.reset}
+              title={t.reset}
+              onClick={() => setPanel("reset")}
+            >
+              <PixelIcon name="reset" aria-hidden />
+            </Button>
+          )}
         </div>
         <p>
-          {formatInstant(demoSchedule.instant, demoSchedule.zone, locale)} ·{" "}
-          {demoSchedule.zone}
+          {formatInstant(schedule.instant, schedule.zone, locale)} ·{" "}
+          {schedule.zone}
         </p>
       </div>
 
@@ -405,34 +427,40 @@ export function Garden() {
           >
             <PixelIcon name="list" aria-hidden />
           </Button>
-          <Button
-            ref={action}
-            onClick={() => {
-              if (localFull && !full) {
-                const next = nextOpen(garden, area);
-                if (next !== undefined) visit(next);
-                return;
-              }
-              setPanel(
-                full
-                  ? "reset"
-                  : selection && position !== undefined
-                    ? "compose"
-                    : "choose",
-              );
-            }}
-          >
-            <PixelIcon name="sprout" aria-hidden data-icon="inline-start" />
-            {full
-              ? t.reset
-              : localFull
-                ? t.next
-                : !selection
-                  ? t.plant
-                  : position === undefined
-                    ? t.change
-                    : t.write}
-          </Button>
+          {saved ? (
+            <Button ref={action} onClick={back}>
+              {t.manage}
+            </Button>
+          ) : (
+            <Button
+              ref={action}
+              onClick={() => {
+                if (localFull && !full) {
+                  const next = nextOpen(garden, area);
+                  if (next !== undefined) visit(next);
+                  return;
+                }
+                setPanel(
+                  full
+                    ? "reset"
+                    : selection && position !== undefined
+                      ? "compose"
+                      : "choose",
+                );
+              }}
+            >
+              <PixelIcon name="sprout" aria-hidden data-icon="inline-start" />
+              {full
+                ? t.reset
+                : localFull
+                  ? t.next
+                  : !selection
+                    ? t.plant
+                    : position === undefined
+                      ? t.change
+                      : t.write}
+            </Button>
+          )}
           {!selection && area === 0 && (
             <Button
               variant="secondary"
@@ -451,10 +479,11 @@ export function Garden() {
             </Button>
           ) : null}
         </div>
-        <small>{t.disclaimer}</small>
+        <small>{saved ? t.readOnly : t.disclaimer}</small>
       </div>
       {sanctuary.visit && (
         <Porch
+          saved={saved}
           welcome={welcome}
           applyWelcome={setWelcome}
           keeperName={keeperName}
@@ -538,10 +567,17 @@ export function Garden() {
           {panel === "list" ? (
             <>
               <DialogTitle>{t.spots}</DialogTitle>
-              <DialogDescription>{t.inspect}</DialogDescription>
+              <DialogDescription>
+                {saved ? t.readOnly : t.inspect}
+              </DialogDescription>
               <div className="grid gap-2">
                 {current.slots.map((i) => (
-                  <Button key={i} variant="outline" onClick={() => inspect(i)}>
+                  <Button
+                    key={i}
+                    disabled={!!saved && !flowers[i]}
+                    variant="outline"
+                    onClick={() => inspect(i)}
+                  >
                     {spotLabel(i)}
                   </Button>
                 ))}
@@ -553,7 +589,7 @@ export function Garden() {
               <DialogTitle>{t[viewed]}</DialogTitle>
               <DialogDescription>
                 {selection ? t.occupied + " " : ""}
-                <Schedule label="onlyOwner" />
+                <Schedule schedule={schedule} label="onlyOwner" />
               </DialogDescription>
               <div className="flex flex-col items-center gap-3">
                 <PixelFlower flower={viewed} />
