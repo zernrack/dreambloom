@@ -5,6 +5,8 @@ import {
   Schedule,
   useLanguage,
 } from "@/lib/i18n/client";
+import type { Draft } from "@/features/contributions/contracts";
+import { usePlanting } from "@/features/contributions/use-planting";
 import type { PublicGarden } from "@/features/persistence/contracts";
 import { demoSchedule, formatInstant } from "@/lib/schedule";
 import Link from "next/link";
@@ -52,13 +54,26 @@ function useReady() {
     () => false,
   );
 }
-type Panel = "areas" | "choose" | "list" | "compose" | "sealed" | "reset";
+function toMap(flowers: PublicGarden["flowers"]) {
+  const map: GardenMap = {};
+  for (const f of flowers) {
+    (map[f.area] ??= {})[f.spot] = f.species;
+  }
+  return map;
+}
+type Panel =
+  "unsent" | "areas" | "choose" | "list" | "compose" | "sealed" | "reset";
 export function Garden({
   saved,
   back,
-}: { saved?: PublicGarden; back?: () => void } = {}) {
+  guest,
+}: {
+  saved?: PublicGarden;
+  guest?: { siteKey?: string; closed: boolean };
+  back?: () => void;
+} = {}) {
   const schedule = saved ?? demoSchedule;
-  useDocumentLanguage(true);
+  useDocumentLanguage(true, !!saved);
   const { locale, t, href, message, one } = useLanguage();
   const areaLabel = (id: number) => t[("area" + id) as keyof typeof t];
   const [sanctuary, setSanctuary] = useState({
@@ -76,11 +91,7 @@ export function Garden({
   const action = useRef<HTMLButtonElement>(null);
   const [garden, setGarden] = useState<GardenMap>(() => {
     if (!saved) return { 0: initial };
-    const map: GardenMap = {};
-    for (const f of saved.flowers) {
-      (map[f.area] ??= {})[f.spot] = f.species;
-    }
-    return map;
+    return toMap(saved.flowers);
   });
   const [area, setArea] = useState(0);
   const current = clearings[area];
@@ -92,7 +103,7 @@ export function Garden({
   const viewed = inspected === undefined ? undefined : flowers[inspected];
   const [paused, setPaused] = useState(false);
   const [notice, setNotice] = useState<
-    "" | "ring" | "taken" | "restored" | Species
+    "" | "plantTaken" | "plantSaved" | "ring" | "taken" | "restored" | Species
   >("");
   const status =
     notice &&
@@ -110,6 +121,17 @@ export function Garden({
     0,
   );
   const full = count === capacity;
+  const [closed, setClosed] = useState(guest?.closed ?? false);
+  const readOnly = !!saved && !guest;
+  const blocked = readOnly || closed || full;
+  const submission = usePlanting(
+    guest ? saved?.inviteId : undefined,
+    (snapshot) => {
+      setGarden(toMap(snapshot.flowers));
+      setClosed(snapshot.closed);
+    },
+  );
+  const completed = notice === "plantSaved";
   const localCount = Object.keys(flowers).length;
   const localFull = localCount === current.slots.length;
   const quiet = paused || !!reduced;
@@ -117,9 +139,15 @@ export function Garden({
     area,
     sanctuary,
     enter,
-    flowers: sceneFlowers(flowers, position, selection, area),
+    flowers: sceneFlowers(
+      flowers,
+      submission.error || blocked ? undefined : position,
+      selection,
+      area,
+    ),
     quiet,
-    planting: !!selection,
+    planting: !!selection && !blocked,
+    direct: !!guest && !blocked,
     pick(index) {
       if (index >= 0) inspect(index);
       else if (selection) {
@@ -133,7 +161,8 @@ export function Garden({
   function center(i?: number) {
     controls.current?.center(i);
   }
-  function visit(id: number) {
+  function visit(id: number, refresh = true) {
+    if (refresh) void submission.refresh();
     setPanel(undefined);
     if (id === area) return;
     center();
@@ -154,20 +183,58 @@ export function Garden({
       setPanel("sealed");
       return;
     }
-    if (saved) return;
+    if (blocked) return;
     setInspected(undefined);
     setPosition(index);
     center(index);
     setPanel(selection ? undefined : "choose");
   }
   function cancel() {
+    submission.clear();
     setPosition(undefined);
     setSelection(undefined);
     setNotice("");
     setPanel(undefined);
   }
-  function confirm() {
-    if (!selection || position === undefined) return;
+  async function confirm(data: Draft, captcha: string) {
+    if (!selection || position === undefined || readOnly) return;
+    if (saved) {
+      const result = await submission.submit(
+        {
+          ...data,
+          area,
+          spot: position,
+          species: selection,
+          layout: saved.layout,
+        },
+        captcha,
+      );
+      if (!result) return;
+      if (result.flower) {
+        cancel();
+        setNewSpot(
+          result.outcome === "created" ? result.flower.spot : undefined,
+        );
+        setNotice("plantSaved");
+        center(result.flower.spot);
+      } else {
+        setPosition(undefined);
+        setPanel(undefined);
+        const map = toMap(result.garden.flowers);
+        if (result.garden.closed || !result.garden.available) {
+          setPanel("unsent");
+          setSelection(undefined);
+          setNotice("");
+        } else {
+          const next = nextOpen(map, area);
+          if (!available(map[area] ?? {}, area).length && next !== undefined)
+            visit(next, false);
+          setSelection(selection);
+          setNotice("plantTaken");
+        }
+      }
+      return;
+    }
     const next = plant(flowers, position, selection, area);
     cancel();
     if (next === flowers) {
@@ -187,31 +254,33 @@ export function Garden({
       (f ? t[f] + " · " + t.sealed : t.available)
     );
   }
-  const hint = selection
-    ? status ||
-      (position === undefined
-        ? message("tap", { flower: t[selection] })
-        : t[selection] +
-          " · " +
-          message("spot", { n: position + 1 }) +
-          " · " +
-          t.preview)
-    : status ||
-      (full
-        ? t.allFull
-        : localFull
-          ? t.areaFull
-          : !saved && localCount === 0
-            ? t.firstPlant
-            : mode === "fallback"
-              ? t.drag
-              : t.turn);
+  function instruction() {
+    if (completed) return t.plantSaved;
+    if (closed) return t.plantClosed;
+    if (saved && full) return t.gardenFull;
+    if (status) return status;
+    if (selection) {
+      if (position === undefined)
+        return message("tap", { flower: t[selection] });
+      return [
+        t[selection],
+        message("spot", { n: position + 1 }),
+        guest ? t.locationPreview : t.preview,
+      ].join(" · ");
+    }
+    if (full) return t.allFull;
+    if (localFull) return t.areaFull;
+    if (!readOnly && !localCount) return t.firstPlant;
+    return mode === "fallback" ? t.drag : t.turn;
+  }
   return (
     <main
       className={styles.garden}
       data-visiting={!!sanctuary.visit}
       data-paused={quiet}
-      data-ghost={!!selection && position !== undefined}
+      data-ghost={
+        !!selection && position !== undefined && !submission.error && !blocked
+      }
       data-renderer={mode}
       aria-busy={!ready}
       inert={!ready}
@@ -242,7 +311,17 @@ export function Garden({
               })}
             </span>
           </h1>
-          {saved ? (
+          {guest ? (
+            <Button
+              size="icon"
+              variant="secondary"
+              aria-label={t.refreshSpots}
+              title={t.refreshSpots}
+              onClick={() => void submission.refresh()}
+            >
+              <PixelIcon name="reset" />
+            </Button>
+          ) : saved ? (
             <Button variant="secondary" onClick={back}>
               {t.exit}
             </Button>
@@ -294,8 +373,11 @@ export function Garden({
             {current.slots.map((index) => {
               const { x, y } = clearing.roots[index];
               const flower =
-                flowers[index] ?? (index === position ? selection : undefined);
-              if (!flower && !selection) return null;
+                flowers[index] ??
+                (index === position && !submission.error && !blocked
+                  ? selection
+                  : undefined);
+              if (!flower && (!selection || blocked)) return null;
               return (
                 <button
                   key={index}
@@ -416,7 +498,10 @@ export function Garden({
         </Button>
       </div>
       <div className={styles.dock}>
-        <p role="status">{hint}</p>
+        <p role="status">
+          {instruction()}
+          {submission.stale && <span className="block">{t.staleGarden}</span>}
+        </p>
         <div className="flex flex-wrap justify-center gap-2">
           <Button
             size="icon"
@@ -427,17 +512,35 @@ export function Garden({
           >
             <PixelIcon name="list" aria-hidden />
           </Button>
-          {saved ? (
+          {completed ? (
+            <Button
+              ref={action}
+              onClick={() => {
+                setNotice("");
+                if (localFull && !full && !closed) {
+                  const next = nextOpen(garden, area);
+                  if (next !== undefined) visit(next);
+                }
+              }}
+            >
+              {t.back}
+            </Button>
+          ) : readOnly ? (
             <Button ref={action} onClick={back}>
               {t.manage}
             </Button>
           ) : (
             <Button
               ref={action}
+              disabled={!!guest && blocked}
               onClick={() => {
+                if (guest && blocked) return;
                 if (localFull && !full) {
                   const next = nextOpen(garden, area);
-                  if (next !== undefined) visit(next);
+                  if (next !== undefined) {
+                    visit(next);
+                    if (guest) setPanel("choose");
+                  }
                   return;
                 }
                 setPanel(
@@ -450,15 +553,17 @@ export function Garden({
               }}
             >
               <PixelIcon name="sprout" aria-hidden data-icon="inline-start" />
-              {full
-                ? t.reset
-                : localFull
-                  ? t.next
-                  : !selection
-                    ? t.plant
-                    : position === undefined
-                      ? t.change
-                      : t.write}
+              {guest && blocked
+                ? t.plant
+                : full
+                  ? t.reset
+                  : localFull
+                    ? t.next
+                    : !selection
+                      ? t.plant
+                      : position === undefined
+                        ? t.change
+                        : t.write}
             </Button>
           )}
           {!selection && area === 0 && (
@@ -479,7 +584,9 @@ export function Garden({
             </Button>
           ) : null}
         </div>
-        <small>{saved ? t.readOnly : t.disclaimer}</small>
+        <small className="max-w-full wrap-anywhere">
+          {guest ? <bdi>{saved?.name}</bdi> : saved ? t.readOnly : t.disclaimer}
+        </small>
       </div>
       {sanctuary.visit && (
         <Porch
@@ -497,19 +604,39 @@ export function Garden({
       <Dialog
         open={!!panel}
         onOpenChange={(open) => {
-          if (!open) {
+          if (!open && !submission.pending) {
+            if (panel === "unsent") submission.clear();
             setPanel(undefined);
             if (!selection) setPosition(undefined);
           }
         }}
       >
         <DialogContent
+          className={panel === "compose" && guest ? styles.letter : undefined}
+          showCloseButton={!submission.pending}
           closeLabel={t.close}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
-            action.current?.focus({ preventScroll: true });
+            if (action.current?.disabled)
+              viewport.current?.focus({ preventScroll: true });
+            else action.current?.focus({ preventScroll: true });
           }}
         >
+          {panel === "unsent" && submission.draft && (
+            <>
+              <DialogTitle>{t.notPlanted}</DialogTitle>
+              <DialogDescription>
+                {closed ? t.plantClosed : t.gardenFull}
+              </DialogDescription>
+              <textarea
+                readOnly
+                aria-label={t.yourNote}
+                className="min-h-28 w-full border p-3 text-base"
+                value={submission.draft.message}
+              />
+              <Button onClick={cancel}>{t.back}</Button>
+            </>
+          )}
           {panel === "areas" && (
             <>
               <DialogTitle>{t.areas}</DialogTitle>
@@ -568,13 +695,13 @@ export function Garden({
             <>
               <DialogTitle>{t.spots}</DialogTitle>
               <DialogDescription>
-                {saved ? t.readOnly : t.inspect}
+                {blocked ? t.readOnly : t.inspect}
               </DialogDescription>
               <div className="grid gap-2">
                 {current.slots.map((i) => (
                   <Button
                     key={i}
-                    disabled={!!saved && !flowers[i]}
+                    disabled={blocked && !flowers[i]}
                     variant="outline"
                     onClick={() => inspect(i)}
                   >
@@ -589,7 +716,10 @@ export function Garden({
               <DialogTitle>{t[viewed]}</DialogTitle>
               <DialogDescription>
                 {selection ? t.occupied + " " : ""}
-                <Schedule schedule={schedule} label="onlyOwner" />
+                <Schedule
+                  schedule={schedule}
+                  label={saved ? "sealedUntil" : "onlyOwner"}
+                />
               </DialogDescription>
               <div className="flex flex-col items-center gap-3">
                 <PixelFlower flower={viewed} />
@@ -602,7 +732,25 @@ export function Garden({
             </>
           ) : null}
           {panel === "compose" && selection ? (
-            <Compose flower={selection} confirm={confirm} />
+            <Compose
+              flower={selection}
+              confirm={confirm}
+              draft={submission.draft}
+              pending={submission.pending}
+              errorCode={submission.error}
+              attempt={submission.attempt}
+              guest={
+                guest && position !== undefined
+                  ? {
+                      siteKey: guest.siteKey,
+                      location:
+                        areaLabel(area) +
+                        " · " +
+                        message("spot", { n: position + 1 }),
+                    }
+                  : undefined
+              }
+            />
           ) : null}
           {panel === "reset" ? (
             <>

@@ -48,6 +48,7 @@ export type SceneProps = {
   controls: RefObject<Controls | null>;
   flowers: PublicFlower[];
   planting: boolean;
+  direct?: boolean;
   latest?: string;
   highlight?: string;
   quiet: boolean;
@@ -341,6 +342,7 @@ function World(props: SceneProps & { texture: ReturnType<typeof turf> }) {
           const index = nearestBed(point, live.current.area);
           if (
             live.current.planting ||
+            live.current.direct ||
             live.current.flowers.some(
               (f) =>
                 Number(f.id) === index &&

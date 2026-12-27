@@ -1,0 +1,161 @@
+import { expect, test, type Page } from "@playwright/test";
+import { clearings, species } from "../../src/features/garden/model";
+import { defaultKeeper } from "../../src/features/garden/sanctuary";
+const inviteId = "cd474f84-645c-4bb3-9de4-64fe1b5c8079";
+const path = "/g/" + inviteId;
+const flowers = clearings.flatMap(({ id: area, slots }) =>
+  slots.map((spot) => ({ area, spot, species: species[spot % 6] })),
+);
+const fixture = (count: number, closed = false) => ({
+  inviteId,
+  closed,
+  count,
+  available: 200 - count,
+  name: "Hardin ni Tala",
+  layout: 4,
+  zone: "Asia/Manila",
+  season: 2080,
+  instant: "2079-12-31T16:00:00Z",
+  keeper: defaultKeeper,
+  keeperName: "Tala",
+  welcome: "Hello",
+  theme: "enchanted",
+  flowers: flowers.slice(0, count),
+});
+const click = (p: Page, name: string | RegExp) =>
+  p.getByRole("button", { name, exact: typeof name === "string" }).click();
+test("controlled occupancy at 0, 50, 100, 199, 200 and closed", async ({
+  page,
+}) => {
+  let count = 0,
+    closed = false;
+  await page.route("**/api/garden", (r) =>
+    r.fulfill({ json: { garden: fixture(count, closed) } }),
+  );
+  for (count of [0, 50, 100, 199, 200]) {
+    const start = Date.now();
+    await page.goto(path);
+    await expect(
+      page.getByText(new RegExp("^" + count + " flowers total")),
+    ).toBeVisible();
+    await expect(page.locator("main")).toHaveAttribute(
+      "data-renderer",
+      "three",
+    );
+    const ready = Date.now() - start;
+    expect(await page.locator("canvas").count()).toBe(1);
+    if (process.env.PLANT_METRICS === "yes") {
+      const t = Date.now();
+      await click(page, "List spots");
+      await expect(page.getByRole("dialog")).toBeVisible();
+      console.log("Occupancy, ready ms, list ms", count, ready, Date.now() - t);
+      await page.keyboard.press("Escape");
+      if (count === 200) await page.screenshot({ path: ".lavish/full6.png" });
+    }
+    if (count === 200) {
+      await expect(page.getByText(/full of love/)).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Plant a flower" }),
+      ).toBeDisabled();
+    } else if (count) {
+      await click(page, "Next area");
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(
+        page.getByRole("button", { name: /Change garden area/ }),
+      ).not.toHaveText(/Home meadow/);
+    }
+    await click(page, "Rotate garden");
+    await click(page, "List spots");
+    await expect(page.getByRole("dialog")).toBeVisible();
+  }
+  closed = true;
+  count = 1;
+  await page.goto(path);
+  await expect(page.getByText(/Planting has ended/)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Plant a flower" }),
+  ).toBeDisabled();
+});
+test("fallback keeps a private draft across a collision and retries the same intent once", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "WebGL2RenderingContext", {
+      value: undefined,
+    }),
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 568 });
+  const keys: string[] = [];
+  await page.route("**/api/garden", async (r) => {
+    const p = r.request().postDataJSON().planting;
+    if (!p) return r.fulfill({ json: { garden: fixture(0) } });
+    keys.push(p.requestId);
+    if (keys.length === 1)
+      return r.fulfill({
+        status: 409,
+        json: { garden: fixture(1), outcome: "occupied" },
+      });
+    if (keys.length === 2) return r.abort();
+    return r.fulfill({
+      json: { garden: fixture(2), flower: flowers[1], outcome: "replayed" },
+    });
+  });
+  await page.goto(path);
+  await page.getByRole("button", { name: "Plant a flower" }).press("Enter");
+  await click(page, /^Sunflower/);
+  await click(page, "List spots");
+  await click(page, /Spot 1 · available/);
+  await click(page, "Write a note");
+  await page.getByLabel("Your message").fill("Private-canary");
+  await click(page, "Plant this flower");
+  await expect(page.getByText(/Someone just planted/)).toBeVisible();
+  await click(page, "List spots");
+  await click(page, /Spot 2 · available/);
+  await click(page, "Write a note");
+  await expect(page.getByLabel("Your message")).toHaveValue("Private-canary");
+  await click(page, "Plant this flower");
+  await click(page, "Retry this planting");
+  await expect(page.getByText(/Your flower is planted/)).toBeVisible();
+  expect(keys).toHaveLength(3);
+  expect(keys[1]).toBe(keys[2]);
+  expect(keys[1]).not.toBe(keys[0]);
+  await click(page, "Back to garden");
+  await click(page, /Change garden area/);
+  await page.getByLabel("Language").selectOption("fil");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Magtanim" })).toBeVisible();
+});
+
+test("Filipino guest can copy an unsent draft when the last spot closes", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.route("**/api/garden", (r) =>
+    r.fulfill({
+      json: r.request().postDataJSON().planting
+        ? { garden: fixture(200), outcome: "full" }
+        : { garden: fixture(199) },
+    }),
+  );
+  const response = await page.goto("/fil" + path);
+  expect(await response!.text()).toContain('lang="fil"');
+  await click(page, "Sumunod na lugar");
+  await click(page, /^Rosas/);
+  await click(page, "Mga puwesto");
+  await click(page, /Puwesto 23 · bakante/);
+  await click(page, "Sumulat");
+  await page.getByLabel("Liham mo").fill("Para sa iyo");
+  expect(
+    await page
+      .getByRole("dialog")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth),
+  ).toBe(true);
+  await click(page, "Itanim ang bulaklak");
+  await expect(page.getByText(/Hindi naitanim/)).toBeVisible();
+  await expect(page.getByLabel("Liham mo")).toHaveValue("Para sa iyo");
+  await click(page, "Sa hardin");
+  await expect(page.getByRole("button", { name: "Magtanim" })).toBeDisabled();
+});

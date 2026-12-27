@@ -447,3 +447,17 @@
   align-content: start;
   gap: 3px;
 }
+.letter[data-slot="dialog-content"] {
+  gap: 0.8rem;
+  border-top: 5px solid var(--gold);
+  background: var(--background);
+}
+.letter [data-slot="dialog-title"] {
+  line-height: 1.1;
+}
+.letter button[type="submit"] {
+  margin-top: 4px;
+}
+.letter fieldset {
+  min-width: 0;
+}

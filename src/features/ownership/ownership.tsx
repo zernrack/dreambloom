@@ -210,6 +210,9 @@ export function Ownership({ start }: { start: Entry }) {
                     <Button onClick={() => go("garden", g.inviteId)}>
                       {t.openGarden}
                     </Button>
+                    <Button variant="outline" asChild>
+                      <a href={href("/g/" + g.inviteId)}>{t.visitorLink}</a>
+                    </Button>
                     <Button
                       variant="secondary"
                       onClick={() => go("edit", g.inviteId)}

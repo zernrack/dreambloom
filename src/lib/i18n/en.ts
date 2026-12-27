@@ -65,7 +65,31 @@ export const en = {
   past: "Choose a New Year’s Day that is still ahead in your chosen zone.",
   duplicate: "Already created. Check My gardens or use your saved code.",
   proof: "Complete the security check and try again.",
-  readOnly: "Your garden · Guest planting coming later",
+  readOnly: "Garden view · Notes stay sealed",
+  visitorLink: "Open visitor link",
+  missingGarden: "We couldn’t find this garden. Check your invitation.",
+  plantInvalid: "Check your invitation, flower and note, then try again.",
+  plantUnavailable: "We couldn’t confirm the request. Please try again.",
+  differentNote:
+    "This request was already used for another note. Refresh the garden.",
+  tryGarden: "Try again",
+  locationPreview: "Chosen spot",
+  refreshSpots: "Refresh available spots",
+  notPlanted: "Your note wasn’t planted. Copy it before leaving.",
+  yourNote: "Your message",
+  privateNote:
+    "Your note and signature stay private. Only the owner will be able to read them.",
+  plantNow: "Plant this flower",
+  plantSaved: "Your flower is planted. Your note is sealed for the new year.",
+  plantTaken:
+    "Someone just planted here. Your draft is safe. Choose another spot.",
+  plantClosed:
+    "Planting has ended. Enjoy the garden while the notes stay sealed.",
+  gardenFull: "This garden is full of love. Every flower has found its place.",
+  staleGarden: "Couldn’t refresh the spots. Availability may have changed.",
+  sealedUntil:
+    "Notes stay sealed until at least {date}. Opening them isn’t available yet.",
+  plantRetry: "Retry this planting",
   existing:
     "This browser will switch to the new garden. Save the current code first.",
   linked: "This garden will join your verified gardens.",
@@ -88,7 +112,7 @@ export const en = {
     "Each guest picks a flower and leaves a sealed message, signed or anonymous.",
   open: "Open the flowers",
   owner: "Only you can read the notes, starting {date}.",
-  coming: "Create your garden now. Guest planting is still in preview.",
+  coming: "Create a garden and invite loved ones to plant a note.",
   title: "Garden preview",
   ring: "Choose a glowing ring on the grass.",
   taken: "That spot is taken. Choose another.",

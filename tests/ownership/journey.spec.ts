@@ -1,3 +1,4 @@
+import { plantAsVisitor } from "./planting";
 import { test, expect, type Page } from "@playwright/test";
 import { fork } from "node:child_process";
 import { loadEnvFile } from "node:process";
@@ -139,6 +140,7 @@ test("real Next routes, isolated Neon, intercepted mail and browser scope", asyn
     await expect(page.getByLabel("Keeper name")).toHaveValue("Bituin");
     await expect(page.getByLabel("Hairstyle")).toHaveValue("Braids");
     await click(page, "Cancel");
+    await plantAsVisitor(page, other, origin);
     await click(page, "Verify email");
     await click(page, "Send a six-digit code");
     await expect(

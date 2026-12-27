@@ -38,12 +38,16 @@ export function useLanguage() {
     [locale],
   );
 }
-export function useDocumentLanguage(garden: boolean) {
+export function useDocumentLanguage(garden: boolean, personal = false) {
   const { locale, t } = useLanguage();
   useEffect(() => {
     document.documentElement.lang = locale;
-    document.title = garden ? t.title + " | Dearbloom" : "Dearbloom";
-  }, [locale, t, garden]);
+    document.title = personal
+      ? t.sanctuary + " | Dearbloom"
+      : garden
+        ? t.title + " | Dearbloom"
+        : "Dearbloom";
+  }, [locale, t, garden, personal]);
 }
 export function Language() {
   const ready = useSyncExternalStore(
@@ -83,7 +87,7 @@ export function Schedule({
   label,
   schedule = demoSchedule,
 }: {
-  label: "door" | "owner" | "onlyOwner";
+  label: "sealedUntil" | "door" | "owner" | "onlyOwner";
   schedule?: { instant: string; zone: string };
 }) {
   const { locale, t, message } = useLanguage();
