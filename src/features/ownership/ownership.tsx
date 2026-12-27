@@ -2,10 +2,18 @@
 import { RevealStatus } from "../reveal/status";
 import { Share } from "../invitations/share";
 import { invitationPath } from "../invitations/links";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffectEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SiteHeader } from "@/components/site-header";
+import { Support } from "@/components/support";
 import { useLanguage } from "@/lib/i18n/client";
 import { formatInstant } from "@/lib/schedule";
 import type { Feedback, Managed, Result } from "./contracts";
@@ -57,6 +65,8 @@ export function Ownership({ start }: { start: Entry }) {
   const [until, wait] = useState(0);
   const [expires, expire] = useState(0);
   const [now, tick] = useState(0);
+  const generation = useRef(0);
+  const channel = useRef<BroadcastChannel | null>(null);
   const job = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const item = items?.find((i) => i.garden.inviteId === target) ?? items?.[0];
@@ -73,8 +83,25 @@ export function Ownership({ start }: { start: Entry }) {
   const purpose = personal ? "verify" : "recover";
   const garden = personal ? item?.garden.inviteId : undefined;
   const cooldown = Math.max(0, Math.ceil((until - now) / 1000));
+  const changed = useEffectEvent(() => {
+    generation.current++;
+    setItems([]);
+    setOrigin(undefined);
+    go("my-gardens", "");
+    fail("denied");
+  });
   useEffect(() => {
     let cancelled = false;
+    const events =
+      typeof BroadcastChannel === "function"
+        ? new BroadcastChannel("dearbloom-session")
+        : null;
+    channel.current = events;
+    if (events)
+      events.onmessage = () => {
+        cancelled = true;
+        changed();
+      };
     request("en", { action: "list" }).then((r) => {
       if (!cancelled) {
         setOrigin(r.origin);
@@ -89,6 +116,7 @@ export function Ownership({ start }: { start: Entry }) {
     window.addEventListener("pageshow", restore);
     return () => {
       cancelled = true;
+      events?.close();
       window.removeEventListener("pageshow", restore);
     };
   }, []);
@@ -120,10 +148,12 @@ export function Ownership({ start }: { start: Entry }) {
   }
   async function refreshOwner(id?: string) {
     if (job.current) return;
+    const version = generation.current;
     job.current = true;
     busy(true);
     try {
       const result = await request(locale, { action: "list" });
+      if (version !== generation.current) return;
       if (!result.items) {
         go("my-gardens");
         fail(result.error ?? "unavailable");
@@ -150,11 +180,13 @@ export function Ownership({ start }: { start: Entry }) {
     id = target,
   ) {
     if (job.current) return;
+    const version = generation.current;
     job.current = true;
     busy(true);
     fail(undefined);
     try {
       const result = await request(locale, cmd);
+      if (version !== generation.current) return;
       retry((n) => n + 1);
       if (result.seconds) {
         const n = Date.now();
@@ -173,14 +205,16 @@ export function Ownership({ start }: { start: Entry }) {
         show(result.key);
       }
       if (result.key || cmd.action === "confirm" || cmd.action === "logout") {
-        if (typeof BroadcastChannel === "function") {
-          const channel = new BroadcastChannel("dearbloom-session");
-          channel.postMessage("changed");
-          channel.close();
+        channel.current?.postMessage("changed");
+        if (cmd.action === "logout") {
+          setItems([]);
+          setOrigin(undefined);
+          go("my-gardens", "");
         }
         history.replaceState(null, "", href("/my-gardens"));
       }
       const updated = await request(locale, { action: "list" });
+      if (version !== generation.current) return;
       setOrigin(updated.origin);
       setItems(updated.items ?? []);
       if (!result.key) go(next, id);
@@ -563,6 +597,9 @@ export function Ownership({ start }: { start: Entry }) {
               </Button>
             )}
           </fieldset>
+        )}
+        {(view === "recover" || view === "my-gardens") && (
+          <Support topic="privacyHelp" />
         )}
         {(pending || !items) && <p role="status">{t.saving}</p>}
         {error && (

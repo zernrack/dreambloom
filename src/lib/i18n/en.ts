@@ -1,4 +1,10 @@
 export const en = {
+  reportGarden: "Report garden or spam",
+  reportLetter: "Report a message",
+  privacyHelp: "Help, privacy and deletion requests",
+  supportSafety:
+    "Describe the issue without sending private messages, recovery keys or verification codes. Your email address will be visible to support.",
+  supportOffline: "Email support isn’t available yet.",
   cardCreate: "Create your own garden",
   cardStart: "Make a share card",
   cardClose: "Back to invitation",

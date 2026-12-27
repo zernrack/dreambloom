@@ -1,5 +1,11 @@
 import type { Dictionary } from "./config";
 export const fil = {
+  reportGarden: "Iulat ang hardin o spam",
+  reportLetter: "Iulat ang mensahe",
+  privacyHelp: "Tulong, privacy at paghiling ng pagbura",
+  supportSafety:
+    "Ilarawan ang problema. Huwag isama ang pribadong mensahe o mga code para sa pagbawi o pag-verify. Makikita ng support team ang email mo.",
+  supportOffline: "Wala pang email para sa tulong.",
   cardCreate: "Gumawa ng sarili mong hardin",
   cardStart: "Gumawa ng kard",
   cardClose: "Bumalik sa paanyaya",

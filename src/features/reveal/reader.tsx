@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Support } from "@/components/support";
 import { useLanguage } from "@/lib/i18n/client";
 import type { Placement } from "../persistence/contracts";
 import { PixelFlower } from "../garden/flower";
@@ -126,6 +127,7 @@ export function Reader({
             <blockquote ref={note} dir="auto" tabIndex={0}>
               {letter.message}
             </blockquote>
+            <Support topic="reportLetter" />
           </>
         ) : state === "denied" ? (
           <>

@@ -72,7 +72,7 @@
   margin-top: 6px;
   line-height: 1.22;
 }
-.welcome summary,
+.welcome > summary,
 .welcome section {
   background: var(--background);
   border: 2px solid var(--foreground);
@@ -81,16 +81,16 @@
     0 3px var(--foreground),
     inset 0 -4px #e9c78f;
 }
-.welcome summary {
+.welcome > summary {
   cursor: pointer;
   list-style: none;
   padding: 5px 25px 9px;
   min-height: 44px;
 }
-.welcome summary::-webkit-details-marker {
+.welcome > summary::-webkit-details-marker {
   display: none;
 }
-.welcome summary:after {
+.welcome > summary:after {
   content: "";
   position: absolute;
   right: 9px;
@@ -99,7 +99,7 @@
   height: 14px;
   background: url(/art/chevron.svg) center/contain no-repeat;
 }
-.welcome[open] summary:after {
+.welcome[open] > summary:after {
   transform: rotate(180deg);
 }
 .welcome strong {
@@ -131,10 +131,10 @@
   .welcome {
     width: calc(100% - 104px);
   }
-  .welcome summary {
+  .welcome > summary {
     padding-inline: 10px 20px;
   }
-  .welcome summary span {
+  .welcome > summary span {
     font-size: 0.88rem;
   }
 }
