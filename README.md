@@ -23,15 +23,19 @@ The application uses Next.js App Router, strict TypeScript and Tailwind CSS. vin
 
 ## Environment and Neon isolation
 
-Copy `.env.example` to `.env.local` once for vinext, Next.js, Bun and Drizzle. Keep this file private. If migrating, preserve any unique values from `.dev.vars` before removing it. That file takes precedence in the local Worker. Configure each remote Worker separately with its own variables and secret.
+For the landing page and fictional garden, run `bun run dev:vinext` without credentials. For persistent ownership, use one private `.env.local` for vinext, Next.js, Bun and Drizzle. If you have an older `.dev.vars`, move any unique settings into `.env.local` before removing it. The Worker prioritizes that file.
 
-| Server key   | Value                                                               |
-| ------------ | ------------------------------------------------------------------- |
-| APP_ENV      | Exactly development, preview or production                          |
-| APP_URL      | Public HTTP(S) origin for this instance, including its local port   |
-| DATABASE_URL | Private Neon PostgreSQL connection URL with user, host and database |
+```sh
+# First setup only. Preserve an existing .env.local.
+cp -n .env.example .env.local
+chmod 600 .env.local
+openssl rand -hex 32
+```
 
-Use only Neon development and production. For local development and integration tests set APP_ENV=development and a direct development DATABASE_URL with sslmode=require. Independently copy the direct hostname from Neon development → Connect (pooling off) into NEON_DEVELOPMENT_HOST. Never use production locally. Static previews need no database. Persistent preview writes require a dedicated database and role within development.
+1. Keep `APP_ENV=development` and `APP_URL=http://localhost:3001`. Paste the generated value into `EMAIL_CHALLENGE_SECRET` once. Keep it private.
+2. In Neon select **development → Connect**, disable pooling and copy the direct connection string with `sslmode=require` into `DATABASE_URL`. Independently verify the direct hostname in Neon and set `NEON_DEVELOPMENT_HOST` to that hostname alone. Never use production locally.
+3. For local forms without Turnstile, set `ALLOW_LOCAL_FORMS=yes` on loopback only. Leave the five Resend and Turnstile fields blank for everyday development. See [persistent ownership](#persistent-ownership) for provider testing.
+4. Check the [development migrations](#development-migrations) before using a fresh database. Restart the dev server after changing settings. Open `/create` and check that `/my-gardens` loads without a configuration error.
 
 Pass the complete Worker bindings object to `createDb(env)` in server code, or call `createDb(process.env)` in Next.js. The factory validates only that source with Zod, then constructs Drizzle over Neon serverless HTTP. Missing values fail at call time. Never merge binding sources, log connection URLs, serialize server configuration or use VITE_ or NEXT_PUBLIC_ for secrets.
 
@@ -68,14 +72,42 @@ Run lint, format:check, test, test:e2e, build, build:vinext and typecheck sequen
 
 ## Persistent ownership
 
-1. Use the verified direct Neon development host and [migration workflow](docs/architecture/data-model.md). On an authorized development target review generated SQL, run `bun run db:check`, then `bun run db:migrate`. Never use production locally.
-2. In `.env.local` set the exact vinext APP_URL (`http://localhost:3001` by default), DATABASE_URL, NEON_DEVELOPMENT_HOST and a random EMAIL_CHALLENGE_SECRET of at least 32 bytes. Local loopback development can explicitly set ALLOW_LOCAL_FORMS=yes. The `bun run dev` script overrides APP_URL for Next.js only with `http://localhost:3000`. For another port use `NEXT_DEV_ORIGIN=http://localhost:3002 bun run dev --port 3002`. Use development only.
-3. Open /create, save the garden-specific recovery code and acknowledge it. /my-gardens manages the current scope. /recover accepts a private code once and displays its replacement, or challenges a previously verified address. Entering an email never grants ownership. Without a verified link, losing both the code and all sessions can mean permanent loss.
-4. For real development mail set DEARBLOOM_MAIL_BINDINGS=development in the shell launching vinext. Set RESEND_API_KEY, RESEND_FROM_EMAIL and a single approved RESEND_TEST_RECIPIENT in the local secret file. Use a separate sending-only key, verified sender domain and disabled tracking. For real local Turnstile set DEARBLOOM_LOCAL_TURNSTILE=1 in the shell, remove the local exemption and provide both keys. See [email delivery](docs/architecture/email-delivery.md).
-5. Run `bun run test:integration` on pinned development. After `bun run build`, run `PLAYWRIGHT_CHANNEL=chrome bun run test:ownership`. The latter starts an isolated Next server on loopback port 3215, intercepts Resend in the test process and exercises real HTTP and SQL. Both suites drop only their random schemas. Never run against production. The ordinary Playwright suite requires no database.
+1. Complete [local setup](#environment-and-neon-isolation) and run `bun run dev:vinext`. The Next.js fallback `bun run dev` sets its own origin to `http://localhost:3000`. For another port use `NEXT_DEV_ORIGIN=http://localhost:3002 bun run dev --port 3002`.
+2. Open /create, save the garden-specific recovery code and acknowledge it. /my-gardens manages the current scope. /recover accepts a private code once and displays its replacement, or challenges a previously verified address. Entering an email never grants ownership. Without a verified link, losing both the code and all sessions can mean permanent loss.
+3. For real development mail set DEARBLOOM_MAIL_BINDINGS=development in the shell launching vinext. Set RESEND_API_KEY, RESEND_FROM_EMAIL and a single approved RESEND_TEST_RECIPIENT in the local secret file. Use a separate sending-only key, verified sender domain and disabled tracking. For real local Turnstile set DEARBLOOM_LOCAL_TURNSTILE=1 in the shell, remove the local exemption and provide both keys. See [email delivery](docs/architecture/email-delivery.md).
+4. Run `bun run test:integration` on pinned development. After `bun run build`, run `PLAYWRIGHT_CHANNEL=chrome bun run test:ownership`. The latter starts an isolated Next server on loopback port 3215, intercepts Resend in the test process and exercises real HTTP and SQL. Both suites drop only their random schemas. Never run against production. The ordinary Playwright suite requires no database.
+
+### Optional ownership settings
+
+The server defaults to 30-day sessions (`OWNER_SESSION_DAYS`), 10-minute codes (`EMAIL_CODE_MINUTES`), five attempts per code (`EMAIL_CODE_ATTEMPTS`) and 60 seconds between sends (`EMAIL_RESEND_SECONDS`). Leave these unset for normal development. The current vinext Worker uses the defaults because these overrides have no Worker bindings.
 
 ### Remote prerequisites
 
-Keep KV IDs and the existing GitHub build commands. Static previews work without owner bindings. For a trusted preview only, provision a dedicated database and restricted role inside the existing development branch under separate authorization. Apply the reviewed migrations there. Configure a stable HTTPS preview origin and an allowed [Turnstile hostname](https://developers.cloudflare.com/turnstile/). Set the **build flag** DEARBLOOM_OWNER_BINDINGS=preview, and optionally DEARBLOOM_MAIL_BINDINGS=preview. Add matching **runtime secrets** APP_URL (the exact preview origin), DATABASE_URL, NEON_DEVELOPMENT_HOST, EMAIL_CHALLENGE_SECRET, TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY to the preview environment. For mail add the three Resend settings above. Never expose secrets as build flags. The config sets APP_ENV by target. Without these bindings protected actions fail closed. Keep untrusted PRs away from those credentials.
+Use the existing [Workers Builds commands](docs/architecture/cache-policy.md) for `dearbloom`. Keep `.env.local` on your machine. Configure each target independently.
 
-Production requires separate migration authorization, a production-specific origin, secrets, sender, widget and live delivery and abuse checks. Use production values for the two target flags only after approval. Production does not use the development hostname or test recipient. Review [recovery risk](docs/security/recovery-credentials.md), retention and session revocation before launch.
+**Build variables** select the bindings. For a public demo without persistent ownership, supply the two distinct KV IDs and leave both Dearbloom flags unset. The owner API then returns 503 by design.
+
+| Variable                                                     | Trusted preview         | Production (main only)  |
+| ------------------------------------------------------------ | ----------------------- | ----------------------- |
+| `GUNITA_KV_PREVIEW_ID`                                       | Preview namespace ID    | Preview namespace ID    |
+| `GUNITA_KV_PRODUCTION_ID`                                    | Production namespace ID | Production namespace ID |
+| `DEARBLOOM_OWNER_BINDINGS` for persistence                   | `preview`               | `production`            |
+| `DEARBLOOM_MAIL_BINDINGS` for optional mail with persistence | `preview`               | `production`            |
+
+Both IDs are checked for isolation. Only the selected namespace is bound. The Worker sets `APP_ENV` automatically. Use separate build scopes for the target flags. A mismatched owner flag disables ownership.
+
+**Runtime secrets** for persistent ownership belong on the corresponding Worker or preview base. Never put them in build variables or expose them to untrusted PRs. Never set `ALLOW_LOCAL_FORMS` remotely.
+
+| Runtime key                                       | Trusted preview                                       | Production                                 |
+| ------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------ |
+| `APP_URL`                                         | Exact stable HTTPS preview origin                     | Exact live HTTPS origin                    |
+| `DATABASE_URL`                                    | Dedicated database and restricted role in development | Production database                        |
+| `NEON_DEVELOPMENT_HOST`                           | Verified direct development hostname                  | Omit                                       |
+| `EMAIL_CHALLENGE_SECRET`                          | Fresh 32-byte secret                                  | Separate fresh 32-byte secret              |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`      | Preview hostname widget                               | Live hostname widget                       |
+| `RESEND_API_KEY`, `RESEND_FROM_EMAIL` (mail only) | Development sending key and verified sender           | Production sending key and verified sender |
+| `RESEND_TEST_RECIPIENT` (mail only)               | One approved recipient                                | Omit                                       |
+
+Before enabling writes, obtain authorization for the isolated preview database and role within development, apply reviewed migrations there and configure [Turnstile](https://developers.cloudflare.com/turnstile/). Use the same exact origin for testing as `APP_URL`. Per-commit URLs with a different host will fail origin checks. Rebuild after changing flags. On the trusted preview verify creation, reload and code rotation with synthetic data. Test email only with the approved recipient.
+
+Production requires separate migration approval, live provider and abuse checks, and review of [recovery risk](docs/security/recovery-credentials.md), retention and session revocation. Never run development migration commands against production.
