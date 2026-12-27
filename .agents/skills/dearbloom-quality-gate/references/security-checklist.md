@@ -38,3 +38,5 @@ Test cross-garden denial, contact correction, private response cache headers, st
 Send synthetic canaries. Inspect errors, success, HTML, RSC, owner projections, cache directives and logs. Reject forged origins, invalid layouts, missing remote proof and oversized writes. Check durable limits.
 
 Verify that forwarded links never carry credentials, grant ownership or expose sealed text. See [Invitation and visitor test matrix](public-invitation-test-matrix.md).
+
+Block release for unauthorized disclosure through any channel. See [Private message security and accessibility checks](reveal-test-matrix.md).

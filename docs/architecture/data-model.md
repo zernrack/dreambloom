@@ -1,6 +1,6 @@
 # Dearbloom persistence
 
-The preview still uses fixtures. Only trusted internal callers can use the server-only store, selectors and services in `src/features/persistence`. The Task 5 owner POST handler operates on explicitly scoped projections. The guest POST handler supports planting. Neither endpoint reads notes for display.
+The preview still uses fixtures. Only trusted internal callers can use the server-only store, selectors and services in `src/features/persistence`. The Task 5 owner POST handler operates on explicitly scoped projections. The guest POST handler supports planting. Only the protected owner open command retrieves an individual note.
 
 ## PostgreSQL schema
 

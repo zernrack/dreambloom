@@ -87,3 +87,5 @@ See [Git connection](https://developers.cloudflare.com/workers/ci-cd/builds/), [
 English and /fil have distinct static paths. Legacy ?lang=fil links redirect to the Filipino tree. Keep private data out of both. The POST-only /api/owner endpoint uses explicit private no-store browser and CDN headers with fresh Neon authorization. My gardens reloads after edits, so there is no application snapshot to invalidate. Never cache codes, contacts, rate windows, scopes or [visitor clock displays](internationalization.md).
 
 Cache only generic shells by locale and path. Keep invitation lookups, server time and owner replies out of KV. See [public routing](../architecture/public-routing.md).
+
+Never prefetch owner letters. Apply private no-store to the selected read and every error. See [individual reveal](../architecture/reveal-engine.md).

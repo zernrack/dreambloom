@@ -38,3 +38,5 @@ An email match never links independent gardens. Link only with current garden au
 A valid invite allows guest planting without identity. Apply the same rules to owners in the visitor flow. Follow [guest protections](../../../../docs/security/contribution-security.md).
 
 Unverified owners with scoped sessions can share immediately. See [Public access boundaries](public-access-boundaries.md).
+
+A verified identity can have eligible and sealed gardens simultaneously. See [Message access control](message-access-control.md).

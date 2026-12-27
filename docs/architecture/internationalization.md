@@ -19,3 +19,5 @@ Chrome rendered the built local Worker in English and Filipino with Three.js. Th
 Use /g/[invite] and /fil/g/[invite] for localized visitor shells. Resolve safe error keys in the current dictionary. Never translate notes, signatures or greetings.
 
 Choose the invitation path from the selected language. Format the stored instant in the garden zone regardless of that choice. See [public routing](../architecture/public-routing.md).
+
+Translate reader controls and anonymous labels only. Preserve all author text, Unicode and line breaks. See [individual reveal](../architecture/reveal-engine.md).

@@ -27,3 +27,5 @@ Keep public metadata separate from management and recovery. Exclude addresses, O
 Public placement and aggregate counts may come only from [safe projections](../../../../docs/architecture/data-model.md). Exclude signatures, private notes and all owner or proof data.
 
 Use generic localized titles, noindex, nofollow and same-origin referrers. Omit the greeting and discovery links. See [Unlisted links and native sharing](public-invitations.md).
+
+Keep generic localized metadata after closure. See [Sharing after New Year](post-reveal-privacy.md).

@@ -6,8 +6,8 @@ The server resolves January 1 at local midnight with Intl. It samples offsets at
 
 For 2027, Manila maps to 2026-12-31T16:00Z, Kathmandu to 2026-12-31T18:15Z and New York to 2027-01-01T05:00Z. The Manila demo displays December 31 at 11 am in New York. Every viewer of one garden shares its single instant.
 
-Future private reads require a fresh authorized owner session for that garden and trusted server time at or beyond reveal_at. Test before, exactly at and after, across viewer zones and stale public displays. Neither countdown, client clock, door animation, locale nor KV grants access. No private read or unlock endpoint exists today.
+Individual private reads require a fresh authorized owner session for that garden and trusted server time at or beyond reveal_at. Test before, exactly at and after, across viewer zones and stale public displays. Neither countdown, client clock, door animation, locale nor KV grants access. See [the owner read operation](../architecture/reveal-engine.md).
 
-Creation rejects a passed January 1 without substituting another year on submission. Editors cannot change this schedule. Both garden and verified identity sessions need valid garden scope for future private reads. Email verification is optional. No recovery, calendar, animation or cookie alone opens a sealed message.
+Creation rejects a passed January 1 without substituting another year on submission. Editors cannot change this schedule. Both garden and verified identity sessions need valid garden scope for private reads. Email verification is optional. No recovery, calendar, animation or cookie alone opens a sealed message.
 
 [Planting](../architecture/contribution-engine.md) closes at equality. A matched completed retry can reconcile after midnight. Even then no response contains the note or sender.

@@ -44,3 +44,5 @@ Report actual migration target, fake versus live delivery, Turnstile status, unc
 Separate mock occupancy, live isolated development writes, simulated mail, Workers preview and physical GPU evidence. Report deadline, capacity and concurrency results.
 
 Check the actual preview origin and API responses separately from the Worker build. See [Invitation and visitor test matrix](public-invitation-test-matrix.md).
+
+Report mocked clocks, synthetic captures and preview limitations. See [Private message security and accessibility checks](reveal-test-matrix.md).

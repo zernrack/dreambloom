@@ -33,7 +33,7 @@ The shared baseline records the demo fixture; use the persisted UTC reveal insta
 
 Use trusted server time and the authoritative Neon reveal instant. Verify ownership independently of public garden snapshots. Cached countdowns never control access. Keep both locked and unlocked private content outside KV, framework caches and shared responses. See `docs/architecture/cache-policy.md`.
 
-Any future 3D opening animation is presentation only. The server must authorize each read independently of the renderer.
+The flower opening animation is presentation only. The server must authorize each read independently of the renderer.
 
 
 ## Living garden
@@ -48,6 +48,8 @@ Resolve January 1 on the server. Reject ambiguous or skipped midnight. Show loca
 
 Creation fixes the UTC instant for the chosen January 1 and IANA zone. Access requires current authorized scope plus trusted time. Either session scope can qualify without separate email proof.
 
-Use the [contribution acceptance point](../../../../docs/architecture/contribution-engine.md). Stop new writes at equality, after lock waits. Keep both message and sender sealed even after closure until a separate authorized read is implemented.
+Use the [contribution acceptance point](../../../../docs/architecture/contribution-engine.md). Stop new writes at equality, after lock waits. Only the protected open command may return message and sender after closure.
 
 Show remaining places separately from deadline eligibility. Never unlock a note at zero. See [Public countdown](public-countdown.md).
+
+Use the stored timestamptz, even when a visitor moves abroad. See [Private reveal and trusted time](private-reveal-service.md).

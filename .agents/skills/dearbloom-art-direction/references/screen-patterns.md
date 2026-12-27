@@ -42,3 +42,5 @@ Use the existing inputs, a single paste-friendly OTP field, focus management and
 Use [guest planting](../../../../docs/design/garden-interaction-spec.md). Default to anonymous, offer an optional signature and retain drafts on collisions. Announce pending, retry, success, full and closed states in both languages.
 
 Check portrait, short landscape, safe areas and the keyboard with the composer open. See [Invitation and visitor experience](invitation-experience.md).
+
+Check focus, scrolling, reduced motion and both languages on narrow screens. See [New Year and private reading](new-year-reveal-experience.md).

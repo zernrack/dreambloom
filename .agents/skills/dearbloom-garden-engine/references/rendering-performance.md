@@ -32,3 +32,5 @@ Batch accessories, chime and wings. Confirm changing a preset retains the canvas
 Exercise 0, 50, 100, 199 and 200 across nine areas. Measure one active canvas, rotation, list latency and fallback parity.
 
 Update the countdown separately from the frame loop. Check 200 flowers and reduced motion. See [Public garden experience](public-garden-experience.md).
+
+Check all 200 slots with bounded effects and no bulk text reads. See [Bahay kubo and flower opening](reveal-interactions.md).

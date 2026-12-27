@@ -2,7 +2,7 @@
 
 **Let your words bloom.**
 
-Dearbloom is a mobile-first, Filipino-inspired memory garden. An owner can share a garden link without registering. Visitors plant flowers containing text messages for the owner to read on New Year's Day. The landing page links to an interactive 3D Enchanted Garden preview at `/preview/garden`. It discards drafts and resets on reload. Persistent creation and passwordless management require configured runtime bindings. Invited guests can plant with those bindings. Message opening is unavailable. See [journeys](docs/product/user-journeys.md) and the [garden specification](docs/design/garden-interaction-spec.md).
+Dearbloom is a mobile-first, Filipino-inspired memory garden. An owner can share a garden link without registering. Visitors plant flowers containing text messages for the owner to read on New Year's Day. The landing page links to an interactive 3D Enchanted Garden preview at `/preview/garden`. It discards drafts and resets on reload. Persistent creation and passwordless management require configured runtime bindings. Invited guests can plant with those bindings. Authorized owners can open individual flowers from New Year onward. See [journeys](docs/product/user-journeys.md) and the [garden specification](docs/design/garden-interaction-spec.md).
 
 See [naming and deployment compatibility](docs/architecture/system-architecture.md#naming-and-deployment-compatibility) before changing repository or Worker settings.
 
@@ -122,8 +122,16 @@ Set an exact loopback `APP_URL` locally. Each preview needs its own matching HTT
 
 Expand the garden name to read the welcome and see the garden’s New Year date. The countdown follows the stored instant across visitor timezones. Full and closed gardens remain explorable. Invitations use generic noindex metadata. No invitation migration is required.
 
-Open **My gardens → Open visitor link** to visit `/g/[invite]` or `/fil/g/[invite]`. Anyone with the public link can plant without email while space and time remain. Pick a species and spot, write a plain text note and optionally sign. The default is anonymous. Notes and signatures are private. Message opening is unfinished. Never share the recovery code.
+Open **My gardens → Open visitor link** to visit `/g/[invite]` or `/fil/g/[invite]`. Anyone with the public link can plant without email while space and time remain. Pick a species and spot, write a plain text note and optionally sign. The default is anonymous. Notes and signatures are private. Only an authorized owner can open a message after planting closes. Never share the recovery code.
 
 [Persistent planting](docs/architecture/contribution-engine.md) uses the existing 0000 and 0001 migrations. No Task 6 migration is needed. New gardens start empty with 200 locations across nine areas. Planting closes at the stored UTC instant for January 1 midnight in the selected garden zone. Preview samples stay local.
 
 Use the persistence bindings above with the exact allowed origin, pinned development database and Turnstile action `plant`. See [write protections](docs/security/contribution-security.md). Resend is unnecessary for planting. Run `bun run db:check`, `bun run test:integration`, `PLAYWRIGHT_CHANNEL=chrome bun run test:e2e`, then after a Next build `PLAYWRIGHT_CHANNEL=chrome bun run test:ownership` for real isolated planting and fake email. Set PLANT_METRICS=yes for local fixture timings. Validate remote proof and persistence separately before launch.
+
+## New Year reading
+
+At January 1 midnight in the garden’s selected IANA zone, new planting ends permanently. PostgreSQL compares trusted time to the stored UTC instant on every read. At or after that instant a valid owner can choose **My gardens → Open your flowers**, visit the bahay kubo, select a flower and choose **Open flower**. Reread any time. Unverified sessions and private recovery codes after redemption cover one garden. Verified identity sessions cover their associated gardens, each on its own schedule.
+
+Public links stay explorable without reading access. The private POST returns a single note and nullable sender with browser and CDN caching disabled. See [reveal architecture](docs/architecture/reveal-engine.md).
+
+Run `bun run test`, `bun run test:e2e`, `bun run test:integration`, then `bun run build` and `bun run test:ownership`. Use the pinned development settings above. Tests create disposable schemas, simulate mail and change only fixture dates. Set `REVEAL_SCREENSHOTS=yes` for synthetic Chrome captures. No new bindings or migrations are required. Verify existing schema, isolated preview origin, Turnstile and owner recovery before release. Production deployment and migrations require separate authorization.

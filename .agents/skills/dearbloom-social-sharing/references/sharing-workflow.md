@@ -24,3 +24,5 @@ Public invitations identify gardens only. Never share recovery credentials or ow
 Use /g/[invite] or /fil/g/[invite]. Confirmed planting opens no sharing workflow. Never share submission keys.
 
 Verify both languages and cancellation with a clean browser context. See [Unlisted links and native sharing](public-invitations.md).
+
+No automatic exports or share action inside the reader. See [Sharing after New Year](post-reveal-privacy.md).

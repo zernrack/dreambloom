@@ -5,3 +5,5 @@ Check canonical development and preview origins, invalid identifiers, noindex, s
 Exercise the welcome, all areas, persistent planting and reload. Test failed reads, conflicts, full and closed exploration, incorrect visitor time, keyboard, reduced motion and non-WebGL. Record browser coverage, untested hardware and preview failures.
 
 See [public routing](../../../../docs/architecture/public-routing.md) for origin configuration, privacy and verification.
+
+Confirm post-deadline public responses exclude note and signature. See [Private message security and accessibility checks](reveal-test-matrix.md).

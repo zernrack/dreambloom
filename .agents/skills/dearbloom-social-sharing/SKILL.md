@@ -20,6 +20,8 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Sharing after New Year](references/post-reveal-privacy.md)
+
 - [Unlisted links and native sharing](references/public-invitations.md)
 
 

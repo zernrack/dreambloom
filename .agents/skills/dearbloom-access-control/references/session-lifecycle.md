@@ -24,3 +24,5 @@ Keep garden and identity scopes exclusive. Rotate on creation, proof and recover
 Omit cookies on guest requests. Require the configured origin, durable budgets and a fresh plant proof on remote new writes. Never issue a guest session.
 
 Public reads omit credentials and must never issue sessions. See [Public access boundaries](public-access-boundaries.md).
+
+Discard private content on session changes and ignore late results after leaving. See [Message access control](message-access-control.md).

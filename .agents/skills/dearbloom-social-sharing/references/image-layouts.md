@@ -32,3 +32,5 @@ Never capture a management screen, private key, OTP or email in a share image. U
 Future renders must omit composition fields, ghosts and receipt overlays. Use only confirmed public flowers.
 
 Keep the owner postcard in the app. Personalized exports remain Task 9. See [Unlisted links and native sharing](public-invitations.md).
+
+Never reuse the private reader in future story cards. See [Sharing after New Year](post-reveal-privacy.md).

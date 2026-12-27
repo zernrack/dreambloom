@@ -5,3 +5,5 @@ Preserve the opaque UUID across edits and recovery. Build the selected language 
 Call Web Share directly from a gesture with only branding, localized copy and the link. Ignore cancellation. Keep Copy link available and select the URL if clipboard permission fails. Confirm copying only after fulfillment. Anyone with a forwarded link can visit.
 
 See [public routing](../../../../docs/architecture/public-routing.md) for origin configuration, privacy and verification.
+
+A forwarded invitation still grants public exploration only. See [Sharing after New Year](post-reveal-privacy.md).

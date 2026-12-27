@@ -44,3 +44,5 @@ Repeat before, at and after midnight for both ownership scopes. Cover recovered 
 Check new planting at T−1 ms, T and T+1 ms. Only the first qualifies. Test late lock acquisition, exact completed replay and changed sender rejection. No current endpoint releases text at any instant.
 
 Compare Manila, Los Angeles, London, Kolkata and Sydney with distant visitors, suspended tabs and incorrect device time. See [Public countdown](public-countdown.md).
+
+Test one millisecond before, at, one millisecond after and a day later. Include seven zones and a manipulated browser. See [Private reveal and trusted time](private-reveal-service.md).

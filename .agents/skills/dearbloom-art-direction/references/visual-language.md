@@ -31,3 +31,5 @@ Keep the valley and botanical details around warm, readable pixel typography. Di
 Pair the small pixel flower and numbered bed on a warm paper strip. Keep the counter near the label and the bloom in view.
 
 Keep the countdown legible against bright foliage without covering camera controls. See [Invitation and visitor experience](invitation-experience.md).
+
+Pair pixel flowers with legible, selectable letter text. See [New Year and private reading](new-year-reveal-experience.md).

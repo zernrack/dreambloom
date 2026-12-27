@@ -20,6 +20,8 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Private message security and accessibility checks](references/reveal-test-matrix.md)
+
 - [Invitation and visitor test matrix](references/public-invitation-test-matrix.md)
 
 

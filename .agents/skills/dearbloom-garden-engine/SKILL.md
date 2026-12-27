@@ -20,6 +20,8 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Bahay kubo and flower opening](references/reveal-interactions.md)
+
 - [Public garden experience](references/public-garden-experience.md)
 
 
