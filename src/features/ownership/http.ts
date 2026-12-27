@@ -1,4 +1,5 @@
 import "server-only";
+import { openFlower } from "../reveal/service";
 import { sql } from "drizzle-orm";
 import { resend } from "@/lib/email/client";
 import { requestSchema } from "./schemas";
@@ -51,6 +52,8 @@ export async function handle(
     const secure = origin.protocol === "https:";
     const prefix = secure ? "__Host-db-" : "db-";
     const session = cookie(request, prefix + "owner");
+    if (cmd.action === "open" && !session)
+      return respond({ error: "denied" }, 403);
     const flow = cookie(
       request,
       prefix + ("purpose" in cmd ? cmd.purpose : "none"),
@@ -63,6 +66,15 @@ export async function handle(
       : request.headers.get("CF-Connecting-IP") || "shared";
     const store = formStore(env, local);
     const { db, sessions } = store;
+    if (cmd.action === "open") {
+      const result = await openFlower(store, hash, cmd);
+      if (typeof result === "string")
+        return Response.json(
+          { error: result },
+          { headers, status: result === "invalid" ? 404 : 403 },
+        );
+      return Response.json({ letter: result }, { headers });
+    }
     if (cmd.action === "list") {
       const items = session ? await list(store, hash) : [];
       return respond({

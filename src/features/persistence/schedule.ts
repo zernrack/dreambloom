@@ -45,3 +45,6 @@ export function resolveMidnight(year: number, zone: string) {
   if (matches.size !== 1) throw new Error("Ambiguous or nonexistent midnight");
   return new Date([...matches][0]);
 }
+
+export const canReveal = (deadline: SQL, clock: SQL) =>
+  sql<boolean>`not (${acceptsPlanting(deadline, clock)})`;
