@@ -3,6 +3,7 @@ import { digest } from "@/features/ownership/tokens";
 import { sql } from "drizzle-orm";
 import {
   acceptsPlanting,
+  canReveal,
   resolveMidnight,
 } from "@/features/persistence/schedule";
 import { isolated } from "./isolated";
@@ -151,13 +152,18 @@ test("the same SQL predicate excludes midnight and later in each owner zone", ()
       "Australia/Sydney",
       "Asia/Kolkata",
     ].map((zone) => resolveMidnight(2027, zone).toISOString());
-    const result = await db.execute<{ allowed: boolean; delta: number }>(sql`
- select delta,${acceptsPlanting(sql`deadline`, sql`deadline+delta*interval '1 millisecond'`)} as allowed
+    const result = await db.execute<{
+      allowed: boolean;
+      eligible: boolean;
+      delta: number;
+    }>(sql`
+ select delta,${acceptsPlanting(sql`deadline`, sql`deadline+delta*interval '1 millisecond'`)} as allowed,${canReveal(sql`deadline`, sql`deadline+delta*interval '1 millisecond'`)} as eligible
  from unnest(array[${sql.join(
    instants.map((i) => sql`${i}::timestamptz`),
    sql`,`,
- )}]) deadline cross join generate_series(-1,1) delta`);
-    expect(result.rows).toHaveLength(21);
+ )}]) deadline cross join unnest(array[-1,0,1,86400000]) delta`);
+    expect(result.rows).toHaveLength(28);
+    for (const r of result.rows) expect(r.eligible).toBe(r.delta >= 0);
     for (const r of result.rows) expect(r.allowed).toBe(r.delta < 0);
   }));
 

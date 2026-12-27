@@ -1,3 +1,5 @@
+import { openFlower } from "@/features/reveal/service";
+import { contribute } from "@/features/persistence/services";
 import { test, vi, expect } from "vitest";
 import { sql } from "drizzle-orm";
 import { isolated } from "./isolated";
@@ -42,6 +44,56 @@ test(
       const garden = item.garden.inviteId;
       expect(item.garden).toMatchObject({ count: 0, available: 200 });
       expect((await list(store, other))[0].garden.inviteId).not.toBe(garden);
+      const read = (hash: string, invite = garden, spot = 0) =>
+        openFlower(store, hash, {
+          action: "open",
+          garden: invite,
+          area: 0,
+          spot,
+        });
+      const [row] = await db
+        .select({ id: store.gardens.id })
+        .from(store.gardens)
+        .where(sql`invite_id=${garden}`);
+      const letter = {
+        message: "SECRET-CANARY 🌼\nKumusta",
+        sender: "SENDER-CANARY",
+      };
+      await contribute(store, {
+        gardenId: row.id,
+        area: 0,
+        spot: 0,
+        layout: 4,
+        species: "Rose",
+        requestId: crypto.randomUUID(),
+        ...letter,
+      });
+      expect(await read(first)).toBe("sealed");
+      expect(await read(other)).toBe("denied");
+      const [second] = await db
+        .select({ id: store.gardens.id })
+        .from(store.gardens)
+        .where(sql`invite_id=${b.invite}`);
+      const anonymous = { message: "SECOND CANARY", sender: null };
+      await contribute(store, {
+        gardenId: second.id,
+        area: 0,
+        spot: 0,
+        layout: 4,
+        species: "Daisy",
+        requestId: crypto.randomUUID(),
+        ...anonymous,
+      });
+      const recovery = await manage(
+        store,
+        guest,
+        { action: "redeem", code: b.key!, captcha: "" },
+        "en",
+        30,
+      );
+      const limited = await digest(recovery.session!);
+      expect(await read(limited)).toBe("denied");
+      expect(await read(limited, b.invite!)).toBe("sealed");
       let code = "";
       const mail: Mailer = async (_, letter) => {
         code = letter.text.match(/\d{6}/)?.[0] ?? code;
@@ -134,6 +186,7 @@ test(
       const wide = await digest(winners[0].session!);
       expect(await list(store, first)).toHaveLength(0);
       expect(await list(store, wide)).toHaveLength(1);
+      expect(await read(wide)).toBe("sealed");
       const next = await make(wide);
       const linked = await digest(next.session!);
       expect(await list(store, linked)).toHaveLength(2);
@@ -159,6 +212,21 @@ test(
       const single = await list(store, one);
       expect(single).toHaveLength(1);
       expect(single[0].identitySession).toBe(false);
+      // Advance only synthetic gardens in this disposable schema.
+      await db.execute(
+        sql`update ${store.gardens} set season_year=2020,reveal_at='2019-12-31T16:00Z' where invite_id<>${next.invite}`,
+      );
+      expect(await read(first)).toBe("denied");
+      expect(await read(wide)).toBe("denied");
+      expect(await read(linked)).toEqual(letter);
+      expect(await read(linked, next.invite!)).toBe("sealed");
+      expect(await read(linked, b.invite!)).toBe("denied");
+      expect(await read(one, next.invite!)).toBe("denied");
+      expect(await read(one, garden, 1)).toBe("invalid");
+      expect(await read(one)).toEqual(letter);
+      expect(await read(one)).toEqual(letter);
+      expect(JSON.stringify(await list(store, linked))).not.toContain("CANARY");
+      expect(await read(limited, b.invite!)).toEqual(anonymous);
       const replace = {
         action: "replace" as const,
         garden,
@@ -195,6 +263,7 @@ test(
         sql`update ${sessions} set expires=now()-interval '1 second'`,
       );
       expect(await list(store, one)).toHaveLength(0);
+      expect(await read(one)).toBe("denied");
       const origin = "http://127.0.0.1:3199";
       const res = await handle(
         new Request(origin + "/api/owner", {
@@ -205,6 +274,27 @@ test(
         { ...process.env, APP_URL: origin, OWNER_TEST_SCHEMA: ns },
         () => {},
       );
+      await db.execute(
+        sql`alter table ${store.messages} rename to missing_fixture`,
+      );
+      const broken = await handle(
+        new Request(origin + "/api/owner", {
+          method: "POST",
+          headers: {
+            origin,
+            "Content-Type": "application/json",
+            cookie: "db-owner=" + recovered.session,
+          },
+          body: JSON.stringify({
+            locale: "en",
+            command: { action: "open", garden, area: 0, spot: 0 },
+          }),
+        }),
+        { ...process.env, APP_URL: origin, OWNER_TEST_SCHEMA: ns },
+        () => {},
+      );
+      expect(broken.status).toBe(503);
+      expect(await broken.json()).toEqual({ error: "unavailable" });
       expect(res.headers.get("Cache-Control")).toContain("no-store");
       expect(await res.json()).toEqual({ items: [] });
     }),
