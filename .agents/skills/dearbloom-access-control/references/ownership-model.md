@@ -40,3 +40,5 @@ A valid invite allows guest planting without identity. Apply the same rules to o
 Unverified owners with scoped sessions can share immediately. See [Public access boundaries](public-access-boundaries.md).
 
 A verified identity can have eligible and sealed gardens simultaneously. See [Message access control](message-access-control.md).
+
+Test both garden and identity scope on the card command. See [Owner card authorization](share-export-authorization.md).

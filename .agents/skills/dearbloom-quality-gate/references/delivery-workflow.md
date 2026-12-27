@@ -46,3 +46,5 @@ Separate mock occupancy, live isolated development writes, simulated mail, Worke
 Check the actual preview origin and API responses separately from the Worker build. See [Invitation and visitor test matrix](public-invitation-test-matrix.md).
 
 Report mocked clocks, synthetic captures and preview limitations. See [Private message security and accessibility checks](reveal-test-matrix.md).
+
+Provide synthetic exported files and state any unverified device behavior. See [Export and metadata checks](share-card-test-matrix.md).

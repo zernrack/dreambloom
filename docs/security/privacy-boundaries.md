@@ -9,3 +9,7 @@ Use only development for isolated tests. Keep production credentials out of loca
 [Visitor writes](contribution-security.md) accept private text and an optional signature under a valid public invitation. Responses contain public occupancy or fixed errors. No reading rights follow a successful write.
 
 An unlisted URL may be forwarded. Exclude it from discovery, third-party referrers and diagnostics. No owner privileges travel with it. See [public routing](../architecture/public-routing.md).
+
+## Garden cards
+
+[Card generation](../architecture/social-sharing.md) excludes messages and sender names permanently, including after authorized reading. Reject extra fields. Never send the dashboard, private reader, owner addresses, recovery credentials or sessions to a rendering service.

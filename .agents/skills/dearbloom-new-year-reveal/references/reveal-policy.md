@@ -53,3 +53,5 @@ Use the [contribution acceptance point](../../../../docs/architecture/contributi
 Show remaining places separately from deadline eligibility. Never unlock a note at zero. See [Public countdown](public-countdown.md).
 
 Use the stored timestamptz, even when a visitor moves abroad. See [Private reveal and trusted time](private-reveal-service.md).
+
+A celebration neither reopens contributions nor publishes notes. See [Availability and keepsakes](post-reveal-sharing.md).

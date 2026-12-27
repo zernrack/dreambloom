@@ -20,6 +20,8 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Keepsake composition](references/share-card-art-direction.md)
+
 - [New Year and private reading](references/new-year-reveal-experience.md)
 
 - [Invitation and visitor experience](references/invitation-experience.md)

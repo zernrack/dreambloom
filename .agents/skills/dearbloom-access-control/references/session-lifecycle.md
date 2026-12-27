@@ -26,3 +26,5 @@ Omit cookies on guest requests. Require the configured origin, durable budgets a
 Public reads omit credentials and must never issue sessions. See [Public access boundaries](public-access-boundaries.md).
 
 Discard private content on session changes and ignore late results after leaving. See [Message access control](message-access-control.md).
+
+Drop old previews on session notifications and recheck scope. See [Owner card authorization](share-export-authorization.md).

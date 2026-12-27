@@ -38,13 +38,20 @@ Tagline: Let your words bloom.
 - Stop accepting contributions at the immutable reveal instant using database time after contention. Client clocks cannot authorize a write or private read. At equality and thereafter, authorize [one private flower](docs/architecture/reveal-engine.md) per explicit request using fresh session scope and database time after locks. Never schedule bulk unlocks or add clock overrides.
 - Preserve [stable public invitations](docs/architecture/public-routing.md). Keep gardens unlisted with no directory, no sitemap entries, generic localized noindex metadata and same-origin referrers. Anyone with the link can visit.
 - Keep owner sharing behind scoped authorization with optional email verification. Share only the validated APP_URL plus localized invitation path and generic copy. Offer native sharing, clipboard and manual selection. Never include recovery data.
-- Keep visitor reads credentialless and outside shared caches. Preserve the accessible list, public Keeper preferences and exploration when full or closed. Synchronize countdowns with trusted time independently of language. Revalidate at zero without unlocking messages. Keep private reading outside public routes and future Task 9 cards.
+- Keep visitor reads credentialless and outside shared caches. Preserve the accessible list, public Keeper preferences and exploration when full or closed. Synchronize countdowns with trusted time independently of language. Revalidate at zero without unlocking messages. Keep private reading outside public routes and share cards.
 - Enforce ownership verification and New Year's Day message restrictions on the server. Only authorized owners may read unlocked messages.
 - Resolve January 1 midnight per garden using its IANA zone and season. Store one UTC instant, never silently reschedule, and enforce access with trusted server time and verified ownership. Asia/Manila is the 2027 demo only.
 - Keep previews honest. Do not present unfinished functionality, simulated submissions, or placeholder data as operational.
 - Do not introduce uploads, albums, traditional user accounts, separate mailboxes, wishing ponds, social feeds, direct messaging, real-time multiplayer, payments, controllable players, or unrelated game mechanics within the MVP.
 - The bahay kubo, decorative Garden Keeper and environmental reactions support planting. Never imply online presence, grant access through scenery or add farming, progression, multiplayer or profile requirements.
 - Implement only the requested task scope.
+
+## Share cards
+
+- Keep [sharing](docs/architecture/social-sharing.md) user-initiated and scoped to authorized owners. No auto-posting or forced referrals. Preserve account-free visitors and optional creation after successful planting.
+- Use original or licensed local artwork and bounded browser Canvas for Story and Square PNGs. Offer native file sharing with download and copy fallback. Encode only the canonical public link in optional QR codes. No uploads or persistent image storage.
+- Derive invitation, full exploration and celebration from trusted availability. Localize counts and format the canonical date in the garden zone independently of card language.
+- Keep generic public Open Graph images separate from scoped exports. Strictly project safe fields. Never capture dashboards, readers, notes, sender names, owner email or recovery credentials.
 
 ## Architecture and Style
 
@@ -98,12 +105,12 @@ Tagline: Let your words bloom.
 - Neon PostgreSQL remains authoritative. Cloudflare Workers KV is approved only for the vinext persistent cache adapter and explicitly reviewed, non-sensitive public data. Treat it as disposable and eventually consistent. Isolate development, preview, and production namespaces with no production fallback.
 - Keep private messages, sender details, owner credentials, sessions, recovery tokens, personalized responses, and authorization or reveal decisions out of all shared caches. Bypass framework caching on private paths and verify every private operation against authoritative state.
 - Use Cloudflare Workers Static Assets for bundled garden artwork. Do not introduce D1, R2, Redis, Durable Objects, Queues, Cloudflare Images, or additional infrastructure without justification and explicit approval.
-- Use Resend for localized transactional proof and recovery. Separate keys by environment and use fake mail in tests. Require Turnstile for remote creation, code redemption and email requests. No unauthorized provisioning. Render English and Filipino by path before hydration. Keep locale independent of reveal time. Reserve Satori/Resvg for future sharing.
+- Use Resend for localized transactional proof and recovery. Separate keys by environment and use fake mail in tests. Require Turnstile for remote creation, code redemption and email requests. No unauthorized provisioning. Render English and Filipino by path before hydration. Keep locale independent of reveal time. Keep generic localized Open Graph images in Workers Static Assets.
 - Treat private flower messages, recovery tokens, and owner credentials as sensitive. Never send sealed content through HTML, RSC payloads, client props, API responses, cached previews, or scene data before authorized reveal.
 - Individual rereads require valid owner scope and trusted reveal time regardless of email verification. Public invite links do not grant owner access.
 - Use cryptographically secure credentials, securely stored token digests where applicable, and secure HTTP-only owner session cookies. Enforce expiration, revocation, scope, origin checks, durable abuse limits and atomic rotation. Store only digests of recovery and session secrets and keyed single-use OTP digests. Follow `docs/security/ownership-and-recovery.md`.
 - Validate authorization on every private read and mutation. Apply appropriate CSRF defenses to authenticated mutations, render user-authored text safely, and enforce abuse controls for signed and anonymous submissions.
-- Do not publicly cache private or personalized responses, including locked or unlocked message content. Never include private content in generated social images unless explicitly selected for sharing by the authorized owner.
+- Do not publicly cache private or personalized responses, including locked or unlocked message content. Never include private content in social images, even with owner consent.
 - Keep server-side secrets and local environment files out of version control. Never expose them through `VITE_`, `NEXT_PUBLIC_`, client props, URLs, logs, or analytics.
 - Provide reporting and authorized deletion capabilities when implemented. Keep data collection proportionate to the product.
 - Keep the primary branch deployable. Do not change deployment adapters or provision new infrastructure without justification and approval.

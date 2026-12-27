@@ -18,7 +18,7 @@ A successful shell load or Worker build cannot verify bindings. Check the origin
 
 An authorized owner can share immediately after acknowledging the recovery key, from My gardens or from their managed garden. Verification stays optional. Share only the localized invitation, brand title and public URL. [Native sharing](https://developer.mozilla.org/en-US/docs/Web/API/Web_Share_API) requires a user gesture on supported secure contexts. Cancellation is quiet. Keep [clipboard copying](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard_API) available and select the read-only URL on failure. Neither action confirms delivery.
 
-Anyone who obtains or forwards the unlisted link can visit. Omit invitations from sitemaps, analytics, logs and discovery. Use generic localized metadata, [noindex](https://developers.google.com/search/docs/crawling-indexing/block-indexing), nofollow and a same-origin referrer policy. Add the canonical URL only after successful resolution. Custom cards are deferred to Task 9.
+Anyone who obtains or forwards the unlisted link can visit. Omit invitations from sitemaps, analytics, logs and discovery. Use generic localized metadata, [noindex](https://developers.google.com/search/docs/crawling-indexing/block-indexing), nofollow and a same-origin referrer policy. Use validated UUIDs and the configured origin for canonical metadata without a garden lookup. See [generic images and personal cards](social-sharing.md).
 
 ## Visitor state
 

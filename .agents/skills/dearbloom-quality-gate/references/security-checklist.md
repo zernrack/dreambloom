@@ -40,3 +40,5 @@ Send synthetic canaries. Inspect errors, success, HTML, RSC, owner projections, 
 Verify that forwarded links never carry credentials, grant ownership or expose sealed text. See [Invitation and visitor test matrix](public-invitation-test-matrix.md).
 
 Block release for unauthorized disclosure through any channel. See [Private message security and accessibility checks](reveal-test-matrix.md).
+
+Reject extra resource fields, cross-garden card requests and private metadata. See [Export and metadata checks](share-card-test-matrix.md).

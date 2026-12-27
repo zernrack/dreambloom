@@ -7,3 +7,5 @@ Submit only through the shared contribution API. Revalidate stale state, preserv
 See [public routing](../../../../docs/architecture/public-routing.md) for origin configuration, privacy and verification.
 
 Keep closed invitations explorable without reading controls. See [Bahay kubo and flower opening](reveal-interactions.md).
+
+Only confirmed guest planting may offer optional garden creation. See [Garden illustration](garden-visual-export.md).

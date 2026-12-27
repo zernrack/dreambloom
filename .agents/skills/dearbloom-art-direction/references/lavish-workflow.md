@@ -33,3 +33,5 @@ Compare compact composition and collision recovery at phone and desktop widths w
 Review synthetic owner and visitor screenshots without private keys or live invitation URLs. See [Invitation and visitor experience](invitation-experience.md).
 
 Use only synthetic messages in prototypes and evidence. See [New Year and private reading](new-year-reveal-experience.md).
+
+Compare downloaded PNGs and mobile and desktop studio screenshots against the original study. See [Keepsake composition](share-card-art-direction.md).

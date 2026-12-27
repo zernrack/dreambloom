@@ -7,3 +7,5 @@ Call Web Share directly from a gesture with only branding, localized copy and th
 See [public routing](../../../../docs/architecture/public-routing.md) for origin configuration, privacy and verification.
 
 A forwarded invitation still grants public exploration only. See [Sharing after New Year](post-reveal-privacy.md).
+
+QR destination language follows the public link even if card copy changes. See [Rendering, QR and native export](share-card-rendering.md).

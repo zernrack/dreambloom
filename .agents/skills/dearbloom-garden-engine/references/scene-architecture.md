@@ -46,3 +46,5 @@ Use the [contribution engine](../../../../docs/architecture/contribution-engine.
 Never hydrate owner controls from a visitor response. See [Public garden experience](public-garden-experience.md).
 
 Never put sender or note data in canvas attributes or meshes. See [Bahay kubo and flower opening](reveal-interactions.md).
+
+Use independent browser Canvas 2D for owner cards. See [Garden illustration](garden-visual-export.md).
