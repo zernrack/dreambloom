@@ -2,7 +2,7 @@
 
 **Let your words bloom.**
 
-Dearbloom is a mobile-first, Filipino-inspired memory garden. The planned experience lets someone share a garden link without registering. Visitors plant flowers containing text messages for the owner to read on New Year's Day. The landing page links to an interactive 3D Enchanted Garden preview at `/preview/garden`. It discards drafts and resets on reload. Persistent creation and passwordless management require configured runtime bindings. Guest submissions and reveal remain unavailable. See [journeys](docs/product/user-journeys.md) and the [garden specification](docs/design/garden-interaction-spec.md).
+Dearbloom is a mobile-first, Filipino-inspired memory garden. An owner can share a garden link without registering. Visitors plant flowers containing text messages for the owner to read on New Year's Day. The landing page links to an interactive 3D Enchanted Garden preview at `/preview/garden`. It discards drafts and resets on reload. Persistent creation and passwordless management require configured runtime bindings. Invited guests can plant with those bindings. Message opening is unavailable. See [journeys](docs/product/user-journeys.md) and the [garden specification](docs/design/garden-interaction-spec.md).
 
 See [naming and deployment compatibility](docs/architecture/system-architecture.md#naming-and-deployment-compatibility) before changing repository or Worker settings.
 
@@ -113,3 +113,11 @@ The remaining runtime secrets for persistent ownership belong on the correspondi
 Before enabling writes, obtain authorization for the isolated preview database and role within development, apply reviewed migrations there and configure [Turnstile](https://developers.cloudflare.com/turnstile/). Use the same exact origin for testing as `APP_URL`. Per-commit URLs with a different host will fail origin checks. Rebuild after changing flags. On the trusted preview verify creation, reload and code rotation with synthetic data. Test email only with the approved recipient.
 
 Production requires separate migration approval, live provider and abuse checks, and review of [recovery risk](docs/security/recovery-credentials.md), retention and session revocation. Never run development migration commands against production.
+
+## Visitor planting
+
+Open **My gardens → Open visitor link** to visit `/g/[invite]` or `/fil/g/[invite]`. Anyone with the public link can plant without email while space and time remain. Pick a species and spot, write a plain text note and optionally sign. The default is anonymous. Notes and signatures are private. Message opening is unfinished. Never share the recovery code.
+
+[Persistent planting](docs/architecture/contribution-engine.md) uses the existing 0000 and 0001 migrations. No Task 6 migration is needed. New gardens start empty with 200 locations across nine areas. Planting closes at the stored UTC instant for January 1 midnight in the selected garden zone. Preview samples stay local.
+
+Use the persistence bindings above with the exact allowed origin, pinned development database and Turnstile action `plant`. See [write protections](docs/security/contribution-security.md). Resend is unnecessary for planting. Run `bun run db:check`, `bun run test:integration`, `PLAYWRIGHT_CHANNEL=chrome bun run test:e2e`, then after a Next build `PLAYWRIGHT_CHANNEL=chrome bun run test:ownership` for real isolated planting and fake email. Set PLANT_METRICS=yes for local fixture timings. Validate remote proof and persistence separately before launch.

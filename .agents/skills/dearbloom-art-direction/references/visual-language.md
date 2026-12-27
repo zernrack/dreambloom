@@ -27,3 +27,5 @@ Preserve Filipino botanical identity across languages. Fit translated copy throu
 ## Persistent ownership
 
 Keep the valley and botanical details around warm, readable pixel typography. Distinguish sensitive codes with legible grouped text.
+
+Pair the small pixel flower and numbered bed on a warm paper strip. Keep the counter near the label and the bloom in view.

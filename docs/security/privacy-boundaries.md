@@ -5,3 +5,5 @@ The public invite is a locator only. Use the allowlist in [the data model](../ar
 Neither preview nor language choice creates identity. Preview drafts stay in memory and are discarded. [Private operations](ownership-and-recovery.md) use scoped server-side sessions. Only the authorized JSON channel returns management details. A linked garden-only session does not receive the verified contact. The creation and rotation response returns its private code once. Apply the [reveal policy](reveal-policy.md) independently when private reading is introduced.
 
 Use only development for isolated tests. Keep production credentials out of local, preview and build environments. Follow the [cache policy](../architecture/cache-policy.md).
+
+[Visitor writes](contribution-security.md) accept private text and an optional signature under a valid public invitation. Responses contain public occupancy or fixed errors. No reading rights follow a successful write.

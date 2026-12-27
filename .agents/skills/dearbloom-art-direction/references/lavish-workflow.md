@@ -27,3 +27,5 @@ Compare actual house and Keeper close-ups across portrait and landscape. Check c
 ## Persistent ownership
 
 Use only fictional data and mask keys and OTPs before any ownership review. Check mobile, desktop, long Filipino labels, keyboard and failure cases.
+
+Compare compact composition and collision recovery at phone and desktop widths with fictional inputs. Inspect focus, overflow and reduced-motion confirmation. Never capture private drafts.

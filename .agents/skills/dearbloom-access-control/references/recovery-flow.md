@@ -36,3 +36,5 @@ Keep recovery email, tokens, digests, and exchange state out of KV and shared ca
 ## Persistent ownership
 
 Garden codes restore only one garden. Verified email restores existing associations only. Explain permanent loss when neither a session nor a code survives for an unverified owner.
+
+A planting receipt cannot recover a garden. Keep private keys out of invite links and verification separate from participation.

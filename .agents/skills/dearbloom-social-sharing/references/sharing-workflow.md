@@ -20,3 +20,5 @@ Confirm share/copy/download actions only after success; handle cancellation with
 ## Persistent ownership
 
 Public invitations identify gardens only. Never share recovery credentials or owner URLs. Hide unavailable participation actions.
+
+Use /g/[invite] or /fil/g/[invite]. Confirmed planting opens no sharing workflow. Never share submission keys.

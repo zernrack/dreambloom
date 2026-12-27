@@ -1,10 +1,10 @@
 # Dearbloom persistence
 
-The preview still uses fixtures. Only trusted internal callers can use the server-only store, selectors and services in `src/features/persistence`. The Task 5 owner POST handler operates on explicitly scoped projections. No public contribution action or private message read exists.
+The preview still uses fixtures. Only trusted internal callers can use the server-only store, selectors and services in `src/features/persistence`. The Task 5 owner POST handler operates on explicitly scoped projections. The guest POST handler supports planting. Neither endpoint reads notes for display.
 
 ## PostgreSQL schema
 
-Drizzle defines schema `dearbloom` in `src/db/schema/garden.ts`. Gardens, flowers, messages and security records have creation instants. Rate rows hold only a bounded timestamp array. PostgreSQL generates UUIDs for gardens and flowers, with the batch service supplying a flower UUID in advance to link both inserts.
+Drizzle defines schema `dearbloom` in `src/db/schema/garden.ts`. Gardens, flowers, messages and security records have creation instants. Rate rows hold only a bounded timestamp array. PostgreSQL generates UUIDs for gardens and flowers. The flower insert returns its UUID to the private insert.
 
 - **gardens** has an internal primary key and independently generated unique public invite UUID, name (1–80), enchanted theme, layout 4, season (2000–9999), IANA zone and checked January 1 local midnight stored as timestamptz. The server computes [the instant](../security/reveal-policy.md). The invite grants no private access.
 - Customization is a single row update on gardens. Empty welcome (0–300) or Keeper name (0–24) selects the localized demo default in presentation. Visibility is boolean. Skin, hair, shade, outfit, fabric, accessory and eyewear have individual text checks generated from the actual sanctuary presets. Typed columns allow PostgreSQL to reject unknown choices. Add a migration before expanding a preset set. No identity or scene runtime objects belong here.
@@ -13,9 +13,9 @@ Drizzle defines schema `dearbloom` in `src/db/schema/garden.ts`. Gardens, flower
 
 ## Write and read guarantees
 
-New gardens start empty. Six fictional flowers exist only in the preview. Zod validates strict inputs before the service writes. Neon HTTP Drizzle batch submits flower and message together in one Neon transaction. Either failure rolls back both. The FK prevents orphan messages. Direct privileged inserts could create a flower without text, so all contribution writers must use this service.
+New gardens start empty. Six fictional flowers exist only in the preview. Zod validates strict inputs before the service writes. Drizzle submits one data-modifying CTE via Neon HTTP. Either failure rolls back both. The FK prevents orphan messages. Direct privileged inserts could create a flower without text, so all contribution writers must use this service.
 
-Use one fresh request UUID per logical submission. After a unique violation, a separate query checks that garden and request. Same placement and species means replay with first content preserved, even if text differs. Changed target means conflict. Without that request the spot is occupied. Do not retry blindly with a new key after network uncertainty. No cache participates in arbitration.
+[Task 6](contribution-engine.md) reuses both migrations. PostgreSQL compares the entire intent including the private fields on UUID reuse. A changed note or signature conflicts.
 
 The public selector reads an explicit projection with one left join, excluding private rows and internal IDs. It returns canonical schedule, name, public customization, invite and ordered visual placements. Count comes from those rows and free capacity from the version's 200 configured locations minus count. A stale screen cannot override database constraints.
 

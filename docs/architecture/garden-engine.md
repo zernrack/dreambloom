@@ -1,6 +1,6 @@
 # Enchanted Garden renderer
 
-Task 3.2 replaces the flat PixiJS renderer with Three.js 0.188.0 and React Three Fiber 9.8.2. The approved change enables spatial occlusion, visible changes in viewpoint and picking directly on the ground. The garden remains a temporary preview. There is no server write, reveal check, new API or cache layer.
+Task 3.2 replaces the flat PixiJS renderer with Three.js 0.188.0 and React Three Fiber 9.8.2. The approved change enables spatial occlusion, visible changes in viewpoint and picking directly on the ground. The same scene supports fictional previews, owner inspection and public invitations.
 
 ## Model and placement
 
@@ -8,7 +8,7 @@ Task 3.2 replaces the flat PixiJS renderer with Three.js 0.188.0 and React Three
 
 A public flower contains only id, x, z, species and sealed or ghost state. Phase and yaw derive from world position. Ghost is local only. No Three objects, input, identity, database entities, session data or access decisions enter this projection. The fixture map permits a single species per root. Root order and numeric IDs remain stable when sorted by depth. Rendering never reallocates positions.
 
-[Picking](../../src/features/garden/engine/scene.tsx) casts an orthographic ray through the pointer. Intersect the closest flower volume first (radius 0.66 centered 0.96 above its foot), then eligible Home meadow landmarks in exploration mode, then the Y = 0 plane. In planting mode the inverse map rejects non-finite points and positions outside normalized bounds [18,84] × [37,92] or inside [18,23] × [69,79]. Snap within 1.25 units to the nearest authored root in original order. Reject an occupied bed without moving to another. This bounds spacing even for repeated taps. Outside planting, tapping empty terrain clears inspection. Use the numbered list for overlap and offscreen objects. The current product and scene capacity is 200 spots. No database constraint exists yet. Each area has a local coordinate frame. Use (plan version, area ID, local root index) for uniqueness. The same local index in two areas represents different flowers. Only the active area is projected into the scene. The garden-wide count includes all areas.
+[Picking](../../src/features/garden/engine/scene.tsx) casts an orthographic ray through the pointer. Intersect the closest flower volume first (radius 0.66 centered 0.96 above its foot), then eligible Home meadow landmarks in exploration mode, then the Y = 0 plane. In planting mode the inverse map rejects non-finite points and positions outside normalized bounds [18,84] × [37,92] or inside [18,23] × [69,79]. Snap within 1.25 units to the nearest authored root in original order. Reject an occupied bed without moving to another. This bounds spacing even for repeated taps. In open invitations a tap on an empty bed can also start species selection. Use the numbered list for overlap and offscreen objects. The current product and scene capacity is 200 spots. The database checks the plan and enforces unique occupancy. Each area has a local coordinate frame. Use (plan version, area ID, local root index) for uniqueness. The same local index in two areas represents different flowers. Only the active area is projected into the scene. The garden-wide count includes all areas.
 
 ## View and rendering
 
@@ -42,9 +42,9 @@ The terrain batch contains 16,294 boxes. The crowded fixture overlaps heavily, s
 
 Chrome requested the engine only on entering the garden from home. The local Worker build emitted a 944.12 kB minified engine chunk (250.96 kB gzip estimate from Vite). Next.js produced a 949,092-byte engine chunk. The Worker output also contains a lazy SSR chunk, without a server-side WebGL initialization. Vite flags the client chunk above its 500 kB threshold. In one local run per build, time from clicking Explore to observing the first bloom-state attribute was 853 ms on the Worker simulator and 874 ms on Next.js. This includes navigation and Playwright polling. Both completed placement and returned home with zero canvas elements. Fiber logs a Three.Clock deprecation warning in development. Forced context loss can also produce a cleanup warning.
 
-## Task 4 handoff
+## Persistent planting
 
-Preserve the area ID with the versioned plan and validate the requested root against authoritative occupancy in a Neon transaction. Return an opaque visual ID independently of the placement key, the validated coordinates and the confirmed count. Replace the fixture's numeric ID lookup with an explicit ID-to-bed mapping. Animate only the confirmed write. Define collision, retry and overflow behavior before growing the plan. Keep drafts, sender and authorization data outside public scene responses. Do not depend on a KV refresh for confirmation or access.
+[Visitor submissions](contribution-engine.md) use the version, area and spot as visual identity. A committed result drives the existing bloom, Keeper and butterfly responses. No internal IDs or author data enter the renderer.
 
 ## Living garden extension
 
@@ -57,3 +57,17 @@ Task 3.3 development measurements used Chrome on Apple M2 Metal at 390 × 844 CS
 ## Saved gardens
 
 Ownership lazy-loads the existing Garden only on Open garden. It maps public area and spot IDs to the unchanged version 4 geometry. No preview seed, simulated picker or editing controls appear in saved mode. Nine areas, 200 roots, camera, animated Keeper, house and fallback remain available. The outer DOM holds management fields. Never pass a Managed DTO, contact, recovery or session data to a scene.
+
+## Task 6 occupancy check
+
+A local vinext development run in Chrome at 390 × 844 with controlled public responses exercised real WebGL, rotation and keyboard-accessible lists. The test measured navigation to the Three renderer flag and click to visible list including Playwright overhead. Other browser tests ran concurrently. The first sample includes cold development loading.
+
+| Total | Ready (ms) | List (ms) |
+| ----- | ---------- | --------- |
+| 0     | 5273       | 94        |
+| 50    | 1155       | 74        |
+| 100   | 1359       | 51        |
+| 199   | 1196       | 64        |
+| 200   | 1340       | 69        |
+
+Each sample had one canvas. The 200 case still draws at most 24 flowers in one area. These samples do not measure Neon latency, frame rate, physical mobile GPU behavior or sustained load.
