@@ -95,3 +95,5 @@ Never prefetch owner letters. Apply private no-store to the selected read and ev
 Only localized generic PNGs under /social may be publicly cached as sharing assets. Keep scoped card snapshots private and no-store. Never put personalized files in KV. External platforms may retain previews.
 
 Verify private API headers at the framework and Worker boundaries using the [operator checklist](../operations/security.md). Static shells must never serialize personalized records even when given a session cookie. Shared storage cannot track rate windows, OTP state or owner authorization. Revalidate after session changes and discard late responses.
+
+Version [audio assets](../design/audio-asset-catalog.md) under public/audio. Use standard static asset handling without KV writes. Keep credentials and referrers off sound requests.

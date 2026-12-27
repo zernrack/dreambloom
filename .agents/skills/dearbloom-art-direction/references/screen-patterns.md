@@ -48,3 +48,5 @@ Check focus, scrolling, reduced motion and both languages on narrow screens. See
 Keep the preview responsive and the PNG independent of CSS dimensions. See [Keepsake composition](share-card-art-direction.md).
 
 Apply [Security and abuse reporting](security-experience.md) when reviewing screen patterns.
+
+See [Garden sound and controls](sound-design.md) for screen patterns.

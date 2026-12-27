@@ -44,3 +44,5 @@ Block release for unauthorized disclosure through any channel. See [Private mess
 Reject extra resource fields, cross-garden card requests and private metadata. See [Export and metadata checks](share-card-test-matrix.md).
 
 Apply [Security regression and release checks](security-audit-matrix.md) when reviewing security checklist.
+
+See [Audio checks and evidence](audio-test-matrix.md) for security checklist.

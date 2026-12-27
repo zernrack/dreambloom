@@ -153,3 +153,11 @@ See the [threat model](docs/security/threat-model.md), [authorization and quota 
 Use exact APP_URL and separately pinned development Neon credentials for each preview. Register the matching Turnstile host for create, redeem, send and plant. Use separate sending-only Resend credentials and one approved nonproduction recipient. Neon limits email requests per client, address and application. New plantings are limited to 12 per client per garden in ten minutes alongside wider limits. A shared connection can reach a limit. Wait before retrying.
 
 Set NEXT_PUBLIC_SUPPORT_EMAIL to a monitored public address at build time. Rebuild and check both locales. Reporting opens a blank email in the user's mail client. Without a configured and staffed inbox, reporting is unavailable and launch is blocked. Before release confirm dashboard isolation, migrations, no-store behavior, challenge and mail delivery, operator alerts and maintenance. Run both Bun audits and the offline secret check after both builds. See the checklist for remaining transitive advisories and CSP limitations.
+
+## Garden sounds
+
+Every visit starts silent. In a garden, use the speaker to enable or mute playback. Garden sounds opens keyboard-accessible ambience and effect levels, initially 40% and 55%. The device remembers only levels when storage is available. The same controls work in simple view. Sound follows the current area, lit porch, chime, newly confirmed planting and authorized private opening. There is no background music. Garden access never depends on sound.
+
+The [Web Audio engine](docs/architecture/audio-engine.md) requests local MP3s after activation. Browser support requires Web Audio and MP3 decoding. Playback may need another explicit gesture after interruption. Physical phone playback needs device review. Next and Workers serve the versioned public/audio/v1 files as static assets with no special service or secrets. Document source, authorization, attribution and measurements in the [catalog](docs/design/audio-asset-catalog.md) before replacing files.
+
+Run `bun run test` and `PLAYWRIGHT_CHANNEL=chrome bun run test:e2e tests/e2e/audio.spec.ts` for lifecycle and actual browser decoding and loop checks. Run the isolated ownership suite after the Next build to check contribution and reading integration. Use headphones or speakers for a separate listening pass.

@@ -50,3 +50,5 @@ Never put sender or note data in canvas attributes or meshes. See [Bahay kubo an
 Use independent browser Canvas 2D for owner cards. See [Garden illustration](garden-visual-export.md).
 
 Apply [Protect anonymous planting](contribution-abuse-prevention.md) when reviewing scene architecture.
+
+See [Soundscape, events and performance](audio-engine.md) for scene architecture.

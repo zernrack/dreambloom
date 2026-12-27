@@ -5,3 +5,5 @@ Open the studio from an authorized Share garden panel. Follow the strict contrac
 See [sharing architecture](../../../../docs/architecture/social-sharing.md).
 
 Apply [Share security](share-security.md) when reviewing share card rendering.
+
+See [Silent exports](silent-exports.md) for share card rendering.

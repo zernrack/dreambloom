@@ -7,3 +7,5 @@ See [individual reveal](../../../../docs/architecture/reveal-engine.md) for the 
 Keep the card projection independent of private reads and read history. See [Availability and keepsakes](post-reveal-sharing.md).
 
 Apply [Private read checks](reveal-security-checklist.md) when reviewing private reveal service.
+
+See [Reveal sound design](reveal-sound-design.md) for private reveal service.

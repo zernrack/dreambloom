@@ -50,3 +50,5 @@ Report mocked clocks, synthetic captures and preview limitations. See [Private m
 Provide synthetic exported files and state any unverified device behavior. See [Export and metadata checks](share-card-test-matrix.md).
 
 Apply [Security regression and release checks](security-audit-matrix.md) when reviewing delivery workflow.
+
+See [Audio checks and evidence](audio-test-matrix.md) for delivery workflow.

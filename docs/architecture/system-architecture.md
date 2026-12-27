@@ -32,3 +32,5 @@ The [share studio](social-sharing.md) uses a scoped aggregate read and local Can
 ## Operational boundaries
 
 The [authorization matrix](../security/authorization-matrix.md) maps both API handlers to proof, scope and budget checks. Read the [risk register](../security/threat-model.md) before changing server projections, cache rules or provider ingress. Maintenance runs separately from requests and does not release messages.
+
+[Audio](audio-engine.md) stays in the active garden client. It needs no database, private service or provider.

@@ -20,6 +20,8 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Audio privacy](references/audio-privacy.md)
+
 - [Authorization, rate limits and Turnstile](references/security-hardening.md)
 
 - [Owner card authorization](references/share-export-authorization.md)

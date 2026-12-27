@@ -50,3 +50,5 @@ Test one millisecond before, at, one millisecond after and a day later. Include 
 Test equality with a full garden and an empty garden. See [Availability and keepsakes](post-reveal-sharing.md).
 
 Apply [Private read checks](reveal-security-checklist.md) when reviewing boundary test matrix.
+
+See [Reveal sound design](reveal-sound-design.md) for boundary test matrix.

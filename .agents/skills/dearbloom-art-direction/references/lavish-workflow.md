@@ -37,3 +37,5 @@ Use only synthetic messages in prototypes and evidence. See [New Year and privat
 Compare downloaded PNGs and mobile and desktop studio screenshots against the original study. See [Keepsake composition](share-card-art-direction.md).
 
 Apply [Security and abuse reporting](security-experience.md) when reviewing lavish workflow.
+
+See [Garden sound and controls](sound-design.md) for lavish workflow.

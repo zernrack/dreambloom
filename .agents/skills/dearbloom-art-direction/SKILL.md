@@ -20,6 +20,8 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Garden sound and controls](references/sound-design.md)
+
 - [Security and abuse reporting](references/security-experience.md)
 
 - [Keepsake composition](references/share-card-art-direction.md)
