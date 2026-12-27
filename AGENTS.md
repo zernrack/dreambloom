@@ -188,7 +188,7 @@ For every implementation task:
 5. Review changes for regressions, security and privacy risks, and unrelated modifications.
 6. Run required verification and quality-gate checks.
 7. Commit using Conventional Commits when the requested implementation includes normal delivery; otherwise provide a suggested commit message.
-8. Push the feature branch and create or update a pull request using `gh-axi` when GitHub access is available and the task authorizes normal delivery.
+8. A request to push a work branch also authorizes its pull request. After every authorized push, use `gh-axi` to create a PR against the appropriate base or update the existing open PR for that branch. Avoid duplicates. Report any blocker if GitHub access is unavailable.
 9. Report the pull request URL, if created, skills used, validation results, technical decisions, and known limitations.
 
 Do not ask for confirmation at every routine implementation step. Request clarification when requirements are genuinely ambiguous, an architectural change is significant, or an operation exceeds the authorized scope. Do not automatically begin subsequent tasks.
