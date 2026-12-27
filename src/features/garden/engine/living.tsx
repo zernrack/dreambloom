@@ -13,10 +13,18 @@ import type { PublicFlower } from "../model";
 
 import { character } from "./keeper";
 
-function scenery(area: number, lit: boolean) {
+function scenery(area: number, lit: boolean, newYear = false) {
   const { box, parts } = blocks();
   if (area === 0) {
     const { x, z } = house;
+    if (newYear) {
+      // Warm light through the entrance and a small eight-point parol.
+      box("#ffbf54", x, 2, z + 1.36, 0.78, 1.86, 0.07);
+      box("#ffea99", x, 2, z + 1.41, 0.59, 1.73, 0.04);
+      for (const angle of [0, Math.PI / 4])
+        box("#ff9632", x, 2.55, z + 1.49, 0.42, 0.42, 0.04, 0, 0, angle);
+      box("#fffbd6", x, 2.55, z + 1.54, 0.29, 0.29, 0.05, 0, 0, Math.PI / 4);
+    }
     const post = x - 1.9;
     box("#513131", post, 2.66, z + 2, 0.05, 0.68, 0.05);
     box("#652828", post, 2.42, z + 2, 0.52, 0.12, 0.5);
@@ -98,7 +106,10 @@ export function Living({
 }) {
   const { keeper, visit, lit, chime } = state;
   const model = useMemo(() => character(keeper), [keeper]);
-  const porch = useMemo(() => scenery(area, lit), [area, lit]);
+  const porch = useMemo(
+    () => scenery(area, lit, state.newYear),
+    [area, lit, state.newYear],
+  );
   const decor = useMemo(() => {
     const grass = blocks();
     for (let i = 0; i < 5; i++)
@@ -134,7 +145,7 @@ export function Living({
   }, [area]);
   const mesh = useRef<InstancedMesh>(null);
   const times = useRef({
-    plant: -Infinity,
+    plant: state.newYear && !area && !quiet ? 0 : -Infinity,
     chime: -Infinity,
     last: latest,
     ring: chime,

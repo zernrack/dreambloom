@@ -1,4 +1,5 @@
 "use client";
+import { RevealStatus } from "../reveal/status";
 import { Share } from "../invitations/share";
 import { invitationPath } from "../invitations/links";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
@@ -117,6 +118,32 @@ export function Ownership({ start }: { start: Entry }) {
     targetGarden(id);
     setView(next);
   }
+  async function refreshOwner(id?: string) {
+    if (job.current) return;
+    job.current = true;
+    busy(true);
+    try {
+      const result = await request(locale, { action: "list" });
+      if (!result.items) {
+        go("my-gardens");
+        fail(result.error ?? "unavailable");
+        return;
+      }
+      setItems(result.items);
+      setOrigin(result.origin);
+      if (id)
+        go(
+          result.items.some((i) => i.garden.inviteId === id)
+            ? "garden"
+            : "my-gardens",
+          id,
+        );
+      else if (!result.items.length) go("my-gardens");
+    } finally {
+      job.current = false;
+      busy(false);
+    }
+  }
   async function run(
     cmd: { action: string; [key: string]: unknown },
     next: View = "my-gardens",
@@ -146,6 +173,11 @@ export function Ownership({ start }: { start: Entry }) {
         show(result.key);
       }
       if (result.key || cmd.action === "confirm" || cmd.action === "logout") {
+        if (typeof BroadcastChannel === "function") {
+          const channel = new BroadcastChannel("dearbloom-session");
+          channel.postMessage("changed");
+          channel.close();
+        }
         history.replaceState(null, "", href("/my-gardens"));
       }
       const updated = await request(locale, { action: "list" });
@@ -162,6 +194,11 @@ export function Ownership({ start }: { start: Entry }) {
     return (
       <Suspense fallback={<p role="status">{t.loading}</p>}>
         <Garden
+          key={item.garden.inviteId + String(item.garden.closed)}
+          owner={{
+            garden: item.garden,
+            refresh: () => void refreshOwner(item.garden.inviteId),
+          }}
           share={origin ? () => go("invite", item.garden.inviteId) : undefined}
           saved={item.garden}
           back={() => go("my-gardens")}
@@ -228,6 +265,12 @@ export function Ownership({ start }: { start: Entry }) {
                         open: g.available,
                       })}
                     </p>
+                    <p>
+                      <RevealStatus
+                        garden={g}
+                        refresh={() => void refreshOwner()}
+                      />
+                    </p>
                     {origin && (
                       <Button onClick={() => go("invite", g.inviteId)}>
                         {t.shareGarden}
@@ -235,9 +278,9 @@ export function Ownership({ start }: { start: Entry }) {
                     )}
                     <Button
                       variant="secondary"
-                      onClick={() => go("garden", g.inviteId)}
+                      onClick={() => void refreshOwner(g.inviteId)}
                     >
-                      {t.openGarden}
+                      {g.closed && g.count ? t.openFlowers : t.openGarden}
                     </Button>
                     <Button variant="outline" asChild>
                       <a href={invitationPath(g.inviteId, locale)}>

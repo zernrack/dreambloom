@@ -475,3 +475,13 @@
 .letter fieldset {
   min-width: 0;
 }
+@media (max-width: 600px) and (min-height: 560px) {
+  .garden[data-owner="true"] .tools {
+    display: grid;
+    gap: 6px;
+    top: 9rem;
+  }
+  .garden[data-owner="true"] .header p {
+    font-size: 0.88rem;
+  }
+}

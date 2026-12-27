@@ -89,6 +89,7 @@ export function isAppearance(value: unknown): value is Appearance {
 }
 export type Visit = "house" | "keeper";
 export type Sanctuary = {
+  newYear?: boolean;
   keeper: Appearance;
   visit?: Visit;
   lit: boolean;
