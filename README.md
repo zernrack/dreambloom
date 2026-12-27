@@ -23,7 +23,7 @@ The application uses Next.js App Router, strict TypeScript and Tailwind CSS. vin
 
 ## Environment and Neon isolation
 
-When adding database access, copy `.env.example` to `.dev.vars` for local Workers or `.env.local` for Next.js and Bun scripts. Keep these files private. Configure each remote Worker separately with its own variables and secret.
+Copy `.env.example` to `.env.local` once for vinext, Next.js, Bun and Drizzle. Keep this file private. If migrating, preserve any unique values from `.dev.vars` before removing it. That file takes precedence in the local Worker. Configure each remote Worker separately with its own variables and secret.
 
 | Server key   | Value                                                               |
 | ------------ | ------------------------------------------------------------------- |
@@ -69,7 +69,7 @@ Run lint, format:check, test, test:e2e, build, build:vinext and typecheck sequen
 ## Persistent ownership
 
 1. Use the verified direct Neon development host and [migration workflow](docs/architecture/data-model.md). On an authorized development target review generated SQL, run `bun run db:check`, then `bun run db:migrate`. Never use production locally.
-2. For vinext copy .env.example to ignored .dev.vars. Set the exact APP_URL (`http://localhost:3001` by default), DATABASE_URL, NEON_DEVELOPMENT_HOST and a random EMAIL_CHALLENGE_SECRET of at least 32 bytes. Local loopback development can explicitly set ALLOW_LOCAL_FORMS=yes. Next uses .env.local with the matching Next origin, typically http://localhost:3000. Use development only.
+2. In `.env.local` set the exact vinext APP_URL (`http://localhost:3001` by default), DATABASE_URL, NEON_DEVELOPMENT_HOST and a random EMAIL_CHALLENGE_SECRET of at least 32 bytes. Local loopback development can explicitly set ALLOW_LOCAL_FORMS=yes. The `bun run dev` script overrides APP_URL for Next.js only with `http://localhost:3000`. For another port use `NEXT_DEV_ORIGIN=http://localhost:3002 bun run dev --port 3002`. Use development only.
 3. Open /create, save the garden-specific recovery code and acknowledge it. /my-gardens manages the current scope. /recover accepts a private code once and displays its replacement, or challenges a previously verified address. Entering an email never grants ownership. Without a verified link, losing both the code and all sessions can mean permanent loss.
 4. For real development mail set DEARBLOOM_MAIL_BINDINGS=development in the shell launching vinext. Set RESEND_API_KEY, RESEND_FROM_EMAIL and a single approved RESEND_TEST_RECIPIENT in the local secret file. Use a separate sending-only key, verified sender domain and disabled tracking. For real local Turnstile set DEARBLOOM_LOCAL_TURNSTILE=1 in the shell, remove the local exemption and provide both keys. See [email delivery](docs/architecture/email-delivery.md).
 5. Run `bun run test:integration` on pinned development. After `bun run build`, run `PLAYWRIGHT_CHANNEL=chrome bun run test:ownership`. The latter starts an isolated Next server on loopback port 3215, intercepts Resend in the test process and exercises real HTTP and SQL. Both suites drop only their random schemas. Never run against production. The ordinary Playwright suite requires no database.
