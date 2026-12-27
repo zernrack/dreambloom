@@ -1,0 +1,893 @@
+{
+  "id": "a4f79935-ee2a-4a98-a074-b6d2d20b9b25",
+  "prevId": "cfee5714-ee9a-4da3-96f6-4da7716aa5b9",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "dearbloom.budgets": {
+      "name": "budgets",
+      "schema": "dearbloom",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "hits": {
+          "name": "hits",
+          "type": "timestamp with time zone[]",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "dearbloom.challenges": {
+      "name": "challenges",
+      "schema": "dearbloom",
+      "columns": {
+        "flow": {
+          "name": "flow",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "purpose": {
+          "name": "purpose",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "garden_id": {
+          "name": "garden_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "identity_id": {
+          "name": "identity_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contact_version": {
+          "name": "contact_version",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "session": {
+          "name": "session",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "digest": {
+          "name": "digest",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "attempts": {
+          "name": "attempts",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "expires": {
+          "name": "expires",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "consumed": {
+          "name": "consumed",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "invalidated": {
+          "name": "invalidated",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "challenge_email": {
+          "name": "challenge_email",
+          "columns": [
+            {
+              "expression": "email",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "purpose",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "challenge_expiry": {
+          "name": "challenge_expiry",
+          "columns": [
+            {
+              "expression": "expires",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "challenges_garden_id_ownership_garden_id_fk": {
+          "name": "challenges_garden_id_ownership_garden_id_fk",
+          "tableFrom": "challenges",
+          "tableTo": "ownership",
+          "schemaTo": "dearbloom",
+          "columnsFrom": [
+            "garden_id"
+          ],
+          "columnsTo": [
+            "garden_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "challenges_identity_id_identities_id_fk": {
+          "name": "challenges_identity_id_identities_id_fk",
+          "tableFrom": "challenges",
+          "tableTo": "identities",
+          "schemaTo": "dearbloom",
+          "columnsFrom": [
+            "identity_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "challenge_target": {
+          "name": "challenge_target",
+          "value": "(\"dearbloom\".\"challenges\".\"purpose\"='verify' and \"dearbloom\".\"challenges\".\"garden_id\" is not null and \"dearbloom\".\"challenges\".\"session\" is not null and \"dearbloom\".\"challenges\".\"contact_version\" is not null and \"dearbloom\".\"challenges\".\"identity_id\" is null) or (\"dearbloom\".\"challenges\".\"purpose\"='recover' and \"dearbloom\".\"challenges\".\"garden_id\" is null and \"dearbloom\".\"challenges\".\"session\" is null and \"dearbloom\".\"challenges\".\"contact_version\" is null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "dearbloom.flowers": {
+      "name": "flowers",
+      "schema": "dearbloom",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "garden_id": {
+          "name": "garden_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "layout": {
+          "name": "layout",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "area": {
+          "name": "area",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "spot": {
+          "name": "spot",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "species": {
+          "name": "species",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "request_id": {
+          "name": "request_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "flowers_garden_id_layout_gardens_id_layout_fk": {
+          "name": "flowers_garden_id_layout_gardens_id_layout_fk",
+          "tableFrom": "flowers",
+          "tableTo": "gardens",
+          "schemaTo": "dearbloom",
+          "columnsFrom": [
+            "garden_id",
+            "layout"
+          ],
+          "columnsTo": [
+            "id",
+            "layout"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "garden_spot": {
+          "name": "garden_spot",
+          "nullsNotDistinct": false,
+          "columns": [
+            "garden_id",
+            "area",
+            "spot"
+          ]
+        },
+        "garden_request": {
+          "name": "garden_request",
+          "nullsNotDistinct": false,
+          "columns": [
+            "garden_id",
+            "request_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "flower_species": {
+          "name": "flower_species",
+          "value": "\"dearbloom\".\"flowers\".\"species\" in ('Rose', 'Sunflower', 'Tulip', 'Sampaguita', 'Lavender', 'Daisy')"
+        },
+        "valid_location": {
+          "name": "valid_location",
+          "value": "\"dearbloom\".\"flowers\".\"layout\"=4 and ((\"dearbloom\".\"flowers\".\"area\"=0 and \"dearbloom\".\"flowers\".\"spot\" in (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23)) or (\"dearbloom\".\"flowers\".\"area\"=1 and \"dearbloom\".\"flowers\".\"spot\" in (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19,20,21,22)) or (\"dearbloom\".\"flowers\".\"area\"=2 and \"dearbloom\".\"flowers\".\"spot\" in (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19,20,21,22)) or (\"dearbloom\".\"flowers\".\"area\"=3 and \"dearbloom\".\"flowers\".\"spot\" in (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19,20,21,22)) or (\"dearbloom\".\"flowers\".\"area\"=4 and \"dearbloom\".\"flowers\".\"spot\" in (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19,20,21,22)) or (\"dearbloom\".\"flowers\".\"area\"=5 and \"dearbloom\".\"flowers\".\"spot\" in (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19,20,21,22)) or (\"dearbloom\".\"flowers\".\"area\"=6 and \"dearbloom\".\"flowers\".\"spot\" in (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19,20,21,22)) or (\"dearbloom\".\"flowers\".\"area\"=7 and \"dearbloom\".\"flowers\".\"spot\" in (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19,20,21,22)) or (\"dearbloom\".\"flowers\".\"area\"=8 and \"dearbloom\".\"flowers\".\"spot\" in (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19,20,21,22)))"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "dearbloom.gardens": {
+      "name": "gardens",
+      "schema": "dearbloom",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "locale": {
+          "name": "locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'en'"
+        },
+        "invite_id": {
+          "name": "invite_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "theme": {
+          "name": "theme",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'enchanted'"
+        },
+        "layout": {
+          "name": "layout",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 4
+        },
+        "season_year": {
+          "name": "season_year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reveal_timezone": {
+          "name": "reveal_timezone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reveal_at": {
+          "name": "reveal_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "welcome": {
+          "name": "welcome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "keeper_name": {
+          "name": "keeper_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "visible": {
+          "name": "visible",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "skin": {
+          "name": "skin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hair": {
+          "name": "hair",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shade": {
+          "name": "shade",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "outfit": {
+          "name": "outfit",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fabric": {
+          "name": "fabric",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "accessory": {
+          "name": "accessory",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "eyewear": {
+          "name": "eyewear",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "gardens_invite_id_unique": {
+          "name": "gardens_invite_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "invite_id"
+          ]
+        },
+        "garden_layout": {
+          "name": "garden_layout",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "layout"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "garden_locale": {
+          "name": "garden_locale",
+          "value": "\"dearbloom\".\"gardens\".\"locale\" in ('en','fil')"
+        },
+        "garden_name": {
+          "name": "garden_name",
+          "value": "char_length(\"dearbloom\".\"gardens\".\"name\") between 1 and 80 and \"dearbloom\".\"gardens\".\"name\" ~ '[^[:space:]]'"
+        },
+        "custom_lengths": {
+          "name": "custom_lengths",
+          "value": "char_length(\"dearbloom\".\"gardens\".\"welcome\") <= 300 and char_length(\"dearbloom\".\"gardens\".\"keeper_name\") <= 24"
+        },
+        "garden_plan": {
+          "name": "garden_plan",
+          "value": "\"dearbloom\".\"gardens\".\"layout\"=4 and \"dearbloom\".\"gardens\".\"theme\"='enchanted'"
+        },
+        "schedule": {
+          "name": "schedule",
+          "value": "\"dearbloom\".\"gardens\".\"season_year\" between 2000 and 9999 and (\"dearbloom\".\"gardens\".\"reveal_timezone\"='UTC' or \"dearbloom\".\"gardens\".\"reveal_timezone\" ~ '^[A-Za-z_]+(/[A-Za-z_+-]+)+$') and timezone(\"dearbloom\".\"gardens\".\"reveal_timezone\",\"dearbloom\".\"gardens\".\"reveal_at\")=make_date(\"dearbloom\".\"gardens\".\"season_year\",1,1)::timestamp"
+        },
+        "keeper_skin": {
+          "name": "keeper_skin",
+          "value": "\"dearbloom\".\"gardens\".\"skin\" in ('Honey', 'Sand', 'Umber', 'Cocoa')"
+        },
+        "keeper_hair": {
+          "name": "keeper_hair",
+          "value": "\"dearbloom\".\"gardens\".\"hair\" in ('Crop', 'Bob', 'Bun', 'Braids', 'Curls', 'Pigtails')"
+        },
+        "keeper_shade": {
+          "name": "keeper_shade",
+          "value": "\"dearbloom\".\"gardens\".\"shade\" in ('Ink', 'Chestnut', 'Silver', 'Auburn', 'Wheat', 'Plum')"
+        },
+        "keeper_outfit": {
+          "name": "keeper_outfit",
+          "value": "\"dearbloom\".\"gardens\".\"outfit\" in ('Overalls', 'Tunic', 'Barong', 'Sundress', 'Cardigan', 'Sailor', 'Poncho')"
+        },
+        "keeper_fabric": {
+          "name": "keeper_fabric",
+          "value": "\"dearbloom\".\"gardens\".\"fabric\" in ('Guava', 'Jade', 'Mango', 'Indigo', 'Orchid', 'Calamansi', 'Sky', 'Coral', 'Pearl')"
+        },
+        "keeper_accessory": {
+          "name": "keeper_accessory",
+          "value": "\"dearbloom\".\"gardens\".\"accessory\" in ('Salakot', 'Blossom', 'Ribbon', 'Cap', 'Sprout', 'Beret', 'None')"
+        },
+        "keeper_eyewear": {
+          "name": "keeper_eyewear",
+          "value": "\"dearbloom\".\"gardens\".\"eyewear\" in ('None', 'Tortoise', 'Ebony', 'Gold')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "dearbloom.identities": {
+      "name": "identities",
+      "schema": "dearbloom",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "locale": {
+          "name": "locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "verified_at": {
+          "name": "verified_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "identities_email_unique": {
+          "name": "identities_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "identity_locale": {
+          "name": "identity_locale",
+          "value": "\"dearbloom\".\"identities\".\"locale\" in ('en','fil')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "dearbloom.private_messages": {
+      "name": "private_messages",
+      "schema": "dearbloom",
+      "columns": {
+        "flower_id": {
+          "name": "flower_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "message": {
+          "name": "message",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sender": {
+          "name": "sender",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "private_messages_flower_id_flowers_id_fk": {
+          "name": "private_messages_flower_id_flowers_id_fk",
+          "tableFrom": "private_messages",
+          "tableTo": "flowers",
+          "schemaTo": "dearbloom",
+          "columnsFrom": [
+            "flower_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "message_length": {
+          "name": "message_length",
+          "value": "char_length(\"dearbloom\".\"private_messages\".\"message\") between 1 and 500 and \"dearbloom\".\"private_messages\".\"message\" ~ '[^[:space:]]'"
+        },
+        "sender_length": {
+          "name": "sender_length",
+          "value": "\"dearbloom\".\"private_messages\".\"sender\" is null or (char_length(\"dearbloom\".\"private_messages\".\"sender\") between 1 and 48 and \"dearbloom\".\"private_messages\".\"sender\" ~ '[^[:space:]]')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "dearbloom.ownership": {
+      "name": "ownership",
+      "schema": "dearbloom",
+      "columns": {
+        "garden_id": {
+          "name": "garden_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "identity_id": {
+          "name": "identity_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "verified_at": {
+          "name": "verified_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "creation_key": {
+          "name": "creation_key",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "recovery": {
+          "name": "recovery",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revision": {
+          "name": "revision",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "rotated_at": {
+          "name": "rotated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "contact_version": {
+          "name": "contact_version",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "owner_gardens": {
+          "name": "owner_gardens",
+          "columns": [
+            {
+              "expression": "identity_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "ownership_garden_id_gardens_id_fk": {
+          "name": "ownership_garden_id_gardens_id_fk",
+          "tableFrom": "ownership",
+          "tableTo": "gardens",
+          "schemaTo": "dearbloom",
+          "columnsFrom": [
+            "garden_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "ownership_identity_id_identities_id_fk": {
+          "name": "ownership_identity_id_identities_id_fk",
+          "tableFrom": "ownership",
+          "tableTo": "identities",
+          "schemaTo": "dearbloom",
+          "columnsFrom": [
+            "identity_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "ownership_creation_key_unique": {
+          "name": "ownership_creation_key_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "creation_key"
+          ]
+        },
+        "ownership_recovery_unique": {
+          "name": "ownership_recovery_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "recovery"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "association": {
+          "name": "association",
+          "value": "(\"dearbloom\".\"ownership\".\"identity_id\" is null) = (\"dearbloom\".\"ownership\".\"verified_at\" is null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "dearbloom.sessions": {
+      "name": "sessions",
+      "schema": "dearbloom",
+      "columns": {
+        "digest": {
+          "name": "digest",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "garden_id": {
+          "name": "garden_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "identity_id": {
+          "name": "identity_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "expires": {
+          "name": "expires",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revoked": {
+          "name": "revoked",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "session_expiry": {
+          "name": "session_expiry",
+          "columns": [
+            {
+              "expression": "expires",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sessions_garden_id_ownership_garden_id_fk": {
+          "name": "sessions_garden_id_ownership_garden_id_fk",
+          "tableFrom": "sessions",
+          "tableTo": "ownership",
+          "schemaTo": "dearbloom",
+          "columnsFrom": [
+            "garden_id"
+          ],
+          "columnsTo": [
+            "garden_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "sessions_identity_id_identities_id_fk": {
+          "name": "sessions_identity_id_identities_id_fk",
+          "tableFrom": "sessions",
+          "tableTo": "identities",
+          "schemaTo": "dearbloom",
+          "columnsFrom": [
+            "identity_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "session_scope": {
+          "name": "session_scope",
+          "value": "num_nonnulls(\"dearbloom\".\"sessions\".\"identity_id\",\"dearbloom\".\"sessions\".\"garden_id\")=1"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {
+    "dearbloom": "dearbloom"
+  },
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

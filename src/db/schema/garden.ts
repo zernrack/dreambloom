@@ -8,6 +8,7 @@ import {
   timestamp,
   check,
   unique,
+  index,
   foreignKey,
 } from "drizzle-orm/pg-core";
 import { presets, type Appearance } from "../../features/garden/sanctuary";
@@ -34,6 +35,7 @@ export function tables(namespace = "dearbloom") {
     "gardens",
     {
       id: uuid().defaultRandom().primaryKey(),
+      locale: text().notNull().default("en"),
       inviteId: uuid("invite_id").defaultRandom().unique().notNull(),
       name: text().notNull(),
       theme: text().default(clearing.theme).notNull(),
@@ -54,6 +56,7 @@ export function tables(namespace = "dearbloom") {
       createdAt: created(),
     },
     (t) => [
+      check("garden_locale", sql`${t.locale} in ('en','fil')`),
       unique("garden_layout").on(t.id, t.layout),
       check(
         "garden_name",
@@ -130,6 +133,111 @@ export function tables(namespace = "dearbloom") {
       ),
     ],
   );
-  return { schema, gardens, flowers, messages };
+  const at = (key: string) => timestamp(key, { withTimezone: true });
+  const identities = schema.table(
+    "identities",
+    {
+      id: uuid().defaultRandom().primaryKey(),
+      email: text().unique().notNull(),
+      locale: text().notNull(),
+      verifiedAt: at("verified_at").defaultNow().notNull(),
+      createdAt: created(),
+      updatedAt: at("updated_at").defaultNow().notNull(),
+    },
+    (t) => [check("identity_locale", sql`${t.locale} in ('en','fil')`)],
+  );
+  const ownership = schema.table(
+    "ownership",
+    {
+      gardenId: uuid("garden_id")
+        .primaryKey()
+        .references(() => gardens.id),
+      identityId: uuid("identity_id").references(() => identities.id),
+      email: text().notNull(),
+      verifiedAt: at("verified_at"),
+      creationKey: uuid("creation_key").unique().notNull(),
+      recovery: text().unique().notNull(),
+      revision: uuid().defaultRandom().notNull(),
+      rotatedAt: at("rotated_at").defaultNow().notNull(),
+      contactVersion: uuid("contact_version").defaultRandom().notNull(),
+      createdAt: created(),
+    },
+    (t) => [
+      index("owner_gardens").on(t.identityId),
+      check(
+        "association",
+        sql`(${t.identityId} is null) = (${t.verifiedAt} is null)`,
+      ),
+    ],
+  );
+  const sessions = schema.table(
+    "sessions",
+    {
+      digest: text().primaryKey(),
+      gardenId: uuid("garden_id").references(() => ownership.gardenId),
+      identityId: uuid("identity_id").references(() => identities.id),
+      expires: at("expires").notNull(),
+      revoked: at("revoked"),
+      createdAt: created(),
+    },
+    (t) => [
+      check(
+        "session_scope",
+        sql`num_nonnulls(${t.identityId},${t.gardenId})=1`,
+      ),
+      index("session_expiry").on(t.expires),
+    ],
+  );
+  const challenges = schema.table(
+    "challenges",
+    {
+      flow: text().primaryKey(),
+      purpose: text().notNull(),
+      email: text().notNull(),
+      gardenId: uuid("garden_id").references(() => ownership.gardenId),
+      identityId: uuid("identity_id").references(() => identities.id),
+      contactVersion: uuid("contact_version"),
+      session: text(),
+      digest: text().notNull(),
+      attempts: integer().notNull().default(0),
+      expires: at("expires").notNull(),
+      consumed: at("consumed"),
+      invalidated: at("invalidated"),
+      createdAt: created(),
+    },
+    (t) => [
+      check(
+        "challenge_target",
+        sql`(${t.purpose}='verify' and ${t.gardenId} is not null and ${t.session} is not null and ${t.contactVersion} is not null and ${t.identityId} is null) or (${t.purpose}='recover' and ${t.gardenId} is null and ${t.session} is null and ${t.contactVersion} is null)`,
+      ),
+      index("challenge_email").on(t.email, t.purpose),
+      index("challenge_expiry").on(t.expires),
+    ],
+  );
+  const budgets = schema.table("budgets", {
+    key: text().primaryKey(),
+    hits: at("hits").array().notNull(),
+  });
+  return {
+    schema,
+    gardens,
+    flowers,
+    messages,
+    identities,
+    ownership,
+    sessions,
+    challenges,
+    budgets,
+  };
 }
-export const { schema, gardens, flowers, messages } = tables();
+export const {
+  schema,
+  gardens,
+  flowers,
+  messages,
+  identities,
+  ownership,
+  sessions,
+  challenges,
+  budgets,
+} = tables();
