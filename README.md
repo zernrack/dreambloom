@@ -43,6 +43,10 @@ Pass the complete Worker bindings object to `createDb(env)` in server code, or c
 
 Run `bun run db:generate`, review SQL and metadata, then run `bun run db:check` offline. Only on verified development run `bun run test:integration` (random isolated schema) and `bun run db:migrate` for authorized changes. See [data model](docs/architecture/data-model.md) for the initial development migration.
 
+### Production migrations
+
+Use the [operator checklist](docs/operations/database-release.md) and a private `.env.migration.local` copied from `.env.migration.example`. The direct migration URL is separate from the Worker runtime URL. Run `bun run db:migrate:prod --check` offline. Only after confirming the target, backup, migration history and explicit approval, run `bun run db:migrate:prod`. Keep `bun run db:migrate` for development.
+
 ## Modular monolith
 
 Create directories as their first implementation lands. The @/* alias resolves to src/*.
