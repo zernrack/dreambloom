@@ -173,6 +173,12 @@ Each of the nine clearings has its own bird calls and environmental mix. Three b
 
 Run `bun run test` and `PLAYWRIGHT_CHANNEL=chrome bun run test:e2e tests/e2e/audio.spec.ts` for lifecycle and actual browser decoding and loop checks. Run the isolated ownership suite after the Next build to check contribution and reading integration. Use headphones or speakers for a separate listening pass.
 
+## Optional creator support
+
+Set `NEXT_PUBLIC_SUPPORT_QR_URL` at build time to the direct public HTTPS URL of a bank-issued **receiving** QR image. Use a [public R2 custom domain](https://developers.cloudflare.com/r2/buckets/public-buckets/) in production, e.g. `https://assets.example.org/tips/receive-v1.png`. Use a dedicated public location and never expose private files, credentials, QR login codes or signed URLs. Check which recipient details are visible before publishing. Use PNG, JPEG or WebP, simple path segments without spaces, no query or fragment, and a new filename on replacement. Rebuild to update the image policy and both homepage buttons. Blank or invalid values hide both.
+
+Opening the dialog loads the image directly without sending the page referrer. Verify the recipient and scan the actual QR before announcing it. Mobile users can open the original and save it for import where supported. No transfers, payment verification or tracking run inside Dearbloom. Help and abuse reports still use the separate Support link.
+
 ## Release operations
 
 Read the [candidate gates](docs/releases/initial-release.md), [operator setup, smoke checks and Worker rollback](docs/operations/production-readiness.md), [database migration and restore procedure](docs/operations/database-release.md) and [incident checklist](docs/operations/security.md). Install with `bun install --frozen-lockfile`. The default migration config remains development-only. Never run migrations in CI or use production for testing. A main merge can publish a Worker. Verify the exact preview origin, provider isolation, monitoring, recovery, support and release authorization before approving rollout. Live domain ownership, email delivery and physical handset behavior require independent validation.
