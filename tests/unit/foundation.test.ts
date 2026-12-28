@@ -120,6 +120,12 @@ test("migration guard fails closed", () => {
     { APP_ENV: "production" },
     { NEON_DEVELOPMENT_HOST: "ep-other.a.neon.tech" },
     { DATABASE_URL: env.DATABASE_URL + "&options=x" },
+    {
+      DATABASE_URL: env.DATABASE_URL.replace(
+        "ep-example.",
+        "ep-example-pooler.",
+      ),
+    },
   ])
     expect(() => developmentUrl({ ...env, ...patch })).toThrow();
 });
@@ -147,6 +153,12 @@ test("migration target must match an explicit operator role, database, host and 
     { CI: "1" },
     { DATABASE_URL: "other" },
     { MIGRATION_DATABASE_URL: undefined },
+    {
+      MIGRATION_DATABASE_URL: env.MIGRATION_DATABASE_URL.replace(
+        "ep-live.",
+        "ep-live-pooler.",
+      ),
+    },
   ]) {
     expect(() => migrationUrl({ ...env, ...patch })).toThrow();
   }

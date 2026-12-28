@@ -7,6 +7,6 @@ import { readServerEnv } from "@/lib/env/server";
 // Pass a single runtime's bindings. Never merge in another environment.
 export function createDb(bindings: object) {
   const { DATABASE_URL, APP_ENV } = readServerEnv(bindings);
-  pinnedUrl({ ...bindings, APP_ENV, DATABASE_URL });
+  pinnedUrl({ ...bindings, APP_ENV, DATABASE_URL }, "runtime");
   return drizzle(neon(DATABASE_URL));
 }
