@@ -22,7 +22,9 @@ The new static scenes are original pixel artwork drawn for Dearbloom with seeded
 
 The three original paintings were generated for this project with OpenAI image generation, then encoded locally as WebP. The portrait uses the original dawn composition as its reference. No artwork from the experience reference was imported. The icon, CSS shapes and botanical vectors were authored in this repository. Original project contributions are distributed under the repository MIT license to the extent rights apply. No exclusivity is claimed for generated artwork. Task 3 retains a flattened distant landscape and terrain. Independent warm light, sprites and foreground blades supply depth.
 
-Pixelify Sans Variable is bundled from `@fontsource-variable/pixelify-sans` under SIL OFL 1.1. Plus Jakarta Sans comes from `@fontsource-variable/plus-jakarta-sans` (variable normal, SIL OFL 1.1). The earlier interface used Lucide React icons under ISC with MIT terms for Feather derivatives. See [notices](../../public/art/notices.txt). Review captures in `docs/design/review/` are Chrome screenshots of the local Worker build.
+Pixelify Sans Variable is bundled from `@fontsource-variable/pixelify-sans` under SIL OFL 1.1. The local [Dearbloom Type subset](../../public/fonts/garden-type-v1.woff2) adapts the 6.0.0 Latin variable file with FontTools. It opens the lowercase e (including è, é, ê and ë), gives 1 a base and sets equal advances for 0–9 across weights 400–700. The CSS family keeps the original face for all other characters. Copyright 2021 The Pixelify Sans Project Authors. [OFL and attribution](../../public/fonts/OFL.txt).
+
+Plus Jakarta Sans comes from `@fontsource-variable/plus-jakarta-sans` (variable normal, SIL OFL 1.1). The earlier interface used Lucide React icons under ISC with MIT terms for Feather derivatives. See [notices](../../public/art/notices.txt). Review captures in `docs/design/review/` are Chrome screenshots of the local Worker build.
 
 ## Flowers
 

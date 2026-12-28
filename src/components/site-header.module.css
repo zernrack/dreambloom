@@ -15,7 +15,7 @@
     700 2.375rem/1 "Pixelify Sans Variable",
     system-ui,
     sans-serif;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.005em;
 }
 .wordmark::before {
   content: "";

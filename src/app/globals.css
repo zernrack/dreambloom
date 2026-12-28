@@ -2,6 +2,15 @@
 @import "@fontsource-variable/plus-jakarta-sans";
 @import "@fontsource-variable/pixelify-sans";
 
+/* Local OFL variant for an open e and equal-width figures. */
+@font-face {
+  font-family: "Pixelify Sans Variable";
+  src: url("/fonts/garden-type-v1.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0030-0039, U+0065, U+00E8-00EB;
+}
+
 :root {
   --background: #fff9ec;
   --popover: #fffdf6;
@@ -56,13 +65,14 @@
 @layer base {
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    letter-spacing: 0.018em;
   }
   h1,
   h2,
   h3 {
     @apply font-display text-balance;
     line-height: 1.08;
-    letter-spacing: -0.025em;
+    letter-spacing: 0.005em;
     font-weight: 700;
   }
   button:not(:disabled),
