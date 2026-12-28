@@ -153,6 +153,8 @@ See the [threat model](docs/security/threat-model.md), [authorization and quota 
 
 Use exact APP_URL and separately pinned development Neon credentials for each preview. Register the matching Turnstile host for create, redeem, send and plant. Use separate sending-only Resend credentials and one approved nonproduction recipient. Neon limits email requests per client, address and application. New plantings are limited to 12 per client per garden in ten minutes alongside wider limits. A shared connection can reach a limit. Wait before retrying.
 
+Visit `/support`, `/privacy` and `/terms` (or prefix with `/fil`). Find these links in page footers and the garden areas menu. Deletion requests require manual review and ownership checks. These pages do not initiate a deletion, submit a report or read garden data.
+
 Set NEXT_PUBLIC_SUPPORT_EMAIL to a monitored public address at build time. Rebuild and check both locales. Reporting opens a blank email in the user's mail client. Without a configured and staffed inbox, reporting is unavailable and launch is blocked. Before release confirm dashboard isolation, migrations, no-store behavior, challenge and mail delivery, operator alerts and maintenance. Run both Bun audits and the offline secret check after both builds. See the checklist for remaining transitive advisories and CSP limitations.
 
 ## Garden sounds

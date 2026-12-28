@@ -1,4 +1,5 @@
 "use client";
+import { TrustLinks } from "@/components/trust-links";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useLanguage } from "@/lib/i18n/client";
@@ -59,6 +60,9 @@ function Visit({ invite }: { invite: string }) {
           </>
         )}
       </section>
+      <footer className="mt-5 pb-4">
+        <TrustLinks />
+      </footer>
     </main>
   );
 }

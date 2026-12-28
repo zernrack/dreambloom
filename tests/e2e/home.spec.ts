@@ -333,6 +333,8 @@ test("landing actions keep readable colors, aligned targets and keyboard focus",
     await fits(page);
     const links = page.locator("section").first().getByRole("link");
     await expect(links).toHaveCount(5);
+    // vinext dev can hydrate the links before their CSS module arrives.
+    await expect(links.first().locator("..")).toHaveCSS("display", "grid");
     const [create, explore] = await page
       .locator('main [data-slot="button"]')
       .evaluateAll((nodes) =>

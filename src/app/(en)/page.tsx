@@ -1,4 +1,5 @@
 "use client";
+import { TrustLinks } from "@/components/trust-links";
 import { useDocumentLanguage, Schedule, useLanguage } from "@/lib/i18n/client";
 import { SiteHeader } from "@/components/site-header";
 import { PixelIcon } from "@/components/pixel-icon";
@@ -72,6 +73,9 @@ export default function Home() {
         <GardenActions />
         <p className="text-sm text-muted-foreground">{t.coming}</p>
       </section>
+      <footer className="mt-5 pb-4">
+        <TrustLinks />
+      </footer>
     </main>
   );
 }

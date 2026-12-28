@@ -1,4 +1,5 @@
 "use client";
+import { TrustLinks } from "@/components/trust-links";
 import {
   useDocumentLanguage,
   Language,
@@ -770,6 +771,7 @@ export function Garden({
                   );
                 })}
               </div>
+              <TrustLinks />
             </>
           )}
           {panel === "choose" ? (
