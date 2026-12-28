@@ -100,7 +100,7 @@ The remaining runtime secrets for persistent ownership belong on the correspondi
 
 | Runtime key                                       | Trusted preview                                       | Production                                 |
 | ------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------ |
-| `APP_URL`                                         | Exact stable HTTPS preview origin (secret)            | Managed by config (text)                   |
+| `APP_URL`                                         | Optional exact HTTPS alias, otherwise version URL     | Managed by config (text)                   |
 | `DATABASE_URL`                                    | Dedicated database and restricted role in development | Production database                        |
 | `NEON_DEVELOPMENT_HOST`                           | Verified direct development hostname                  | Omit                                       |
 | `NEON_PRODUCTION_HOST`                            | Omit                                                  | Verified direct production hostname        |
@@ -113,13 +113,13 @@ Mail is optional. Set the Resend secrets directly on the target Worker to enable
 
 Before enabling writes, obtain authorization for the isolated preview database and role within development, apply reviewed migrations there and configure [Turnstile](https://developers.cloudflare.com/turnstile/). Use the same exact origin for testing as `APP_URL`. Per-commit URLs with a different host will fail origin checks. Rebuild after changing build variables. On the trusted preview verify creation, reload and code rotation with synthetic data. Test email only with the approved recipient.
 
-Bind the new NEON_PRODUCTION_HOST independently of the direct production DATABASE_URL before any approved deployment. A missing or mixed pin prevents database access. Production requires separate migration approval, live provider and abuse checks, and review of [recovery risk](docs/security/recovery-credentials.md), retention and session revocation. Never run development migration commands against production.
+Pin NEON_PRODUCTION_HOST to the independently verified direct hostname. Runtime DATABASE_URL may use that exact host or the corresponding endpoint with a single `-pooler` suffix before its first dot. Use a separate direct connection for migrations before any approved deployment. A missing or mixed pin prevents database access. Production requires separate migration approval, live provider and abuse checks, and review of [recovery risk](docs/security/recovery-credentials.md), retention and session revocation. Never run development migration commands against production.
 
 ## Invitations and visitor planting
 
 After saving your recovery code, choose **Share garden**. You can also share from My gardens or the managed garden without verifying email. The link is unlisted. Anyone who receives it can visit and forward it. Keep the recovery code private. Supported browsers offer native sharing over HTTPS. Use **Copy link** or select the URL manually if browser permissions or support prevent sharing.
 
-Set an exact loopback `APP_URL` locally. Each preview needs its own matching HTTPS runtime `APP_URL`, development database pin and allowed Turnstile hostname. Production defaults to dearbloom.app, subject to operator verification. Optional build variable `DEARBLOOM_PRODUCTION_DOMAIN` sets the bare production hostname. See [public routing and preview checks](docs/architecture/public-routing.md).
+Set an exact loopback `APP_URL` locally. Each preview needs its own matching HTTPS origin (explicit `APP_URL` or Cloudflare version binding when absent), development database pin and allowed Turnstile hostname. Production defaults to dearbloom.app, subject to operator verification. Optional build variable `DEARBLOOM_PRODUCTION_DOMAIN` sets the bare production hostname. See [public routing and preview checks](docs/architecture/public-routing.md).
 
 Expand the garden name to read the welcome and see the garden’s New Year date. The countdown follows the stored instant across visitor timezones. Full and closed gardens remain explorable. Invitations use generic noindex metadata. No invitation migration is required.
 

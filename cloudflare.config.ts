@@ -84,6 +84,7 @@ function ownerBindings(context: ConfigContext) {
   }
   return {
     APP_ENV: bindings.text(target),
+    ...(preview ? { PREVIEW_VERSION: bindings.versionMetadata() } : {}),
     ...Object.fromEntries(keys.map((key) => [key, bindings.secret()])),
   };
 }

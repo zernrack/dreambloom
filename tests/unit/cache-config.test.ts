@@ -137,3 +137,25 @@ it("isolates local development and disables persistence in local build output", 
     expect(env).not.toHaveProperty("DATABASE_URL");
   }
 });
+
+it("binds version metadata only on isolated preview targets", async () => {
+  vi.stubEnv("WORKERS_CI", "1");
+  vi.stubEnv("WORKERS_CI_BRANCH", "main");
+  vi.stubEnv("GUNITA_KV_PREVIEW_ID", "preview");
+  vi.stubEnv("GUNITA_KV_PRODUCTION_ID", "production");
+  for (const isPreview of [true, false]) {
+    const { worker } = config({ isPreview, mode: "production" });
+    expect("PREVIEW_VERSION" in worker.env).toBe(isPreview);
+  }
+  const { previewOrigin } = await import("@/lib/env/preview");
+  expect(previewOrigin({ id: "0123abcd-1111-4444-8888-999999999999" })).toBe(
+    "https://0123abcd-dearbloom.rackhold.workers.dev",
+  );
+  for (const id of [
+    "*.workers.dev",
+    "abcdef12",
+    "https://untrusted.example",
+    null,
+  ])
+    expect(previewOrigin({ id })).toBeUndefined();
+});
