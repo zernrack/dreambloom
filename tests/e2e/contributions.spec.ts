@@ -196,7 +196,9 @@ test("unlisted localized invitations recover from read errors and close on datab
   });
   await page.goto(path);
   await page.getByRole("button", { name: /try again/i }).click();
-  await expect(page.getByText(/New Year in/)).toBeVisible();
+  const countdown = page.getByText(/New Year in/);
+  await expect(countdown).toBeVisible();
+  await expect(countdown).toHaveCSS("font-family", /Plus Jakarta Sans/);
   await expect(page.getByText(/Planting has closed/)).toBeVisible({
     timeout: 10000,
   });

@@ -110,6 +110,23 @@
   font-size: 1.2rem;
   color: #92354b;
 }
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 0.75rem;
+  margin-top: 3px;
+  font:
+    600 0.9375rem/1.45 "Plus Jakarta Sans Variable",
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+.status > span:last-child:not(:only-child) {
+  color: #286344;
+  white-space: nowrap;
+}
 .welcome section {
   position: absolute;
   top: calc(100% + 6px);
@@ -134,7 +151,7 @@
   .welcome > summary {
     padding-inline: 10px 20px;
   }
-  .welcome > summary span {
+  .status {
     font-size: 0.88rem;
   }
 }

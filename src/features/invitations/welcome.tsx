@@ -29,15 +29,23 @@ export function Welcome({
         <strong>
           <bdi>{garden.name}</bdi>
         </strong>
-        <span>
-          {closed
-            ? t.ended
-            : left === undefined
-              ? garden.zone
-              : left <= 0
-                ? t.checking
-                : message("remaining", { time: duration(left, locale) })}{" "}
-          · {message("freePlaces", { n: available })}
+        <span className={styles.status}>
+          <span>
+            {closed
+              ? t.ended
+              : left === undefined
+                ? garden.zone
+                : left <= 0
+                  ? t.checking
+                  : message("remaining", { time: duration(left, locale) })}
+          </span>
+          {!closed && (
+            <span>
+              {available === 1
+                ? t.lastPlace
+                : message("freePlaces", { n: available })}
+            </span>
+          )}
         </span>
       </summary>
       <section>

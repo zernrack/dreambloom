@@ -112,3 +112,32 @@ test("security headers, support safety and rate feedback", async ({ page }) => {
     "Maraming kahilingan",
   );
 });
+
+test("Keeper preview follows the draft before saving without a garden canvas", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/create");
+  const portrait = page.getByRole("img", { name: "Garden Keeper preview" });
+  await expect(portrait).toBeVisible();
+  const initial = await portrait.innerHTML();
+  const summary = page.locator("summary").filter({ has: portrait });
+  await summary.press("Enter");
+  await page.getByLabel("Hairstyle").selectOption("Braids");
+  await expect.poll(() => portrait.innerHTML()).not.toBe(initial);
+  const braids = await portrait.innerHTML();
+  await page
+    .getByRole("combobox", { name: "Outfit", exact: true })
+    .selectOption("Barong");
+  await expect.poll(() => portrait.innerHTML()).not.toBe(braids);
+  await expect(portrait).toBeInViewport();
+  await page.locator("details input[type=checkbox]").uncheck();
+  await expect(portrait).toHaveCount(0);
+  await page.goto("/fil/create");
+  await expect(
+    page.getByRole("img", { name: "Itsura ng tagapag-alaga" }),
+  ).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});

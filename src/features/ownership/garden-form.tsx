@@ -1,8 +1,10 @@
+import styles from "./owner.module.css";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { KeeperPreview } from "@/features/garden/keeper-preview";
 import { KeeperFields } from "@/features/garden/keeper-fields";
 import { defaultKeeper } from "@/features/garden/sanctuary";
 import { lengthOf, limits } from "@/lib/text";
@@ -79,7 +81,12 @@ export function GardenForm({
           </small>
         </Field>
         <details>
-          <summary>{t.keeperEdit}</summary>
+          <summary className={styles.keeperSummary}>
+            {keeper.visible && (
+              <KeeperPreview keeper={keeper} label={t.keeperPreview} />
+            )}
+            <span>{t.keeperEdit}</span>
+          </summary>
           <KeeperFields {...{ keeper, update, keeperName, rename, warn }} />
           {warning > 0 && (
             <p role="alert">{message("tooLong", { n: warning })}</p>
