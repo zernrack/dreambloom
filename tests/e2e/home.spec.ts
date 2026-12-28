@@ -379,3 +379,23 @@ test("landing actions keep readable colors, aligned targets and keyboard focus",
     await expect(page).toHaveURL(/#how$/);
   }
 });
+
+test("pixel digits keep clocks and counts stable across weights", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const widths = await page.evaluate(async () => {
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    return Promise.all(
+      [400, 600, 700].map(async (weight) => {
+        const font =
+          weight + " 40px " + getComputedStyle(document.body).fontFamily;
+        const digits = "0123456789";
+        await document.fonts.load(font, digits);
+        ctx.font = font;
+        return [...digits].map((digit) => ctx.measureText(digit).width);
+      }),
+    );
+  });
+  for (const row of widths) expect(new Set(row).size).toBe(1);
+});
