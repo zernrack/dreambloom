@@ -52,3 +52,5 @@ Test equality with a full garden and an empty garden. See [Availability and keep
 Apply [Private read checks](reveal-security-checklist.md) when reviewing boundary test matrix.
 
 See [Reveal sound design](reveal-sound-design.md) for boundary test matrix.
+
+At release, check [production reveal boundaries](production-reveal-readiness.md).

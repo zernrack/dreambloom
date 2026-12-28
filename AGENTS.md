@@ -229,6 +229,13 @@ Include:
 - Known limitations and unverified behavior
 - Breaking changes, if applicable
 
+### Release gates
+
+- Keep the established MVP frozen unless a defined task or release blocker requires a change. Preserve guest planting, optional verification, scoped recovery, immutable owner-only reveal and opt-in audio.
+- Maintain the [release record](docs/releases/initial-release.md), [environment and rollback plan](docs/operations/production-readiness.md), [database safeguards](docs/operations/database-release.md) and [incident and support procedures](docs/operations/security.md). Confirm independent pins and namespace isolation. Never migrate during builds.
+- Treat main merges as potential production deployments. Require explicit scope for production access, changes, migration, deployment, smoke writes, sending, rollback and launch. Review SQL and confirm backups and recovery before migration.
+- Block unresolved critical or relevant high findings, shared private data and failed mandatory checks. Keep evidence redacted. Run the sequential gate and actual Workers preview. Distinguish simulated providers, live verification and physical devices.
+
 ### Deployment Safety
 
 - Use Cloudflare preview deployments for feature validation only with appropriate authorization and isolated nonproduction credentials.

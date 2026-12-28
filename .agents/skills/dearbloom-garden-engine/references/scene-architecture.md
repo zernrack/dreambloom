@@ -52,3 +52,5 @@ Use independent browser Canvas 2D for owner cards. See [Garden illustration](gar
 Apply [Protect anonymous planting](contribution-abuse-prevention.md) when reviewing scene architecture.
 
 See [Soundscape, events and performance](audio-engine.md) for scene architecture.
+
+At release, check [production garden checks](production-garden-validation.md).

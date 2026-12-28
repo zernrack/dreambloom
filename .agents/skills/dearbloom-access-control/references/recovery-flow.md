@@ -44,3 +44,5 @@ Keep the invitation stable when a private recovery key rotates. See [Public acce
 Recovery restores access without rescheduling any garden. See [Message access control](message-access-control.md).
 
 Apply [Authorization, rate limits and Turnstile](security-hardening.md) when reviewing recovery flow.
+
+At release, check [production identity checks](security-hardening.md).

@@ -37,6 +37,18 @@ test(
       };
       const make = (hash = guest, key = crypto.randomUUID()) =>
         manage(store, hash, { ...create, key }, "en", 30);
+      // An expired local season must not consume the creation key or advance the year.
+      const expired = await manage(
+        store,
+        guest,
+        {
+          ...create,
+          input: { ...input, zone: "Pacific/Kiritimati", season: 2001 },
+        },
+        "en",
+        30,
+      );
+      expect(expired).toEqual({ error: "past" });
       const a = await make(guest, create.key);
       expect((await make(guest, create.key)).error).toBe("duplicate");
       const b = await make();

@@ -39,3 +39,5 @@ Compare downloaded PNGs and mobile and desktop studio screenshots against the or
 Apply [Security and abuse reporting](security-experience.md) when reviewing lavish workflow.
 
 See [Garden sound and controls](sound-design.md) for lavish workflow.
+
+At release, check [final visual sign-off](prelaunch-ux-review.md).

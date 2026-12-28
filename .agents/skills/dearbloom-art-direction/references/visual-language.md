@@ -39,3 +39,5 @@ Use a single wordmark and a readable, high-contrast date. See [Keepsake composit
 Apply [Security and abuse reporting](security-experience.md) when reviewing visual language.
 
 See [Garden sound and controls](sound-design.md) for visual language.
+
+At release, check [final visual sign-off](prelaunch-ux-review.md).

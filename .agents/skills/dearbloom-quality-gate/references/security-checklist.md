@@ -46,3 +46,5 @@ Reject extra resource fields, cross-garden card requests and private metadata. S
 Apply [Security regression and release checks](security-audit-matrix.md) when reviewing security checklist.
 
 See [Audio checks and evidence](audio-test-matrix.md) for security checklist.
+
+At release, check [release checklist, smoke tests and rollback](production-readiness.md).

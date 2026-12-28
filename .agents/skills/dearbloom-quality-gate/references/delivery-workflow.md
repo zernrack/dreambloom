@@ -52,3 +52,5 @@ Provide synthetic exported files and state any unverified device behavior. See [
 Apply [Security regression and release checks](security-audit-matrix.md) when reviewing delivery workflow.
 
 See [Audio checks and evidence](audio-test-matrix.md) for delivery workflow.
+
+At release, check [release checklist, smoke tests and rollback](production-readiness.md).

@@ -78,3 +78,64 @@ it("passes each runtime's own HTTP client to Drizzle", () => {
   expect(neon).toHaveBeenLastCalledWith(preview);
   expect(drizzle).toHaveBeenCalledWith("http-client");
 });
+
+it("requires an independent direct TLS pin before constructing a production driver", () => {
+  const env = {
+    APP_ENV: "production",
+    APP_URL: "https://garden.example",
+    NEON_PRODUCTION_HOST: "ep-live.example.neon.tech",
+    DATABASE_URL:
+      "postgresql://app@ep-live.example.neon.tech/garden?sslmode=require",
+  };
+  for (const patch of [
+    { NEON_PRODUCTION_HOST: undefined },
+    { DATABASE_URL: development.DATABASE_URL },
+    { DATABASE_URL: env.DATABASE_URL.replace("require", "disable") },
+    { NEON_DEVELOPMENT_HOST: "ep-other.example.neon.tech" },
+    { APP_ENV: "preview" },
+  ])
+    expect(() => createDb({ ...env, ...patch })).toThrow();
+  expect(neon).not.toHaveBeenCalled();
+  expect(createDb(env)).toBe("database");
+  expect(neon).toHaveBeenCalledWith(env.DATABASE_URL);
+});
+
+it.each(["development", "preview", "production"])(
+  "only permits the exact pooled sibling of the %s direct host",
+  (APP_ENV) => {
+    const key =
+      APP_ENV === "production"
+        ? "NEON_PRODUCTION_HOST"
+        : "NEON_DEVELOPMENT_HOST";
+    const host = "ep-example.test.neon.tech";
+    const pooled = host.replace(".", "-pooler.");
+    const env = {
+      ...development,
+      APP_ENV,
+      [key]: host,
+      DATABASE_URL: development.DATABASE_URL.replace(host, pooled),
+    };
+    for (const wrong of [
+      "ep-other-pooler.test.neon.tech",
+      "ep-example-pooler-pooler.test.neon.tech",
+      pooled + ".invalid",
+      "ep-example.test-pooler.neon.tech",
+    ])
+      expect(() =>
+        createDb({
+          ...env,
+          DATABASE_URL: env.DATABASE_URL.replace(pooled, wrong),
+        }),
+      ).toThrow();
+    expect(() => createDb({ ...env, [key]: pooled })).toThrow();
+    expect(() =>
+      createDb({
+        ...env,
+        DATABASE_URL: env.DATABASE_URL.replace("require", "disable"),
+      }),
+    ).toThrow();
+    expect(neon).not.toHaveBeenCalled();
+    createDb(env);
+    expect(neon).toHaveBeenCalledWith(env.DATABASE_URL);
+  },
+);

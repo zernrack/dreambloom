@@ -9,3 +9,5 @@ See [public routing](../../../../docs/architecture/public-routing.md) for origin
 A forwarded invitation still grants public exploration only. See [Sharing after New Year](post-reveal-privacy.md).
 
 QR destination language follows the public link even if card copy changes. See [Rendering, QR and native export](share-card-rendering.md).
+
+At release, check [production sharing checks](share-security.md).

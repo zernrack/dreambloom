@@ -1,4 +1,5 @@
 "use client";
+import { TrustLinks } from "@/components/trust-links";
 import { RevealStatus } from "../reveal/status";
 import { Share } from "../invitations/share";
 import { invitationPath } from "../invitations/links";
@@ -608,6 +609,9 @@ export function Ownership({ start }: { start: Entry }) {
           </p>
         )}
       </section>
+      <footer className="mt-5 pb-4">
+        <TrustLinks />
+      </footer>
     </main>
   );
 }

@@ -17,14 +17,26 @@ export function Support({
       <summary className="cursor-pointer underline underline-offset-4">
         {t[topic]}
       </summary>
+      <SupportContact />
+    </details>
+  );
+}
+
+export function SupportContact() {
+  const { t } = useLanguage();
+  return (
+    <>
       <p>{t.supportSafety}</p>
       {configured ? (
-        <a className="break-all underline" href={"mailto:" + address}>
+        <a
+          className="inline-flex min-h-11 items-center break-all underline"
+          href={"mailto:" + address}
+        >
           {address}
         </a>
       ) : (
         <p>{t.supportOffline}</p>
       )}
-    </details>
+    </>
   );
 }

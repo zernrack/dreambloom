@@ -67,6 +67,7 @@ function ownerBindings(context: ConfigContext) {
   const local = target === "development";
   const keys = ["DATABASE_URL", "EMAIL_CHALLENGE_SECRET"];
   if (local || preview) keys.push("APP_URL", "NEON_DEVELOPMENT_HOST");
+  else keys.push("NEON_PRODUCTION_HOST");
   if (local) keys.push("ALLOW_LOCAL_FORMS");
   if (!local || process.env.DEARBLOOM_LOCAL_TURNSTILE === "1")
     keys.push("TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY");
@@ -83,6 +84,7 @@ function ownerBindings(context: ConfigContext) {
   }
   return {
     APP_ENV: bindings.text(target),
+    ...(preview ? { PREVIEW_VERSION: bindings.versionMetadata() } : {}),
     ...Object.fromEntries(keys.map((key) => [key, bindings.secret()])),
   };
 }

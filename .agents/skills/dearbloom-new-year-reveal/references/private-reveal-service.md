@@ -9,3 +9,5 @@ Keep the card projection independent of private reads and read history. See [Ava
 Apply [Private read checks](reveal-security-checklist.md) when reviewing private reveal service.
 
 See [Reveal sound design](reveal-sound-design.md) for private reveal service.
+
+At release, check [production reveal boundaries](production-reveal-readiness.md).

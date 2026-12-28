@@ -58,3 +58,5 @@ Run cards.spec, scoped development integration and the owner browser journey. Se
 Apply [Security regression and release checks](security-audit-matrix.md) when reviewing verification matrix.
 
 See [Audio checks and evidence](audio-test-matrix.md) for verification matrix.
+
+At release, check [release checklist, smoke tests and rollback](production-readiness.md).

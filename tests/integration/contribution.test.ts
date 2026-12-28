@@ -151,6 +151,7 @@ test("the same SQL predicate excludes midnight and later in each owner zone", ()
       "Europe/London",
       "Australia/Sydney",
       "Asia/Kolkata",
+      "Pacific/Kiritimati",
     ].map((zone) => resolveMidnight(2027, zone).toISOString());
     const result = await db.execute<{
       allowed: boolean;
@@ -162,7 +163,7 @@ test("the same SQL predicate excludes midnight and later in each owner zone", ()
    instants.map((i) => sql`${i}::timestamptz`),
    sql`,`,
  )}]) deadline cross join unnest(array[-1,0,1,86400000]) delta`);
-    expect(result.rows).toHaveLength(28);
+    expect(result.rows).toHaveLength(instants.length * 4);
     for (const r of result.rows) expect(r.eligible).toBe(r.delta >= 0);
     for (const r of result.rows) expect(r.allowed).toBe(r.delta < 0);
   }));

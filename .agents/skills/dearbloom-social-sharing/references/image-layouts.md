@@ -40,3 +40,5 @@ Use the cream or dark green panel, local artwork and measured text for both size
 Apply [Share security](share-security.md) when reviewing image layouts.
 
 See [Silent exports](silent-exports.md) for image layouts.
+
+At release, check [production sharing checks](share-security.md).

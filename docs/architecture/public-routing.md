@@ -6,11 +6,11 @@ Keep the existing unique invite UUID for the garden’s lifetime. UUIDv4 has 122
 
 [Link helpers](../../src/features/invitations/links.ts) combine the server-approved origin with `/g/[invite]` or `/fil/g/[invite]`. Use an exact origin without credentials, path, query or fragment. The server checks the request against that configuration. Never derive links from forward headers or the current owner page.
 
-| Environment        | Configuration                                                                                                                                                                                |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Development        | Explicit loopback APP_URL including the port, matching the browser origin                                                                                                                    |
-| Cloudflare preview | HTTPS APP_URL matching the individual preview. Override Previews Base when the hostname changes. Pin Neon development and allow the preview hostname on the preview Turnstile widget.        |
-| Production         | Existing custom domain by default. DEARBLOOM_PRODUCTION_DOMAIN is an optional build-time bare hostname for both the domain and HTTPS APP_URL. Domain changes require separate authorization. |
+| Environment        | Configuration                                                                                                                                                                                                                            |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Development        | Explicit loopback APP_URL including the port, matching the browser origin                                                                                                                                                                |
+| Cloudflare preview | HTTPS APP_URL matching the individual preview. If omitted, the Worker derives its exact version URL from PREVIEW_VERSION for the Dearbloom account. Pin Neon development and allow the preview hostname on the preview Turnstile widget. |
+| Production         | Existing custom domain by default. DEARBLOOM_PRODUCTION_DOMAIN is an optional build-time bare hostname for both the domain and HTTPS APP_URL. Domain changes require separate authorization.                                             |
 
 A successful shell load or Worker build cannot verify bindings. Check the origin with a same-origin POST to /api/garden using an unknown well-formed invite. Expect the generic missing-garden response. A 403 can indicate an origin mismatch before Neon is contacted. Check [Cloudflare preview configuration](https://developers.cloudflare.com/workers/configuration/previews/) and runtime secrets separately from build variables.
 
