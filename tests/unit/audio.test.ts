@@ -10,20 +10,16 @@ import { readFileSync } from "node:fs";
 afterEach(() => {
   vi.unstubAllGlobals();
 });
-test("the nine areas share profiles and only the lit porch uses evening", () => {
-  expect(Array.from({ length: 9 }, (_, i) => profile(i))).toEqual([
-    "morning",
-    "breeze",
-    "morning",
-    "breeze",
-    "breeze",
-    "morning",
-    "morning",
-    "breeze",
-    "morning",
-  ]);
+test("each area has a distinct soundtrack and only the lit porch uses evening", () => {
+  const paths = Array.from({ length: 9 }, (_, i) => assets[profile(i)]);
+  expect(new Set(paths).size).toBe(9);
+  expect(
+    new Set(
+      paths.map((path) => readFileSync("public" + path).toString("base64")),
+    ).size,
+  ).toBe(9);
   expect(profile(0, true)).toBe("evening");
-  expect(profile(4, true)).toBe("breeze");
+  expect(profile(4, true)).toBe("bamboo");
 });
 test("preferences persist only bounded volumes, tolerate missing storage and never enable sound", () => {
   expect(preferences()).toEqual(defaults);
@@ -40,7 +36,7 @@ test("preferences persist only bounded volumes, tolerate missing storage and nev
 test("only approved real MP3 files within budget", () => {
   let size = 0;
   for (const path of Object.values(assets)) {
-    expect(path).toMatch(/^\/audio\/v1\/[a-z]+\.mp3$/);
+    expect(path).toMatch(/^\/audio\/v[12]\/[a-z]+\.mp3$/);
     const f = readFileSync("public" + path);
     size += f.length;
     expect(f.toString("ascii", 0, 3)).toBe("ID3");
@@ -48,7 +44,7 @@ test("only approved real MP3 files within budget", () => {
   }
   expect(size).toBeLessThan(3 * 1024 * 1024);
 });
-function fixture() {
+function fixture(variation = 0) {
   const sources: {
     start: ReturnType<typeof vi.fn>;
     stop: ReturnType<typeof vi.fn>;
@@ -77,6 +73,7 @@ function fixture() {
     }
     createBufferSource() {
       const node = {
+        playbackRate: { value: 1 },
         connect: vi.fn(),
         disconnect: vi.fn(),
         start: vi.fn(),
@@ -86,15 +83,24 @@ function fixture() {
       return node;
     }
   }
-  const fetch = vi.fn(async () => new Response("stub"));
+  const fetch = vi.fn(async (url: string) => new Response(url));
   vi.stubGlobal("fetch", fetch);
   vi.stubGlobal("document", { hidden: false });
   vi.stubGlobal("AudioContext", Context);
   const status = vi.fn(),
-    engine = new Soundscape(status);
+    engine = new Soundscape(status, variation);
   return { sources, gains, fetch, status, engine };
 }
 const flush = () => new Promise((resolve) => setTimeout(resolve, 10));
+test("a garden varies the ambient pitch and starting point without changing the URL", async () => {
+  const { engine, sources, fetch } = fixture(12345);
+  await engine.start("morning", defaults);
+  await flush();
+  expect(sources[0].start).toHaveBeenCalledWith(0, 12.345);
+  expect(sources[0]).toMatchObject({ playbackRate: { value: 0.973 } });
+  expect(fetch.mock.calls[0][0]).toBe(assets.morning);
+  engine.stop();
+});
 test("no passive starts, no duplicate loops or replayed effects, mute releases nodes", async () => {
   const { engine, fetch, gains, sources } = fixture();
   engine.opened(true);

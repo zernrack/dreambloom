@@ -1,13 +1,13 @@
 const profiles = [
   "morning",
   "breeze",
-  "morning",
-  "breeze",
-  "breeze",
-  "morning",
-  "morning",
-  "breeze",
-  "morning",
+  "mango",
+  "lily",
+  "bamboo",
+  "sunlit",
+  "orchid",
+  "fern",
+  "petal",
 ] as const;
 type Bed = (typeof profiles)[number] | "evening";
 type Cue = "chime" | "plant" | "door" | "bloom" | "year";
@@ -15,9 +15,16 @@ export function profile(area: number, lanternPorch = false): Bed {
   return area === 0 && lanternPorch ? "evening" : (profiles[area] ?? "morning");
 }
 export const assets = {
-  morning: "/audio/v1/morning.mp3",
-  breeze: "/audio/v1/breeze.mp3",
-  evening: "/audio/v1/evening.mp3",
+  morning: "/audio/v2/morning.mp3",
+  breeze: "/audio/v2/breeze.mp3",
+  mango: "/audio/v2/mango.mp3",
+  lily: "/audio/v2/lily.mp3",
+  bamboo: "/audio/v2/bamboo.mp3",
+  sunlit: "/audio/v2/sunlit.mp3",
+  orchid: "/audio/v2/orchid.mp3",
+  fern: "/audio/v2/fern.mp3",
+  petal: "/audio/v2/petal.mp3",
+  evening: "/audio/v2/evening.mp3",
   chime: "/audio/v1/chime.mp3",
   plant: "/audio/v1/plant.mp3",
   door: "/audio/v1/door.mp3",
@@ -67,7 +74,10 @@ export class Soundscape {
   private asleep = false;
   private welcomed = false;
   private version = 0;
-  constructor(private status: (s: Status) => void) {}
+  constructor(
+    private status: (s: Status) => void,
+    private variation = 0,
+  ) {}
   private async resume(ctx: AudioContext) {
     let alarm: ReturnType<typeof setTimeout> | undefined;
     try {
@@ -153,6 +163,10 @@ export class Soundscape {
         source = ctx.createBufferSource();
       source.buffer = buffer;
       source.loop = true;
+      // A small tuning variation affects only nature sounds, never interaction cues.
+      source.playbackRate.value = !this.variation
+        ? 1
+        : 1 + ((this.variation % 101) - 50) * 0.001;
       source.connect(gain);
       gain.connect(this.ambience!);
       const now = ctx.currentTime;
@@ -173,7 +187,7 @@ export class Soundscape {
         gain.disconnect();
         if (this.outgoing?.source === source) this.outgoing = undefined;
       };
-      source.start();
+      source.start(0, (this.variation % 36000) / 1000);
     } catch {
       if (!signal.aborted) this.stop("unavailable");
     }

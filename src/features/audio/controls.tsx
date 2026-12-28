@@ -12,9 +12,9 @@ import {
 import { useLanguage } from "@/lib/i18n/client";
 import { preferences, profile, Soundscape, type Status } from "./engine";
 
-export function useSoundscape(area: number, porch: boolean) {
+export function useSoundscape(area: number, porch: boolean, variation: number) {
   const [state, status] = useState<Status>("off");
-  const [engine] = useState(() => new Soundscape(status));
+  const [engine] = useState(() => new Soundscape(status, variation));
   const name = profile(area, porch);
   useEffect(() => {
     void engine.move(name);

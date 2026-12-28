@@ -63,7 +63,7 @@ export async function plantAsVisitor(owner: Page, guest: Page, origin: string) {
   await guest.locator("summary").first().click();
   expect(sounds).toEqual([]);
   await click("Enable garden sounds");
-  await expect.poll(() => sounds).toContain("/audio/v1/morning.mp3");
+  await expect.poll(() => sounds).toContain("/audio/v2/morning.mp3");
   await click("Plant a flower");
   await click(/^Rose/);
   await click("List spots");
