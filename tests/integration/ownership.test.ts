@@ -333,7 +333,10 @@ test(
       expect(broken.status).toBe(503);
       expect(await broken.json()).toEqual({ error: "unavailable" });
       expect(res.headers.get("Cache-Control")).toContain("no-store");
-      expect(await res.json()).toEqual({ items: [] });
+      expect(await res.json()).toEqual({
+        items: [],
+        serverTime: expect.any(Number),
+      });
     }),
   90000,
 );

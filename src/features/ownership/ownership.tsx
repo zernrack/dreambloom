@@ -55,6 +55,7 @@ export function Ownership({ start }: { start: Entry }) {
   const [origin, setOrigin] = useState<string>();
   const [items, setItems] = useState<Managed[]>();
   const [target, targetGarden] = useState("");
+  const [serverTime, setServerTime] = useState<number>();
   const [siteKey, site] = useState<string>();
   const [key, show] = useState("");
   const [created, isNew] = useState(false);
@@ -108,6 +109,7 @@ export function Ownership({ start }: { start: Entry }) {
         setOrigin(r.origin);
         setItems(r.items ?? []);
         site(r.siteKey);
+        setServerTime(r.serverTime);
         fail(r.error);
       }
     });
@@ -270,6 +272,7 @@ export function Ownership({ start }: { start: Entry }) {
               <GardenForm
                 item={view === "edit" ? item : undefined}
                 current={items[0]}
+                serverTime={serverTime}
                 siteKey={siteKey}
                 attempt={attempt}
                 submit={(cmd) => run(cmd)}

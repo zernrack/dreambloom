@@ -73,6 +73,7 @@ export const fil = {
   showSaved: "Ipakita ang tagapag-alaga",
   zone: "Sona ng oras ng hardin",
   year: "Taon ng pagbubukas",
+  chooseYear: "Pumili ng ibang darating na Bagong Taon para sa sonang ito.",
   fixed:
     "Magbubukas sa hatinggabi ng Enero 1. Hindi na mababago ang petsa at sona ng oras.",
   safe: "Ingatan ang iyong hardin.",

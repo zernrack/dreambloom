@@ -13,6 +13,15 @@ export function isZone(zone: string) {
     return false;
   }
 }
+// Creation suggestions only. The server resolves and validates the actual midnight.
+export function upcomingYears(zone: string, now: number) {
+  const current = Number(
+    new Intl.DateTimeFormat("en", { year: "numeric", timeZone: zone }).format(
+      now,
+    ),
+  );
+  return Array.from({ length: 5 }, (_, i) => current + i + 1);
+}
 export function suggestedZone() {
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   return zone && isZone(zone) ? zone : "UTC";

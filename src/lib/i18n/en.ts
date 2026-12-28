@@ -71,6 +71,7 @@ export const en = {
   showSaved: "Show Garden Keeper",
   zone: "Garden time zone",
   year: "New Year’s Day · Year",
+  chooseYear: "Choose another upcoming New Year’s Day for this time zone.",
   fixed:
     "Opens at midnight on January 1. The date and zone cannot be changed later.",
   safe: "Keep your garden safe.",
