@@ -20,7 +20,8 @@
     "test:integration": "vitest run --config vitest.integration.ts",
     "db:check": "drizzle-kit check",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:migrate:prod": "bun --no-env-file scripts/migrate-production.ts"
   },
   "dependencies": {
     "@fontsource-variable/pixelify-sans": "^6.0.0",
