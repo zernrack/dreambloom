@@ -14,6 +14,15 @@ const garden = z.uuid();
 const captcha = z.string().max(2048).default("");
 const purpose = z.enum(["verify", "recover"]);
 export const command = z.discriminatedUnion("action", [
+  z.strictObject({
+    action: z.literal("reminders"),
+    garden,
+    enabled: z.boolean(),
+  }),
+  z.strictObject({
+    action: z.literal("unsubscribe"),
+    subscription: z.uuidv4(),
+  }),
   z.strictObject({ action: z.literal("card"), garden }),
   z.strictObject({ action: z.literal("list") }),
   z

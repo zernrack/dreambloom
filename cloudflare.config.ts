@@ -1,5 +1,6 @@
 import {
   bindings,
+  triggers,
   defineConfig,
   defineWorker,
   type ConfigContext,
@@ -92,6 +93,9 @@ export default defineConfig((context) => {
   const production =
     !isPreviewTarget(context) &&
     (context.mode === "production" || process.env.WORKERS_CI === "1");
+  const reminders =
+    persistenceTarget(context) === "production" &&
+    process.env.DEARBLOOM_REMINDERS === "1";
   return {
     worker: defineWorker({
       name: "dearbloom",
@@ -101,7 +105,13 @@ export default defineConfig((context) => {
         workersDev: false,
         previewUrls: true,
       }),
-      entrypoint: "vinext/server/fetch-handler",
+      entrypoint: "./src/worker.ts",
+      ...(reminders && {
+        triggers: [
+          triggers.scheduled({ schedule: "* * 24-31 12 *" }),
+          triggers.scheduled({ schedule: "* * 1-2 1 *" }),
+        ],
+      }),
       compatibilityDate: "2026-12-25",
       assets: {
         htmlHandling: "none",
@@ -110,6 +120,7 @@ export default defineConfig((context) => {
       },
       env: {
         ...ownerBindings(context),
+        REMINDERS_ENABLED: bindings.text(reminders ? "1" : "0"),
         // Match the Dashboard text variable.
         ...(production && {
           APP_URL: bindings.text(`https://${productionDomain}`),

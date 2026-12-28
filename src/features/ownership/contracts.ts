@@ -3,6 +3,7 @@ export type Managed = {
   garden: PublicGarden & { closed: boolean; serverTime: number };
   email: string;
   verified: boolean;
+  reminders?: boolean;
   revision: string;
   identitySession: boolean;
 };

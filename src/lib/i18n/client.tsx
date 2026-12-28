@@ -51,12 +51,15 @@ export function useDocumentLanguage(garden: boolean, personal = false) {
           : "Dearbloom";
   }, [locale, t, garden, personal]);
 }
-export function Language() {
-  const ready = useSyncExternalStore(
+export function useClientReady() {
+  return useSyncExternalStore(
     subscribe,
     () => true,
     () => false,
   );
+}
+export function Language() {
+  const ready = useClientReady();
   const { locale, t } = useLanguage();
   return (
     <select

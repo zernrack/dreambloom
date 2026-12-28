@@ -1,5 +1,14 @@
 import type { Dictionary } from "./config";
 export const fil = {
+  reminderLabel: "Padalhan ako ng paalala sa email",
+  reminderHint:
+    "Makakatanggap ka ng paalala 7 araw at 1 araw bago ang Bagong Taon, at sa mismong araw nito. Mga darating na paalala lang ang ipapadala. Maaari mong ihinto rito o sa email.",
+  stopTitle: "Ihinto ang mga paalala sa email",
+  stopHint:
+    "Ihinto ang mga paalala para sa harding ito? Mananatili ang mga bulaklak at ang iyong access.",
+  stopAction: "Ihinto ang mga paalala",
+  stopDone: "Wala nang nakatakdang paalala para sa subscription na ito.",
+  stopInvalid: "Gamitin ang link sa email ng paalala para huminto.",
   sounds: "Mga tunog ng hardin",
   enableSounds: "Paganahin ang mga tunog ng hardin",
   muteSounds: "I-mute ang tunog",

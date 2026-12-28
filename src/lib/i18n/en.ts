@@ -1,4 +1,13 @@
 export const en = {
+  reminderLabel: "Email me when my garden is ready",
+  reminderHint:
+    "Get reminders 7 days before, 1 day before and on New Year’s Day. Only upcoming reminders will be sent. Turn them off here or in any reminder.",
+  stopTitle: "Stop email reminders",
+  stopHint:
+    "Stop future New Year emails for this garden? This won’t affect your flowers or access.",
+  stopAction: "Unsubscribe",
+  stopDone: "No further reminders are scheduled for this subscription.",
+  stopInvalid: "Use the unsubscribe link in your reminder email.",
   sounds: "Garden sounds",
   enableSounds: "Enable garden sounds",
   muteSounds: "Mute sounds",

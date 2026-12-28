@@ -146,7 +146,7 @@ test("migration target must match an explicit operator role, database, host and 
     NEON_PRODUCTION_HOST: "ep-live.example.neon.tech",
     MIGRATION_DATABASE_URL:
       "postgresql://migrator@ep-live.example.neon.tech/garden?sslmode=require",
-    CONFIRM_MIGRATION: "dearbloom:0003",
+    CONFIRM_MIGRATION: "dearbloom:0004",
   };
   expect(migrationUrl(env)).toBe(env.MIGRATION_DATABASE_URL);
   for (const patch of [

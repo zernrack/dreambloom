@@ -32,7 +32,7 @@ MIGRATION_DATABASE_URL=postgresql://operator:synthetic@ep-example.test.neon.tech
 NEON_PRODUCTION_HOST=ep-example.test.neon.tech
 MIGRATION_DATABASE=garden
 MIGRATION_ROLE=operator
-CONFIRM_MIGRATION=dearbloom:0003`;
+CONFIRM_MIGRATION=dearbloom:0004`;
     const run = (args: string[] = [], ci = "") =>
       spawnSync(
         "bun",
@@ -52,8 +52,8 @@ CONFIRM_MIGRATION=dearbloom:0003`;
       );
     expect(run().status).toBe(1);
     for (const invalid of [
-      settings.replace("dearbloom:0003", ""),
-      settings.replace("0003", "0002"),
+      settings.replace("dearbloom:0004", ""),
+      settings.replace("0004", "0003"),
       settings.replace("ep-example.", "ep-example-pooler."),
       settings + "\nDATABASE_URL=wrong",
     ]) {

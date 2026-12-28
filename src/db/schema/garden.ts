@@ -170,6 +170,38 @@ export function tables(namespace = "dearbloom") {
       ),
     ],
   );
+  const reminders = schema.table(
+    "reveal_reminders",
+    {
+      id: uuid().defaultRandom().primaryKey(),
+      gardenId: uuid("garden_id")
+        .notNull()
+        .references(() => ownership.gardenId, { onDelete: "cascade" }),
+      identityId: uuid("identity_id")
+        .notNull()
+        .references(() => identities.id, { onDelete: "cascade" }),
+      subscription: uuid().notNull(),
+      locale: text().notNull(),
+      days: integer().notNull(),
+      due: at("due").notNull(),
+      retry: at("retry").notNull(),
+      attempts: integer().default(0).notNull(),
+      accepted: at("accepted"),
+      cancelled: at("cancelled"),
+      createdAt: created(),
+    },
+    (t) => [
+      unique("one_reminder_per_stage").on(t.gardenId, t.days),
+      check("reminder_stage", sql`${t.days} in (7,1,0)`),
+      check("reminder_locale", sql`${t.locale} in ('en','fil')`),
+      index("reminder_due")
+        .on(t.retry)
+        .where(
+          sql`${t.accepted} is null and ${t.cancelled} is null and ${t.attempts}<4`,
+        ),
+      index("reminder_unsubscribe").on(t.subscription),
+    ],
+  );
   const sessions = schema.table(
     "sessions",
     {
@@ -225,6 +257,7 @@ export function tables(namespace = "dearbloom") {
     messages,
     identities,
     ownership,
+    reminders,
     sessions,
     challenges,
     budgets,
@@ -237,6 +270,7 @@ export const {
   messages,
   identities,
   ownership,
+  reminders,
   sessions,
   challenges,
   budgets,

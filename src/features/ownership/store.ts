@@ -15,7 +15,11 @@ export function access(
 ) {
   return sql`select o.garden_id,o.email,o.identity_id,o.contact_version from ${gardens} g join ${ownership} o on o.garden_id=g.id join ${sessions} s on ${scope} where ${active(hash)} and g.invite_id=${invite} for update of s,o`;
 }
-export async function list(store: Store, hash: string): Promise<Managed[]> {
+export async function list(
+  store: Store,
+  hash: string,
+  remindersEnabled = false,
+): Promise<Managed[]> {
   const { db, gardens, ownership, sessions } = store;
   const { rows } = await db.execute<{
     invite: string;
@@ -23,21 +27,34 @@ export async function list(store: Store, hash: string): Promise<Managed[]> {
     revision: string;
     verified: boolean;
     wide: boolean;
+    subscribed: boolean;
   }>(sql`
- select g.invite_id as invite,o.email,o.revision,o.identity_id is not null as verified,s.identity_id is not null as wide
+ select g.invite_id as invite,o.email,o.revision,o.identity_id is not null as verified,s.identity_id is not null as wide,
+ ${
+   remindersEnabled
+     ? sql`exists (select 1 from ${store.reminders} r where r.garden_id=o.garden_id
+ and r.identity_id=s.identity_id and r.cancelled is null and r.accepted is null and r.attempts<4
+ and r.due>statement_timestamp()-interval '12 hours')`
+     : sql`false`
+ } as subscribed
  from ${sessions} s join ${ownership} o on ${scope} join ${gardens} g on g.id=o.garden_id where ${active(hash)} order by g.created_at desc`);
   return Promise.all(
-    rows.map(async ({ invite, email, revision, verified, wide }) => {
-      const garden = await readPublicGarden(store, invite);
-      if (!garden) throw new Error("Missing garden");
-      return {
-        garden,
-        email: verified && !wide ? "" : email,
-        revision,
-        verified,
-        identitySession: wide,
-      };
-    }),
+    rows.map(
+      async ({ invite, email, revision, verified, wide, subscribed }) => {
+        const garden = await readPublicGarden(store, invite);
+        if (!garden) throw new Error("Missing garden");
+        return {
+          garden,
+          email: verified && !wide ? "" : email,
+          revision,
+          verified,
+          identitySession: wide,
+          ...(remindersEnabled && wide && verified
+            ? { reminders: subscribed }
+            : {}),
+        };
+      },
+    ),
   );
 }
 // Each key has a bounded sliding window. The unique row serializes contenders.

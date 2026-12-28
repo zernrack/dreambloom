@@ -470,3 +470,52 @@ test("garden-zone night uses server time and respects closed planting", async ({
   ).toBeDisabled();
   await expect(page.getByText(/Planting has ended/)).toBeVisible();
 });
+
+test("verified owners choose reminders per garden and email links require an explicit opt-out", async ({
+  page,
+}) => {
+  let enabled = false,
+    unsubscribed = 0;
+  const subscription = crypto.randomUUID();
+  await page.route("**/api/owner", (r) => {
+    const { command } = r.request().postDataJSON();
+    if (command.action === "list")
+      return r.fulfill({
+        json: {
+          items: [
+            {
+              garden: fixture(1),
+              verified: true,
+              identitySession: true,
+              reminders: enabled,
+            },
+          ],
+        },
+      });
+    if (command.action === "reminders") {
+      expect(command.garden).toBe(inviteId);
+      enabled = command.enabled;
+    } else {
+      expect(command).toEqual({ action: "unsubscribe", subscription });
+      unsubscribed++;
+    }
+    return r.fulfill({ json: {} });
+  });
+  await page.goto("/my-gardens");
+  const control = page.getByRole("checkbox", { name: /Email me when/ });
+  await expect(control).not.toBeChecked();
+  await control.click();
+  await expect(control).toBeChecked();
+  await page.reload();
+  await expect(control).toBeChecked();
+  await control.click();
+  await expect(control).not.toBeChecked();
+  await page.goto("/fil/unsubscribe#" + subscription);
+  const stop = page.getByRole("button", { name: "Ihinto ang mga paalala" });
+  await expect(stop).toBeVisible();
+  expect(unsubscribed).toBe(0);
+  await stop.click();
+  await expect(page.getByRole("status")).toContainText("Wala nang");
+  expect(unsubscribed).toBe(1);
+  expect(page.url()).not.toContain(subscription);
+});

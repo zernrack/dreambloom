@@ -1,4 +1,5 @@
 import "server-only";
+import { preference, unsubscribe } from "../reminders/service";
 import { cardSource } from "../cards/source";
 import { openFlower } from "../reveal/service";
 import { sql } from "drizzle-orm";
@@ -82,7 +83,9 @@ export async function handle(
       return Response.json({ letter: result }, { headers });
     }
     if (cmd.action === "list") {
-      const items = session ? await list(store, hash) : [];
+      const items = session
+        ? await list(store, hash, env.REMINDERS_ENABLED === "1")
+        : [];
       return respond({
         items,
         serverTime: Date.now(),
@@ -106,6 +109,17 @@ export async function handle(
       ))
     )
       return respond({ error: "later" }, 429);
+    if (cmd.action === "unsubscribe") {
+      await unsubscribe(store, cmd.subscription);
+      return respond({});
+    }
+    if (cmd.action === "reminders") {
+      if (!session || (cmd.enabled && env.REMINDERS_ENABLED !== "1"))
+        return respond({ error: "denied" }, 403);
+      return (await preference(store, hash, cmd.garden, cmd.enabled, locale))
+        ? respond({})
+        : respond({ error: "denied" }, 403);
+    }
     if ("captcha" in cmd && !(local && env.ALLOW_LOCAL_FORMS === "yes")) {
       if (
         !siteKey ||

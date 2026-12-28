@@ -288,7 +288,7 @@ export function Ownership({ start }: { start: Entry }) {
                     </Button>
                   </>
                 )}
-                {items.map(({ garden: g, verified, revision }) => (
+                {items.map(({ garden: g, verified, revision, reminders }) => (
                   <article key={g.inviteId}>
                     <small>{verified ? t.verified : t.unverified}</small>
                     <h2>
@@ -309,6 +309,27 @@ export function Ownership({ start }: { start: Entry }) {
                         refresh={() => void refreshOwner()}
                       />
                     </p>
+                    {reminders !== undefined &&
+                      (reminders || g.serverTime < Date.parse(g.instant)) && (
+                        <label className="flex min-h-11 cursor-pointer items-start gap-3">
+                          <input
+                            type="checkbox"
+                            className="mt-1 size-5 shrink-0"
+                            checked={reminders}
+                            onChange={(event) =>
+                              void run({
+                                action: "reminders",
+                                garden: g.inviteId,
+                                enabled: event.target.checked,
+                              })
+                            }
+                          />
+                          <span>
+                            {t.reminderLabel}
+                            <small className="block">{t.reminderHint}</small>
+                          </span>
+                        </label>
+                      )}
                     {origin && (
                       <Button onClick={() => go("invite", g.inviteId)}>
                         {t.shareGarden}

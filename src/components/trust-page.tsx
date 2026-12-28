@@ -47,7 +47,7 @@ const copy = {
         ],
         [
           "Security and email",
-          "Cloudflare handles traffic and Turnstile checks. We use security cookies, protected code and session records, and pseudonymous request limits to prevent abuse. Owner sessions normally last 30 days unless revoked. Resend processes email addresses and code delivery.",
+          "Cloudflare handles traffic and Turnstile checks. We use security cookies, protected code and session records, and pseudonymous request limits to prevent abuse. Owner sessions normally last 30 days unless revoked. Resend processes email addresses and delivers codes. Verified owners can opt in to New Year reminders for each garden. We store their choices and delivery status. Reminder emails never include flower messages or signatures. Unsubscribe in My Gardens or in the email.",
         ],
         [
           "Your device and your choices",
@@ -120,7 +120,7 @@ const copy = {
         ],
         [
           "Seguridad at email",
-          "Cloudflare ang humahawak sa mga kahilingan at pagsusuri ng Turnstile. Gumagamit kami ng cookies, protektadong tala ng code at session, at mga limitasyong gumagamit ng pamalit na pagkakakilanlan para maiwasan ang pang-aabuso. Karaniwang 30 araw ang session maliban kung binawi. Resend ang nagpoproseso ng email at pagpapadala ng code.",
+          "Cloudflare ang humahawak sa mga kahilingan at pagsusuri ng Turnstile. Gumagamit kami ng cookies, protektadong tala ng code at session, at mga limitasyong gumagamit ng pamalit na pagkakakilanlan para maiwasan ang pang-aabuso. Karaniwang 30 araw ang session maliban kung binawi. Resend ang nagpoproseso ng email at pagpapadala ng code. Maaaring pumili ang beripikadong may-ari ng mga paalala sa Bagong Taon para sa bawat hardin. Itinatala namin ang pasya at katayuan ng pagpapadala. Walang liham o lagda sa paalala. Maaari itong ihinto sa Mga hardin ko o sa email.",
         ],
         [
           "Sa iyong device",
