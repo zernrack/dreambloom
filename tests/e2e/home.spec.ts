@@ -282,6 +282,7 @@ test("all species can fill the remaining spots and the demo stays bounded", asyn
   await expect(button(page, /^Spot .*Lily.*sealed/)).toHaveCount(2);
   await page.keyboard.press("Escape");
   await button(page, "Next area").click();
+  await button(page, "Find another spot").click();
   await expect(button(page, /Change garden area · Palm bend/)).toBeVisible();
   await expect(page.getByText("24 flowers total · 0 here")).toBeVisible();
   await expect(button(page, "Plant a flower")).toBeVisible();

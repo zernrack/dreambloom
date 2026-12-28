@@ -69,7 +69,14 @@ function toMap(flowers: PublicGarden["flowers"]) {
   return map;
 }
 type Panel =
-  "unsent" | "areas" | "choose" | "list" | "compose" | "sealed" | "reset";
+  | "areaFull"
+  | "unsent"
+  | "areas"
+  | "choose"
+  | "list"
+  | "compose"
+  | "sealed"
+  | "reset";
 export function Garden({
   saved,
   back,
@@ -207,8 +214,8 @@ export function Garden({
   function center(i?: number) {
     controls.current?.center(i);
   }
-  function visit(id: number, refresh = true) {
-    if (refresh) void submission.refresh();
+  function visit(id: number) {
+    void submission.refresh();
     setPanel(undefined);
     if (id === area) return;
     center();
@@ -279,7 +286,7 @@ export function Garden({
         } else {
           const next = nextOpen(map, area);
           if (!available(map[area] ?? {}, area).length && next !== undefined)
-            visit(next, false);
+            setPanel("areaFull");
           setSelection(selection);
           setNotice("plantTaken");
         }
@@ -650,11 +657,7 @@ export function Garden({
               onClick={() => {
                 if (guest && blocked) return;
                 if (localFull && !full) {
-                  const next = nextOpen(garden, area);
-                  if (next !== undefined) {
-                    visit(next);
-                    if (guest) setPanel("choose");
-                  }
+                  setPanel("areaFull");
                   return;
                 }
                 setPanel(
@@ -748,6 +751,39 @@ export function Garden({
             else action.current?.focus({ preventScroll: true });
           }}
         >
+          {panel === "areaFull" && (
+            <>
+              <div className="mx-auto" aria-hidden>
+                <PixelFlower flower={selection ?? "Sunflower"} />
+              </div>
+              <DialogTitle>{t.fullCorner}</DialogTitle>
+              <DialogDescription>
+                {closed
+                  ? t.plantClosed
+                  : full
+                    ? t.gardenFull
+                    : blocked
+                      ? t.refreshSpots
+                      : t.moreRoom}
+              </DialogDescription>
+              {!blocked && (
+                <Button
+                  onClick={() => {
+                    const next = nextOpen(garden, area);
+                    if (next === undefined) return;
+                    visit(next);
+                    if (guest && !selection) setPanel("choose");
+                  }}
+                >
+                  <PixelIcon name="sprout" aria-hidden />
+                  {t.findSpot}
+                </Button>
+              )}
+              <Button variant="outline" onClick={() => setPanel(undefined)}>
+                {t.stayHere}
+              </Button>
+            </>
+          )}
           {panel === "unsent" && submission.draft && (
             <>
               <DialogTitle>{t.notPlanted}</DialogTitle>
