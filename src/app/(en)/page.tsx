@@ -1,4 +1,5 @@
 "use client";
+import { CreatorSupport } from "@/components/creator-support";
 import { TrustLinks } from "@/components/trust-links";
 import { useDocumentLanguage, Schedule, useLanguage } from "@/lib/i18n/client";
 import { SiteHeader } from "@/components/site-header";
@@ -32,6 +33,7 @@ export default function Home() {
   return (
     <main className="flex flex-col text-center">
       <section className={styles.dawn}>
+        <CreatorSupport prominent />
         <SiteHeader home />
         <h1>
           {t.first} <br />
@@ -74,6 +76,7 @@ export default function Home() {
         <p className="text-sm text-muted-foreground">{t.coming}</p>
       </section>
       <footer className="mt-5 pb-4">
+        <CreatorSupport />
         <TrustLinks />
       </footer>
     </main>
