@@ -61,6 +61,26 @@ for (const [width, height] of [
             () => document.documentElement.scrollWidth <= innerWidth,
           ),
         ).toBeTruthy();
+        const typography = await page.locator("article").evaluate((article) => {
+          const family = getComputedStyle(document.body).fontFamily;
+          const elements = article.querySelectorAll("h1, h2, p, a");
+          const paragraphs = article.querySelectorAll("p");
+          return {
+            family,
+            consistent: Array.from(elements).every(
+              (el) => getComputedStyle(el).fontFamily === family,
+            ),
+            bodyStyles: new Set(
+              Array.from(paragraphs, (el) => {
+                const style = getComputedStyle(el);
+                return style.fontSize + "/" + style.lineHeight;
+              }),
+            ).size,
+          };
+        });
+        expect(typography.family).toMatch(/^["']?Pixelify Sans/);
+        expect(typography.consistent).toBe(true);
+        expect(typography.bodyStyles).toBe(1);
         await expect(page.locator("nav a[aria-current=page]")).toHaveCount(1);
       }
     }

@@ -166,21 +166,16 @@ export function TrustPage({ topic }: { topic: Topic }) {
   return (
     <main className={styles.sky}>
       <SiteHeader />
-      <article className={styles.paper} style={{ width: "min(100%, 40rem)" }}>
+      <article
+        className={styles.paper + " text-lg leading-relaxed"}
+        style={{ width: "min(100%, 40rem)" }}
+      >
         <TrustLinks active={topic} />
         <h1 className="mt-5">{title}</h1>
         {sections.map(([heading, body], i) => (
           <section key={heading} className="mt-6">
             <h2 className="mb-2 text-2xl">{heading}</h2>
-            <p
-              className="text-base leading-relaxed"
-              style={{
-                fontFamily:
-                  '"Plus Jakarta Sans Variable", system-ui, sans-serif',
-              }}
-            >
-              {body}
-            </p>
+            <p>{body}</p>
             {topic === "support" && i === 0 && (
               <a
                 className="inline-flex min-h-11 items-center font-bold underline"
