@@ -79,11 +79,16 @@ function Country({
   }, [parts]);
   return (
     <>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0, -9]}>
+      <mesh receiveShadow rotation-x={-Math.PI / 2} position={[0, 0, -9]}>
         <planeGeometry args={[48, 30]} />
         <meshLambertMaterial map={texture} />
       </mesh>
-      <instancedMesh ref={boxes} args={[undefined, undefined, parts.length]}>
+      <instancedMesh
+        castShadow
+        receiveShadow
+        ref={boxes}
+        args={[undefined, undefined, parts.length]}
+      >
         <boxGeometry />
         <meshLambertMaterial />
       </instancedMesh>
@@ -97,7 +102,7 @@ function models() {
     (name) => new InstancedMesh(blossom(name), material, 1),
   );
   const motes = new InstancedMesh(
-    new BoxGeometry(0.065, 0.065, 0.065),
+    new BoxGeometry(0.099, 0.099, 0.099),
     new MeshLambertMaterial({ color: "#fffca1", emissive: "#ffd033" }),
     clearing.lights,
   );
@@ -171,10 +176,12 @@ function models() {
     for (let i = 0; i < lights.count; i++) {
       temp.position.set(
         Math.sin(i * 21) * 6 + Math.sin(i + t * 0.45) * 0.5,
-        1.1 + Math.cos(i + t * 0.7) * 0.83,
-        Math.cos(i * 15) * 4,
+        1.8 + Math.cos(i * 8.1 + t * 0.54) * 1.54,
+        Math.cos(i * 15) * 4 + Math.sin(i + t * 0.33) * 0.57,
       );
-      temp.scale.setScalar(0.7 + 0.6 * Math.sin(i + t * 1.8));
+      const size = 0.69 + 0.53 * Math.sin(i * 7.3 + t * 1.55);
+      temp.rotation.set(0, i + t * 0.43, i + t * 0.8);
+      temp.scale.set(size, i % 5 === 0 ? size * 1.85 : size, size);
       temp.updateMatrix();
       lights.setMatrixAt(i, temp.matrix);
     }
@@ -206,22 +213,32 @@ function Shadows({ flowers }: { flowers: PublicFlower[] }) {
   useLayoutEffect(() => {
     const mesh = ref.current!,
       obj = new Object3D();
-    obj.rotation.x = -Math.PI / 2;
     flowers.forEach(({ x, z }, i) => {
-      obj.position.set(x + 0.06, 0.025, z);
+      obj.rotation.set(-Math.PI / 2, 0, 0.55);
+      obj.scale.set(1.3, 0.63, 1);
+      obj.position.set(x + 0.41, 0.023, z - 0.25);
       obj.updateMatrix();
-      mesh.setMatrixAt(i, obj.matrix);
+      mesh.setMatrixAt(i * 2, obj.matrix);
+      obj.scale.set(0.61, 0.42, 1);
+      obj.position.set(x + 0.08, 0.024, z - 0.05);
+      obj.updateMatrix();
+      mesh.setMatrixAt(i * 2 + 1, obj.matrix);
     });
     mesh.instanceMatrix.needsUpdate = true;
   }, [flowers]);
   return (
     <instancedMesh
       ref={ref}
-      args={[undefined, undefined, flowers.length]}
+      args={[undefined, undefined, flowers.length * 2]}
       frustumCulled={false}
     >
       <circleGeometry args={[0.54, 12]} />
-      <meshBasicMaterial color="#344726" transparent opacity={0.42} />
+      <meshBasicMaterial
+        color="#19392d"
+        transparent
+        depthWrite={false}
+        opacity={0.29}
+      />
     </instancedMesh>
   );
 }
@@ -428,8 +445,28 @@ function World(props: SceneProps & { texture: ReturnType<typeof turf> }) {
     <>
       <color attach="background" args={["#ffdba0"]} />
       <fog attach="fog" args={["#ffe6ba", 28, 46]} />
-      <hemisphereLight args={["#fff7ed", "#ffc1a1", 1.75]} />
-      <directionalLight position={[-8, 14, 5]} color="#fff5d7" intensity={2} />
+      <hemisphereLight args={["#fff7ed", "#ffc1a1", 1.58]} />
+      {/* Only the static country batch casts into this map, once per clearing. */}
+      <directionalLight
+        key={props.area}
+        castShadow
+        shadow-autoUpdate={false}
+        shadow-needsUpdate={true}
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
+        shadow-camera-left={-14}
+        shadow-camera-right={14}
+        shadow-camera-bottom={-14}
+        shadow-camera-top={14}
+        shadow-camera-near={0.1}
+        shadow-camera-far={48}
+        shadow-normalBias={0.047}
+        shadow-bias={-0.0004}
+        shadow-intensity={0.78}
+        position={[-10, 13, 5]}
+        color="#fff5d7"
+        intensity={2}
+      />
       <Country area={props.area} texture={props.texture} />
       <Living
         state={props.sanctuary}
@@ -493,6 +530,7 @@ export default function Scene(props: SceneProps) {
   if (!texture) return null;
   return (
     <Canvas
+      shadows="percentage"
       orthographic
       frameloop="demand"
       dpr={0.82}
