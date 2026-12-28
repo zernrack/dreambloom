@@ -62,6 +62,7 @@ function palette({ dawn, dusk, dark }: Lighting) {
 export type SceneProps = {
   light: Lighting;
   sanctuary: Sanctuary;
+  nametag: RefObject<HTMLElement | null>;
   enter: (visit: Visit) => void;
   area: number;
   el: HTMLElement;
@@ -267,6 +268,21 @@ function Shadows({ flowers }: { flowers: PublicFlower[] }) {
     </instancedMesh>
   );
 }
+function positionLabel(
+  tag: HTMLElement,
+  anchor: Vector3,
+  size: { width: number; height: number },
+) {
+  const { width, height } = size;
+  const left = Math.round(((anchor.x + 1) * width) / 2);
+  const top = Math.round(((1 - anchor.y) * height) / 2);
+  const visible =
+    Math.abs(anchor.x) < 1 && Math.abs(anchor.y) < 1 && Math.abs(anchor.z) < 1;
+  tag.style.visibility = visible ? "visible" : "hidden";
+  const transform = "translate(" + left + "px, " + top + "px)";
+  if (tag.style.transform !== transform) tag.style.transform = transform;
+}
+
 function World(props: SceneProps & { texture: ReturnType<typeof turf> }) {
   const { el, controls, quiet, flowers, latest, highlight, planting } = props;
   const { camera, gl, size, invalidate } = useThree();
@@ -291,6 +307,7 @@ function World(props: SceneProps & { texture: ReturnType<typeof turf> }) {
   useLayoutEffect(() => {
     garden.reserve(flowers);
   }, [flowers, garden]);
+  const anchor = useMemo(() => new Vector3(), []);
   const keeperX = useRef<number>(keeperPath.start);
   // Keep the orbit untouched while framing the visit in the space beside the dialog.
   const transition = useRef({ porch: 0, detail: 0 });
@@ -324,7 +341,13 @@ function World(props: SceneProps & { texture: ReturnType<typeof turf> }) {
             ? height
             : height - Math.min(440, height * 0.56) - 8;
           const scale = mix(
-            view.zoom * Math.min(width / 12, height / 14.5),
+            // Reserve room above the hat for the label below the schedule.
+            view.zoom *
+              Math.min(
+                width / 12,
+                height / 14.5,
+                Math.max(23, (height / 2 - 152) / 5.1),
+              ),
             Math.min(
               freeW / mix(7.7, 3.4, close),
               freeH / mix(6.8, 3.3, close),
@@ -544,8 +567,12 @@ function World(props: SceneProps & { texture: ReturnType<typeof turf> }) {
         quiet={quiet}
         latest={latest}
         flowers={flowers}
-        track={(x) => {
+        track={(x, y) => {
           keeperX.current = x;
+          const tag = props.nametag.current;
+          if (!tag) return;
+          anchor.set(x, y + 2.03, keeperPath.z).project(camera);
+          positionLabel(tag, anchor, size);
         }}
       />
       <group visible={props.sanctuary.visit !== "keeper"}>
