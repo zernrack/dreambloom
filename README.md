@@ -163,7 +163,7 @@ Set NEXT_PUBLIC_SUPPORT_EMAIL to a monitored public address at build time. Rebui
 
 ## Garden lighting
 
-Select the garden area name at the top to see its local time. **Garden lighting** follows that time automatically. Choose Sunrise, Daylight, Sunset or Night to preview the same lighting across all nine areas for this visit. Automatic restores the local cycle. Simple view uses the same clock. These choices never change the reveal date, message access or planting deadline.
+Select the garden area name at the top to see its local time. Lighting follows the garden’s local time automatically across all nine areas, including simple view. It never changes the reveal date, message access or planting deadline.
 
 ## Garden sounds
 

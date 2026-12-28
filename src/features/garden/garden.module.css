@@ -516,24 +516,7 @@
   }
 }
 
-.lighting {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 4px 10px;
-  align-items: center;
-}
-.lighting select {
-  width: 100%;
-  min-height: 44px;
-  padding-inline: 8px 32px;
-  background: var(--secondary) url(/art/chevron.svg) right 10px center / 14px
-    auto no-repeat;
-  appearance: none;
-  border: 2px solid currentColor;
-  border-radius: var(--radius);
-}
-.lighting small {
-  grid-column: 1/-1;
+.gardenTime {
   font:
     600 0.875rem/1.4 "Plus Jakarta Sans Variable",
     system-ui,
@@ -549,10 +532,4 @@
 .garden[data-light="night"] .light {
   animation: none;
   opacity: 0;
-}
-
-@media (max-width: 480px) {
-  .lighting {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }

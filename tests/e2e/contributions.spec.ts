@@ -445,7 +445,7 @@ test("Filipino fallback retries a single note and clears it on tab hide", async 
   await expect(text).toHaveCount(0);
 });
 
-test("garden-zone night uses server time and a lighting preview cannot reopen planting", async ({
+test("garden-zone night uses server time and respects closed planting", async ({
   page,
 }) => {
   await page.clock.setFixedTime(new Date("2026-01-01T04:00:00Z"));
@@ -456,9 +456,9 @@ test("garden-zone night uses server time and a lighting preview cannot reopen pl
   const main = page.locator("main");
   await expect(main).toHaveAttribute("data-light", "night");
   await click(page, /Change garden area/);
-  await page.getByLabel("Garden lighting").selectOption("daylight");
+  await expect(page.getByLabel("Garden lighting")).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await expect(main).toHaveAttribute("data-light", "daylight");
+  await expect(main).toHaveAttribute("data-light", "night");
   await expect(
     page.getByRole("button", { name: "Plant a flower" }),
   ).toBeDisabled();

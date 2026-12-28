@@ -16,12 +16,12 @@ test("garden time follows Manila across dusk, independent of the device zone", a
   await expect(garden).toHaveAttribute("data-renderer", "three");
   const canvas = await page.locator("canvas").elementHandle();
   await page.getByRole("button", { name: /Change garden area/ }).click();
-  await page.getByLabel("Garden lighting").selectOption("sunrise");
+  await expect(page.getByLabel("Garden lighting")).toHaveCount(0);
+  await expect(
+    page.getByRole("dialog").getByText(/Asia\/Manila/),
+  ).toBeVisible();
   await page.getByRole("button", { name: /Palm bend/ }).click();
-  await expect(garden).toHaveAttribute("data-light", "sunrise");
   expect(await canvas?.evaluate((el) => el.isConnected)).toBe(true);
-  await page.getByRole("button", { name: /Change garden area/ }).click();
-  await page.getByLabel("Garden lighting").selectOption("automatic");
   await expect(garden).toHaveAttribute("data-light", "night");
 });
 
@@ -34,13 +34,14 @@ test("Filipino lighting is visual only on small non-WebGL screens", async ({
       value: undefined,
     }),
   );
+  await page.clock.setFixedTime(new Date("2026-12-28T12:00:00Z"));
   await page.goto("/preview/garden?lang=fil");
   await expect(page.locator("main")).toHaveAttribute(
     "data-renderer",
     "fallback",
   );
   await page.getByRole("button", { name: /Lumipat/ }).click();
-  await page.getByLabel("Liwanag sa hardin").selectOption({ label: "Gabi" });
+  await expect(page.getByLabel("Liwanag sa hardin")).toHaveCount(0);
   await expect(page.locator("main")).toHaveAttribute("data-light", "night");
   expect(
     await page

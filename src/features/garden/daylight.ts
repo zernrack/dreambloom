@@ -1,14 +1,5 @@
 import { useEffect, useState } from "react";
 
-export const views = [
-  "automatic",
-  "sunrise",
-  "daylight",
-  "sunset",
-  "night",
-] as const;
-export type View = (typeof views)[number];
-
 // Fixed local hours for the artwork. These are not astronomical predictions.
 export function gardenLight(minute: number) {
   const ramp = (from: number, to: number) =>
@@ -27,7 +18,6 @@ export function gardenLight(minute: number) {
   return { phase, dark, dawn, dusk };
 }
 export type Lighting = ReturnType<typeof gardenLight>;
-const sample = { sunrise: 375, daylight: 720, sunset: 1065, night: 1260 };
 
 export function localMinute(time: number, zone: string) {
   const clock = new Intl.DateTimeFormat("en-GB", {
@@ -43,7 +33,6 @@ export function localMinute(time: number, zone: string) {
 // A display clock only. No scheduling, mutations or permission checks.
 export function useDaylight(zone: string, serverTime?: number) {
   const [now, setNow] = useState(serverTime);
-  const [view, setView] = useState<View>("automatic");
   useEffect(() => {
     const started = Date.now();
     let timer: ReturnType<typeof setTimeout>;
@@ -62,10 +51,5 @@ export function useDaylight(zone: string, serverTime?: number) {
     };
   }, [serverTime]);
   const minute = now === undefined ? 720 : localMinute(now, zone);
-  return {
-    now,
-    view,
-    setView,
-    light: gardenLight(view === "automatic" ? minute : sample[view]),
-  };
+  return { now, light: gardenLight(minute) };
 }

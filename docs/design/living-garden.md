@@ -36,6 +36,6 @@ Chrome WebGL on the local Worker shows the [desktop porch](living-garden/porch14
 
 ## Garden time and lighting
 
-The area menu displays the time in the garden’s IANA zone. Saved gardens start from a server sample and advance by elapsed time. The fictional preview uses device time in Asia/Manila. [Lighting](../../src/features/garden/daylight.ts) updates each minute and on return from a hidden tab. A manual view choice lasts only for the current visit and does not alter the clock, authorize access or trigger a reveal.
+The area menu displays the time in the garden’s IANA zone. Saved gardens start from a server sample and advance by elapsed time. The fictional preview uses device time in Asia/Manila. [Lighting](../../src/features/garden/daylight.ts) updates each minute and on return from a hidden tab. The clock is read-only and never authorizes access or triggers a reveal.
 
 Use local art direction hours throughout the year. Sunrise blends from 05:00 to 08:00, daylight lasts until 16:00 and sunset fades into night by 19:00. These are illustrative, independent of latitude. Night brings blue moonlight, warm fence lamps and brighter fireflies. Birds and bees rest. Keep the existing lantern switch, planting markers, flower colors and Keeper readable. The simple view tints the landscape behind the controls. No additional animation loop, audio download before opt-in, tracking or location permission is needed.

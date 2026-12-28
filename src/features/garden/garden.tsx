@@ -43,7 +43,7 @@ import {
   type GardenMap,
   type Species,
 } from "./model";
-import { useDaylight, views } from "./daylight";
+import { useDaylight } from "./daylight";
 import { useGarden } from "./use-garden";
 import styles from "./garden.module.css";
 
@@ -108,7 +108,7 @@ export function Garden({
   });
   const [area, setArea] = useState(0);
   const [serverTime, sync] = useState(guest?.serverTime);
-  const { now, view, setView, light } = useDaylight(
+  const { now, light } = useDaylight(
     schedule.zone,
     serverTime ?? owner?.garden.serverTime,
   );
@@ -759,31 +759,14 @@ export function Garden({
           {panel === "areas" && (
             <>
               <DialogTitle>{t.areas}</DialogTitle>
-              <div className={styles.lighting}>
-                <label htmlFor="garden-light">{t.lighting}</label>
-                <select
-                  id="garden-light"
-                  value={view}
-                  onChange={(e) => {
-                    const next = views.find((v) => v === e.currentTarget.value);
-                    if (next) setView(next);
-                  }}
-                >
-                  {views.map((v) => (
-                    <option key={v} value={v}>
-                      {t[v]}
-                    </option>
-                  ))}
-                </select>
-                <small>
-                  {now !== undefined &&
-                    new Intl.DateTimeFormat(locale, {
-                      timeZone: schedule.zone,
-                      timeStyle: "short",
-                    }).format(now)}{" "}
-                  · {schedule.zone}
-                </small>
-              </div>
+              <small className={styles.gardenTime}>
+                {now !== undefined &&
+                  new Intl.DateTimeFormat(locale, {
+                    timeZone: schedule.zone,
+                    timeStyle: "short",
+                  }).format(now)}{" "}
+                · {schedule.zone}
+              </small>
               <Language />
               <DialogDescription>
                 {message(one(capacity - count) ? "vacantOne" : "vacantMany", {
