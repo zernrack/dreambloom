@@ -450,3 +450,23 @@ test("Filipino fallback retries a single note and clears it on tab hide", async 
   });
   await expect(text).toHaveCount(0);
 });
+
+test("garden-zone night uses server time and respects closed planting", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-01-01T04:00:00Z"));
+  const garden = fixture(1, true);
+  garden.serverTime = Date.parse(garden.instant);
+  await page.route("**/api/garden", (r) => r.fulfill({ json: { garden } }));
+  await page.goto(path);
+  const main = page.locator("main");
+  await expect(main).toHaveAttribute("data-light", "night");
+  await click(page, /Change garden area/);
+  await expect(page.getByLabel("Garden lighting")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(main).toHaveAttribute("data-light", "night");
+  await expect(
+    page.getByRole("button", { name: "Plant a flower" }),
+  ).toBeDisabled();
+  await expect(page.getByText(/Planting has ended/)).toBeVisible();
+});

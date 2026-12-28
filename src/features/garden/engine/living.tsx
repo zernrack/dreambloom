@@ -113,6 +113,7 @@ function wildlife() {
   return { birds, bee: { body: bee.parts, wing: wing.parts } };
 }
 export function Living({
+  night,
   state,
   area,
   clock,
@@ -122,6 +123,7 @@ export function Living({
   track,
 }: {
   state: Sanctuary;
+  night: boolean;
   area: number;
   clock: RefObject<number>;
   quiet: boolean;
@@ -318,7 +320,7 @@ export function Living({
         place(i ? 4.83 : -5.1, 0.02, 2, 0, 0, Math.sin(a * 2) * 0.2),
       );
     }
-    if (!visit) {
+    if (!visit && !night) {
       function fly(
         animal: typeof decor.bee,
         x: number,

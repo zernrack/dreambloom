@@ -43,6 +43,7 @@ import {
   type GardenMap,
   type Species,
 } from "./model";
+import { useDaylight } from "./daylight";
 import { useGarden } from "./use-garden";
 import styles from "./garden.module.css";
 
@@ -106,9 +107,14 @@ export function Garden({
     return toMap(saved.flowers);
   });
   const [area, setArea] = useState(0);
+  const [serverTime, sync] = useState(guest?.serverTime);
+  const { now, light } = useDaylight(
+    schedule.zone,
+    serverTime ?? owner?.garden.serverTime,
+  );
   const sound = useSoundscape(
     area,
-    sanctuary.visit === "house" && sanctuary.lit,
+    light.phase === "night" || (sanctuary.visit === "house" && sanctuary.lit),
     // Pass only a bounded variation, never the invitation itself.
     Array.from(saved?.inviteId ?? "").reduce(
       (n, c) => (n * 31 + c.charCodeAt(0)) % 3636000,
@@ -159,7 +165,6 @@ export function Garden({
   const full = count === capacity;
   const [closed, setClosed] = useState(guest?.closed ?? false);
   const readOnly = !!saved && !guest;
-  const [serverTime, sync] = useState(guest?.serverTime);
   const submission = usePlanting(
     guest ? saved?.inviteId : undefined,
     (snapshot) => {
@@ -174,6 +179,7 @@ export function Garden({
   const localFull = localCount === current.slots.length;
   const quiet = paused || !!reduced;
   const { canvas, viewport, layer, controls, mode, retry } = useGarden({
+    light,
     area,
     sanctuary,
     enter,
@@ -320,6 +326,7 @@ export function Garden({
   return (
     <main
       className={styles.garden}
+      data-light={light.phase}
       data-guest={!!guest}
       data-owner={!!owner}
       data-visiting={!!sanctuary.visit}
@@ -440,6 +447,13 @@ export function Garden({
         {mode === "fallback" ? (
           <div ref={layer} className={styles.world}>
             <div aria-hidden className={styles.light} />
+            <div
+              aria-hidden
+              className={styles.tint}
+              style={{
+                background: `linear-gradient(rgba(22,25,96,${light.dark * 0.69}), rgba(14,25,72,${light.dark * 0.58})),linear-gradient(rgba(255,130,77,${light.dusk * 0.35 + light.dawn * 0.2}),transparent)`,
+              }}
+            />
             {current.slots.map((index) => {
               const { x, y } = clearing.roots[index];
               const flower =
@@ -745,6 +759,14 @@ export function Garden({
           {panel === "areas" && (
             <>
               <DialogTitle>{t.areas}</DialogTitle>
+              <small className={styles.gardenTime}>
+                {now !== undefined &&
+                  new Intl.DateTimeFormat(locale, {
+                    timeZone: schedule.zone,
+                    timeStyle: "short",
+                  }).format(now)}{" "}
+                · {schedule.zone}
+              </small>
               <Language />
               <DialogDescription>
                 {message(one(capacity - count) ? "vacantOne" : "vacantMany", {

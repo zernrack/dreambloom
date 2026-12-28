@@ -149,6 +149,7 @@
   background: #fff9ec42;
 }
 .light,
+.tint,
 .grass {
   position: absolute;
   inset: 0;
@@ -523,4 +524,22 @@
   .load {
     top: 54px;
   }
+}
+
+.gardenTime {
+  font:
+    600 0.875rem/1.4 "Plus Jakarta Sans Variable",
+    system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.garden[data-light="night"] .header {
+  background: linear-gradient(#101833fa, #182042cc 60%, transparent);
+}
+.garden[data-light="night"] .dock {
+  background: linear-gradient(transparent, #151d3ed9 29%, #101833fa);
+}
+.garden[data-light="night"] .light {
+  animation: none;
+  opacity: 0;
 }
