@@ -13,10 +13,9 @@ function portraitBlocks() {
     w: number,
     h: number,
     d: number,
-    _rx = 0,
-    _ry = 0,
-    rz = 0,
+    ...rotation: [rx?: number, ry?: number, rz?: number]
   ) {
+    const rz = rotation[2] ?? 0;
     parts.push({
       front: z + d / 2,
       face: (

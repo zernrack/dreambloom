@@ -145,6 +145,7 @@ export const fil = {
     "Bisitahin ang munting hardin ng mga alaala para sa Bagong Taon.",
   remaining: "{time} bago ang Bagong Taon",
   ended: "Tapos na ang pagtatanim",
+  lastPlace: "1 pang puwesto",
   freePlaces: "{n} pang puwesto",
   greeting: "Tuloy po",
   checking: "Tinitingnan ang mga puwesto…",

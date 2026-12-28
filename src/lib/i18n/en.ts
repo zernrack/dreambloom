@@ -141,6 +141,7 @@ export const en = {
   invitationDescription: "Visit a little garden of memories for the new year.",
   remaining: "New Year in {time}",
   ended: "Planting has closed",
+  lastPlace: "1 spot left",
   freePlaces: "{n} spots left",
   greeting: "Welcome",
   checking: "Checking availability…",
