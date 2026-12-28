@@ -124,7 +124,7 @@ export async function plantAsVisitor(owner: Page, guest: Page, origin: string) {
   );
   await click("List spots");
   await click(/Spot 5 · available/);
-  await click(/^Daisy/);
+  await click(/^Lily/);
   await click("Write a note");
   await capture("mobile6");
   await guest.getByLabel("Your message").fill("PRIVATE-CANARY Anonymous");

@@ -304,6 +304,7 @@ export const en = {
   Sampaguita: "Sampaguita",
   Lavender: "Lavender",
   Daisy: "Daisy",
+  Lily: "Lily",
   Honey: "Honey",
   Sand: "Sand",
   Umber: "Umber",
@@ -352,4 +353,5 @@ export const en = {
   meaningSampaguita: "Sincerity and remembrance",
   meaningLavender: "Peace and comfort",
   meaningDaisy: "Happiness and new beginnings",
+  meaningLily: "Peace and renewal",
 } as const;

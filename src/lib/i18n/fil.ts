@@ -314,6 +314,7 @@ export const fil = {
   Sampaguita: "Sampagita",
   Lavender: "Lavanda",
   Daisy: "Margarita",
+  Lily: "Liryo",
   Honey: "Pulot",
   Sand: "Buhangin",
   Umber: "Kayumanggi",
@@ -362,4 +363,5 @@ export const fil = {
   meaningSampaguita: "Katapatan at paggunita",
   meaningLavender: "Kapayapaan at ginhawa",
   meaningDaisy: "Saya at bagong simula",
+  meaningLily: "Kapayapaan at panibagong simula",
 } as const satisfies Dictionary;

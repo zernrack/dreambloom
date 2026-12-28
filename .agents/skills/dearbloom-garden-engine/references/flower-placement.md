@@ -7,7 +7,7 @@ Define a public renderer DTO separately from contribution storage. For example, 
 - Keep positions stable across resizing, reloads, and different screens. Use normalized world coordinates or a documented placement grid from the actual source of truth. Deterministic ordering and bounded collision handling beat random placement each render.
 - Establish valid planting areas with margins and nonplantable zones. Make placement rules explicit; clamp or reject invalid values as appropriate. Render placement from the persisted result when persistence is implemented.
 - Preserve existing flowers, maintain legible overlap, and define a graceful crowded-garden policy (cluster, bounded visual subset, paginated/list access if approved). Never silently drop or delete contributions to solve a rendering issue.
-- Use original assets for rose, sunflower, tulip, sampaguita, lavender, and daisy if approved. Avoid generating more variants than the assigned task needs. Keep serializable theme configuration independent of rendering and business logic.
+- Use original assets for rose, sunflower, tulip, sampaguita, lavender, daisy, and lily if approved. Avoid generating more variants than the assigned task needs. Keep serializable theme configuration independent of rendering and business logic.
 
 ## Placement requirements
 

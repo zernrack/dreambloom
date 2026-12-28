@@ -117,6 +117,7 @@ export async function renderCard(card: Card, signal: AbortSignal) {
     "sunflower",
     "tulip",
     "sampaguita",
+    "lily",
   ];
   const [bg, petals] = await Promise.all([
     image(story ? "/art/valley-tall.png" : "/art/valley.png"),
@@ -267,7 +268,7 @@ export async function renderCard(card: Card, signal: AbortSignal) {
     for (let i = 0; i < n; i++) {
       const size = (story ? 148 : 112) + [12, -20, 30, 0][i % 4];
       ctx.drawImage(
-        petals[(i * 5 + 2) % 6],
+        petals[(i * 5 + 2) % petals.length],
         (i * 1080) / (n - 1) - size / 2,
         h - size * (card.qr && !story ? 0.35 : 1.09),
         size,

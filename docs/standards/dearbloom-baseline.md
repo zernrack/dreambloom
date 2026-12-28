@@ -8,7 +8,7 @@ This document records the agreed project constraints for the six local Dearbloom
 - One primary action: plant a chosen virtual flower with a heartfelt text message. Memories, gratitude, affection, encouragement and wishes are optional prompts, not separate modules.
 - Creation requires an email without registration. Verification is optional. Keep unverified contacts independent. Garden-specific codes recover one garden. Verified email restores explicitly linked gardens. Guests need no email.
 - Text-only contributions can be signed or anonymous. No image/video uploads, separate mailboxes, ponds, social feeds, direct messaging, real-time multiplayer or payments in the MVP.
-- Six initial flower choices: rose, sunflower, tulip, sampaguita, lavender and daisy.
+- Seven flower choices include rose, sunflower, tulip, sampaguita, lavender, daisy and lily.
 - Resolve January 1 midnight per garden using its IANA zone and season. Store one UTC instant, never silently reschedule, and enforce access with trusted server time and verified ownership. Asia/Manila is the 2027 demo only.
 - Use only Neon development and production. Pin the direct development endpoint independently and isolate test schemas within development. Never use production for development, testing or previews. Use only explicitly isolated development resources for persistent previews. Never fall back to production.
 - Default to English. Use typed English and Filipino dictionaries, locale-aware number and date formatting and Unicode code-point limits. Preserve authored text. Keep locale, visitor zone and garden schedule independent. Never require IP lookup. Include locale in shared keys for localized responses.

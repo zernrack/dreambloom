@@ -6,7 +6,7 @@
 - Use botanical illustration, paper and natural textures sparingly, rounded shapes, atmospheric light, and gentle movement. Give the garden visual priority over chrome and text.
 - Explore cream/ivory, sage or forest green, marigold warmth, muted rose, and an optional midnight palette as starting points, not final approved colors. Select and test an actual palette in Task 2. Reserve high-contrast semantic colors for actions, focus, status, and errors.
 - Pair readable body typography with at most one expressive display face; favor local assets and fallbacks. Avoid hard-to-read script for forms or long messages.
-- Prefer original or appropriately licensed art. Develop original shapes and asset direction for rose, sunflower, tulip, sampaguita, lavender, and daisy; do not copy another game's garden, stock artwork without permission, or Ornami's distinctive assets. Provide a source/license record when needed.
+- Prefer original or appropriately licensed art. Develop original shapes and asset direction for rose, sunflower, tulip, sampaguita, lavender, daisy, and lily; do not copy another game's garden, stock artwork without permission, or Ornami's distinctive assets. Provide a source/license record when needed.
 - Explore Enchanted Garden, Probinsya (respectful Filipino countryside details), and Midnight Dream as theme candidates. Commit only the number of themes approved by the task. Keep the same interaction model across themes.
 
 ## Approved design contract

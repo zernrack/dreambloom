@@ -14,7 +14,7 @@ if (args.length > 1 || (args.length && args[0] !== "--check"))
   stop("Usage: bun run db:migrate:prod [--check]");
 if (process.env.CI || process.env.WORKERS_CI)
   stop("Production migrations require a local operator.");
-if (journal.entries.at(-1)?.tag !== "0001_bent_bullseye")
+if (journal.entries.at(-1)?.tag !== "0002_add_lily")
   stop("Review the new migration target before proceeding.");
 
 const file = ".env.migration.local";
@@ -46,7 +46,7 @@ function loadTarget() {
 const target = loadTarget();
 if (args[0] === "--check") {
   console.log(
-    "Local production settings match target 0001. No database connection or migration attempted.",
+    "Local production settings match target 0002. No database connection or migration attempted.",
   );
 } else {
   // Bun's parent process may have loaded development settings. Never forward them.

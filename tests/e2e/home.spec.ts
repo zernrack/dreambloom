@@ -84,6 +84,7 @@ for (const [width, height] of [
       "Sampaguita",
       "Lavender",
       "Daisy",
+      "Lily",
     ]);
     expect(
       await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
@@ -257,6 +258,7 @@ test("all species can fill the remaining spots and the demo stays bounded", asyn
     "Sampaguita",
     "Lavender",
     "Daisy",
+    "Lily",
   ];
   test.setTimeout(60000);
   for (let i = 0; i < 18; i++) {
@@ -277,6 +279,7 @@ test("all species can fill the remaining spots and the demo stays bounded", asyn
   await button(page, "List spots").click();
   await expect(button(page, /available/)).toHaveCount(0);
   await expect(button(page, /^Spot .*sealed/)).toHaveCount(24);
+  await expect(button(page, /^Spot .*Lily.*sealed/)).toHaveCount(2);
   await page.keyboard.press("Escape");
   await button(page, "Next area").click();
   await expect(button(page, /Change garden area · Palm bend/)).toBeVisible();

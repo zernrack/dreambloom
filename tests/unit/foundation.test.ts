@@ -93,10 +93,13 @@ test("location, species, private content and public allowlist", () => {
     sender: null,
   };
   expect(contribution.safeParse(data).success).toBe(true);
+  expect(contribution.safeParse({ ...data, species: "Lily" }).success).toBe(
+    true,
+  );
   for (const patch of [
     { layout: 3 },
     { area: 1, spot: 18 },
-    { species: "Lily" },
+    { species: "Orchid" },
     { message: data.message + "!" },
     { sender: " " },
   ])
@@ -139,7 +142,7 @@ test("migration target must match an explicit operator role, database, host and 
     NEON_PRODUCTION_HOST: "ep-live.example.neon.tech",
     MIGRATION_DATABASE_URL:
       "postgresql://migrator@ep-live.example.neon.tech/garden?sslmode=require",
-    CONFIRM_MIGRATION: "dearbloom:0001",
+    CONFIRM_MIGRATION: "dearbloom:0002",
   };
   expect(migrationUrl(env)).toBe(env.MIGRATION_DATABASE_URL);
   for (const patch of [
