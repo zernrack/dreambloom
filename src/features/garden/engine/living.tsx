@@ -114,6 +114,7 @@ function wildlife() {
 }
 export function Living({
   night,
+  dark,
   state,
   area,
   clock,
@@ -124,6 +125,7 @@ export function Living({
 }: {
   state: Sanctuary;
   night: boolean;
+  dark: number;
   area: number;
   clock: RefObject<number>;
   quiet: boolean;
@@ -132,7 +134,13 @@ export function Living({
   track: (x: number) => void;
 }) {
   const { keeper, visit, lit, chime } = state;
-  const model = useMemo(() => character(keeper), [keeper]);
+  const model = useMemo(() => {
+    const figure = character(keeper);
+    // Lift the moving Keeper under the hat brim without another dynamic light.
+    for (const parts of [figure.parts, figure.arm, figure.leg])
+      for (const part of parts) part.color.multiplyScalar(1 + dark * 0.85);
+    return figure;
+  }, [keeper, dark]);
   const porch = useMemo(
     () => scenery(area, lit, state.newYear),
     [area, lit, state.newYear],

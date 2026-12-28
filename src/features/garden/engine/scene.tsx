@@ -29,7 +29,7 @@ import {
   type PublicFlower,
   species,
 } from "../model";
-import { landscape, turf } from "./landscape";
+import { landscape, turf, pathLamps } from "./landscape";
 import { blossom } from "./botany";
 import { orbit, type Controls } from "./orbit";
 
@@ -53,9 +53,9 @@ function palette({ dawn, dusk, dark }: Lighting) {
   return {
     sky: mix("#ffdba0", "#ffcfad", "#ff9565", "#17204a"),
     fog: mix("#ffe6ba", "#ffe0cc", "#f99e87", "#414481"),
-    upper: mix("#fff7ed", "#ffe8cf", "#ffc2ab", "#8499ff"),
-    lower: mix("#ffc1a1", "#edb4c1", "#c7859f", "#644794"),
-    key: mix("#fff5d7", "#ffd09c", "#ff985e", "#99b9ff"),
+    upper: mix("#fff7ed", "#ffe8cf", "#ffc2ab", "#a8bdff"),
+    lower: mix("#ffc1a1", "#edb4c1", "#c7859f", "#947aba"),
+    key: mix("#fff5d7", "#ffd09c", "#ff985e", "#bdceff"),
   };
 }
 
@@ -478,7 +478,7 @@ function World(props: SceneProps & { texture: ReturnType<typeof turf> }) {
       <hemisphereLight
         color={colors.upper}
         groundColor={colors.lower}
-        intensity={1.58 - dark * 0.49 - lowSun * 0.25}
+        intensity={1.58 + dark * 0.1 - lowSun * 0.25}
       />
       {/* Only the static country batch casts into this map, once per clearing. */}
       <directionalLight
@@ -499,7 +499,7 @@ function World(props: SceneProps & { texture: ReturnType<typeof turf> }) {
         shadow-intensity={0.78 - dark * 0.36}
         position={[-10, 13, 5]}
         color={colors.key}
-        intensity={2 - dark * 1.02}
+        intensity={2 - dark * 0.58}
       />
       {warmth > 0 && (
         <>
@@ -512,6 +512,16 @@ function World(props: SceneProps & { texture: ReturnType<typeof turf> }) {
               decay={1.6}
             />
           )}
+          {pathLamps.map(({ x, z }) => (
+            <pointLight
+              key={x}
+              position={[x, 1.28, z + 0.4]}
+              color="#ffce87"
+              intensity={warmth * 9}
+              distance={4.7}
+              decay={1.6}
+            />
+          ))}
           {[-1, 1].map((side) => (
             <pointLight
               key={side}
@@ -526,6 +536,7 @@ function World(props: SceneProps & { texture: ReturnType<typeof turf> }) {
       )}
       <Country area={props.area} texture={props.texture} />
       <Living
+        dark={dark}
         night={props.light.phase === "night"}
         state={props.sanctuary}
         area={props.area}

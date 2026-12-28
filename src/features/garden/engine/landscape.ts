@@ -1,7 +1,12 @@
-import { house } from "../sanctuary";
+import { house, keeperPath } from "../sanctuary";
 import { CanvasTexture, NearestFilter, SRGBColorSpace } from "three";
 import { beds } from "../model";
 import { blocks } from "./botany";
+
+export const pathLamps = [-2.45, 2.45].map((x) => ({
+  x,
+  z: keeperPath.z + 0.85,
+}));
 
 function randomStream(seed = 127) {
   return () => {
@@ -445,6 +450,18 @@ export function landscape(area: number) {
     if (path(x, z) || Math.abs(x) < 5.65) continue;
     crown(x, 0.45, z, 0.54 + rand() * 0.46, false, true);
   }
+  function lantern(x: number, z: number) {
+    box("#683a2b", x, 1.46, z, 0.44, 0.13, 0.43);
+    box("#ffb92f", x, 1.23, z, 0.35, 0.4, 0.35);
+    box("#fff89b", x, 1.23, z, 0.23, 0.42, 0.39);
+    box(wood, x, 1.59, z, 0.24, 0.14, 0.25);
+  }
+  for (const { x, z } of pathLamps) {
+    box(wood, x, 0.49, z, 0.19, 1.04, 0.18);
+    box(bamboo, x, 0.14, z, 0.32, 0.28, 0.32);
+    box("#683a2b", x, 1.01, z, 0.44, 0.09, 0.43);
+    lantern(x, z);
+  }
   // split bamboo fences and amber lanterns
   for (const side of [-1, 1]) {
     for (let i = 0; i < 6; i++) {
@@ -465,12 +482,7 @@ export function landscape(area: number) {
             0,
             side * 0.208,
           );
-      if (!i) {
-        box("#683a2b", x, 1.46, z, 0.44, 0.13, 0.43);
-        box("#ffb92f", x, 1.23, z, 0.35, 0.4, 0.35);
-        box("#fff89b", x, 1.23, z, 0.23, 0.42, 0.39);
-        box(wood, x, 1.59, z, 0.24, 0.14, 0.25);
-      }
+      if (!i) lantern(x, z);
     }
   }
   for (let i = 0; i < 1720; i++) {

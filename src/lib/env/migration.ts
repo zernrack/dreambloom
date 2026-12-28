@@ -6,7 +6,7 @@ export function migrationUrl(env: Record<string, string | undefined>) {
     env.CI ||
     env.DATABASE_URL ||
     env.NEON_DEVELOPMENT_HOST ||
-    env.CONFIRM_MIGRATION !== "dearbloom:0002"
+    env.CONFIRM_MIGRATION !== "dearbloom:0003"
   )
     throw new Error("Isolated approved migration environment required");
 

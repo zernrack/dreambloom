@@ -130,6 +130,21 @@ test("Keeper preview follows the draft before saving without a garden canvas", a
     .getByRole("combobox", { name: "Outfit", exact: true })
     .selectOption("Barong");
   await expect.poll(() => portrait.innerHTML()).not.toBe(braids);
+  for (const [hair, outfit] of [
+    ["Fade", "Jacket"],
+    ["Quiff", "Vest"],
+    ["Waves", "Terno"],
+    ["Ponytail", "Pinafore"],
+  ]) {
+    const before = await portrait.innerHTML();
+    await page.getByLabel("Hairstyle").selectOption(hair);
+    await expect.poll(() => portrait.innerHTML()).not.toBe(before);
+    const afterHair = await portrait.innerHTML();
+    await page
+      .getByRole("combobox", { name: "Outfit", exact: true })
+      .selectOption(outfit);
+    await expect.poll(() => portrait.innerHTML()).not.toBe(afterHair);
+  }
   await expect(portrait).toBeInViewport();
   await page.locator("details input[type=checkbox]").uncheck();
   await expect(portrait).toHaveCount(0);

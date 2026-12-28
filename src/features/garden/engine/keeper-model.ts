@@ -20,8 +20,10 @@ export function keeperModel<T>(
   box(skin, 0, 1.15, 0, 0.73, 0.65, 0.59);
   box(hair, 0, 1.48, 0, 0.82, 0.21, 0.68);
   box(hair, 0, 1.3, -0.27, 0.77, 0.48, 0.23);
-  box(hair, -0.17, 1.37, 0.31, 0.36, 0.19, 0.08);
-  box(hair, 0.11, 1.4, 0.32, 0.17, 0.15, 0.08);
+  if (a.hair !== "Fade") {
+    box(hair, -0.17, 1.37, 0.31, 0.36, 0.19, 0.08);
+    box(hair, 0.11, 1.4, 0.32, 0.17, 0.15, 0.08);
+  }
   for (const d of [-1, 1]) {
     box(
       hair,
@@ -29,7 +31,7 @@ export function keeperModel<T>(
       a.hair === "Bob" ? 1.13 : 1.32,
       0,
       0.13,
-      a.hair === "Bob" ? 0.68 : 0.29,
+      a.hair === "Bob" ? 0.68 : a.hair === "Fade" ? 0.13 : 0.29,
       0.62,
     );
     box(ink, d * 0.16, 1.14, 0.31, 0.082, 0.14, 0.04);
@@ -133,9 +135,17 @@ function wardrobe(a: Appearance, box: Box, sleeve: Box) {
     ivory = "#fff6da",
     plum = "#592543",
     gold = "#ffcc58";
-  const long = a.outfit === "Cardigan" || a.outfit === "Barong";
+  const long =
+    a.outfit === "Jacket" ||
+    a.outfit === "Vest" ||
+    a.outfit === "Cardigan" ||
+    a.outfit === "Barong";
   sleeve(
-    a.outfit === "Overalls" || a.outfit === "Sundress" ? ivory : color,
+    ["Jacket", "Vest", "Pinafore"].includes(a.outfit) ||
+      a.outfit === "Overalls" ||
+      a.outfit === "Sundress"
+      ? ivory
+      : color,
     0,
     long ? -0.12 : -0.08,
     0,
@@ -145,6 +155,40 @@ function wardrobe(a: Appearance, box: Box, sleeve: Box) {
   );
   if (long) sleeve(ivory, 0, -0.236, 0, 0.19, 0.052, 0.27);
   switch (a.outfit) {
+    case "Vest":
+      box(ivory, 0, 0.72, 0.196, 0.25, 0.22, 0.04);
+      for (const d of [-1, 1]) {
+        box(color, d * 0.135, 0.69, 0.22, 0.16, 0.3, 0.06, 0, 0, -d * 0.49);
+        box(plum, d * 0.156, 0.445, 0.195, 0.115, 0.035, 0.04);
+      }
+      box(plum, 0, 0.735, 0.232, 0.09, 0.09, 0.035, 0, 0, 0.785);
+      for (const y of [0.55, 0.46, 0.37])
+        box(gold, 0, y, 0.212, 0.042, 0.042, 0.035);
+      break;
+    case "Jacket":
+      box(plum, 0, 0.35, 0, 0.54, 0.115, 0.405);
+      box(ivory, 0, 0.35, 0, 0.55, 0.036, 0.415);
+      box(ivory, 0, 0.59, 0.195, 0.034, 0.4, 0.04);
+      sleeve(color, 0, -0.19, 0, 0.195, 0.065, 0.28);
+      box(gold, 0.14, 0.65, 0.203, 0.115, 0.115, 0.04, 0, 0, 0.785);
+      break;
+    case "Terno":
+      sleeve(color, 0, 0.015, 0, 0.265, 0.33, 0.355);
+      sleeve(ivory, 0, -0.14, 0, 0.27, 0.055, 0.36);
+      box(color, 0, 0.325, 0, 0.615, 0.32, 0.45);
+      box(color, 0, 0.17, 0, 0.725, 0.12, 0.52);
+      box(gold, 0, 0.48, 0, 0.63, 0.065, 0.465);
+      for (const d of [-1, 1])
+        box(ivory, d * 0.125, 0.73, 0.209, 0.3, 0.085, 0.04, 0, 0, d * 0.395);
+      break;
+    case "Pinafore":
+      box(color, 0, 0.36, 0, 0.69, 0.31, 0.45);
+      box(ivory, 0, 0.39, 0.235, 0.46, 0.32, 0.04);
+      box(ivory, 0, 0.66, 0.2, 0.29, 0.24, 0.04);
+      box(plum, 0, 0.53, 0, 0.56, 0.065, 0.53);
+      for (const d of [-1, 1])
+        box(color, d * 0.116, 0.37, 0.26, 0.12, 0.1, 0.03);
+      break;
     case "Barong":
       // Raised collar and twin panels of embroidered diamonds
       box(ivory, 0, 0.8, 0.19, 0.29, 0.09, 0.06);
@@ -239,8 +283,39 @@ function wardrobe(a: Appearance, box: Box, sleeve: Box) {
 function styling(a: Appearance, box: Box) {
   const hair = presets.shade[a.shade],
     cloth = presets.fabric[a.fabric];
+  if (a.hair === "Waves") box(hair, 0, 0.93, -0.3, 0.84, 0.75, 0.27);
+  if (a.hair === "Ponytail") {
+    box(cloth, 0.34, 1.49, -0.41, 0.32, 0.28, 0.17);
+    box(hair, 0.49, 1.38, -0.545, 0.42, 0.39, 0.31);
+    box(hair, 0.58, 1.105, -0.55, 0.35, 0.46, 0.28, 0.28);
+    box(hair, 0.65, 0.843, -0.64, 0.26, 0.17, 0.24);
+    for (const d of [-1, 1])
+      box(hair, d * 0.342, 1.26, 0.326, 0.062, 0.32, 0.08);
+  }
   for (const d of [-1, 1]) {
     const x = d * 0.413;
+    if (a.hair === "Fade") {
+      box(hair, d * 0.31, 1.42, 0.32, 0.1, 0.145, 0.08);
+      box(hair, d * 0.18, 1.57, 0, 0.36, 0.09, 0.62);
+    }
+    if (a.hair === "Quiff") {
+      box(hair, d * 0.15, 1.55 + d * 0.058, 0.26, 0.36, 0.23, 0.27, 0, 0, 0.26);
+    }
+    if (a.hair === "Waves") {
+      for (let i = 0; i < 5; i++)
+        box(
+          hair,
+          x + d * 0.047 * (i % 2),
+          1.34 - i * 0.165,
+          0.02,
+          0.19,
+          0.235,
+          0.61,
+          0,
+          0,
+          d * (i % 2 ? 0.24 : -0.24),
+        );
+    }
     if (a.hair === "Braids" || a.hair === "Pigtails") {
       const braid = a.hair === "Braids";
       for (let i = 0; i < 4; i++) {

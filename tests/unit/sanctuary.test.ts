@@ -1,3 +1,4 @@
+import { pathLamps } from "@/features/garden/engine/landscape";
 import { character } from "@/features/garden/engine/keeper";
 import { it, expect } from "vitest";
 import {
@@ -89,4 +90,32 @@ it("gives each outfit distinct geometry and leaves room in the shared scenery ba
     ).toBeLessThanOrEqual(288 - 56 - 7 - 36 - 30);
   }
   expect(shapes.size).toBe(Object.keys(presets.outfit).length);
+});
+
+it("keeps path lamps off the walking route and planting locations", () => {
+  for (const { x, z } of pathLamps) {
+    expect(Math.abs(z - keeperPath.z)).toBeGreaterThan(0.6);
+    for (const bed of beds)
+      expect(Math.hypot(x - bed.x, z - bed.z)).toBeGreaterThan(0.7);
+  }
+});
+it("fits all hairstyle and outfit combinations in the living scene", () => {
+  for (const hair of Object.keys(
+    presets.hair,
+  ) as (keyof typeof presets.hair)[]) {
+    for (const outfit of Object.keys(
+      presets.outfit,
+    ) as (keyof typeof presets.outfit)[]) {
+      const m = character({
+        ...defaultKeeper,
+        hair,
+        outfit,
+        eyewear: "Tortoise",
+        accessory: "Salakot",
+      });
+      expect(
+        m.parts.length + m.shadow.length + 2 * (m.arm.length + m.leg.length),
+      ).toBeLessThanOrEqual(288 - 56 - 7 - 36 - 30);
+    }
+  }
 });
