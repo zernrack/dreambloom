@@ -12,6 +12,10 @@ export const presets = {
     Braids: "Braids",
     Curls: "Curls",
     Pigtails: "Pigtails",
+    Quiff: "Quiff",
+    Fade: "Fade",
+    Waves: "Waves",
+    Ponytail: "Ponytail",
   },
   shade: {
     Ink: "#29202b",
@@ -29,6 +33,10 @@ export const presets = {
     Cardigan: "Cardigan",
     Sailor: "Sailor",
     Poncho: "Poncho",
+    Vest: "Vest",
+    Jacket: "Jacket",
+    Terno: "Terno",
+    Pinafore: "Pinafore",
   },
   fabric: {
     Guava: "#c63654",
