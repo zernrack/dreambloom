@@ -35,3 +35,5 @@ Set generic static images from configured APP_URL and locale only. See [Renderin
 Apply [Share security](share-security.md) when reviewing metadata policy.
 
 See [Silent exports](silent-exports.md) for metadata policy.
+
+At release, check [production sharing checks](share-security.md).

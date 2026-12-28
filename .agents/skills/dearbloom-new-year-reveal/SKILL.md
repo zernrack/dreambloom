@@ -5,6 +5,10 @@ description: Implement and verify Dearbloom's server-authoritative New Year's Da
 
 # Dearbloom New Year Reveal
 
+## Release review
+
+[Production reveal boundaries](references/production-reveal-readiness.md) applies during the feature freeze.
+
 ## Start here
 
 Read the nearest AGENTS.md, assigned task, current implementation and the relevant sections of the shared baseline at `docs/standards/dearbloom-baseline.md` (paths from the repository root). Treat approved documentation, code contracts, and tests as sources of truth; disclose discrepancies. Follow task scope and security rules.

@@ -85,7 +85,7 @@ The server defaults to 30-day sessions (`OWNER_SESSION_DAYS`), 10-minute codes (
 
 Use the existing [Workers Builds commands](docs/architecture/cache-policy.md) for `dearbloom`. Keep `.env.local` on your machine. Configure each target independently.
 
-**Build variables.** Cloudflare selects persistence automatically. Only the two KV IDs are required at build time. Remove obsolete `DEARBLOOM_OWNER_BINDINGS` and `DEARBLOOM_MAIL_BINDINGS` build flags after upgrading.
+**Build variables.** Cloudflare selects persistence automatically. Both KV IDs are required for remote builds. A staffed NEXT_PUBLIC_SUPPORT_EMAIL is required for launch. Remove obsolete `DEARBLOOM_OWNER_BINDINGS` and `DEARBLOOM_MAIL_BINDINGS` build flags after upgrading.
 
 | Variable                  | Trusted preview         | Production (main only)  |
 | ------------------------- | ----------------------- | ----------------------- |
@@ -94,7 +94,7 @@ Use the existing [Workers Builds commands](docs/architecture/cache-policy.md) fo
 
 Both IDs are checked for isolation. Only the selected namespace is bound. The Worker sets `APP_ENV` automatically. Preview targets use `preview` even in Vite production mode. Only Workers Builds on `main` can select `production`. Local vinext development uses `development`, while local production builds and dry runs disable persistence. Keep runtime secrets separate for each target. Missing runtime settings can prevent deployment or cause API errors.
 
-**Runtime bindings.** Production uses the existing `dearbloom.app` custom domain with the default production `workers.dev` address disabled and preview URLs enabled. The config supplies `APP_URL=https://dearbloom.app` as plain text. Keep the matching Dashboard text value. Verify the active hostname before changing it and avoid forced deployments.
+**Runtime bindings.** Production config defaults to the `dearbloom.app` custom domain with the default production `workers.dev` address disabled and preview URLs enabled. The config supplies `APP_URL=https://dearbloom.app` as plain text. Keep the matching Dashboard text value. Verify the active hostname before changing it and avoid forced deployments.
 
 The remaining runtime secrets for persistent ownership belong on the corresponding Worker or preview base. Never put them in build variables or expose them to untrusted PRs. Never set `ALLOW_LOCAL_FORMS` remotely.
 
@@ -103,6 +103,7 @@ The remaining runtime secrets for persistent ownership belong on the correspondi
 | `APP_URL`                                         | Exact stable HTTPS preview origin (secret)            | Managed by config (text)                   |
 | `DATABASE_URL`                                    | Dedicated database and restricted role in development | Production database                        |
 | `NEON_DEVELOPMENT_HOST`                           | Verified direct development hostname                  | Omit                                       |
+| `NEON_PRODUCTION_HOST`                            | Omit                                                  | Verified direct production hostname        |
 | `EMAIL_CHALLENGE_SECRET`                          | Fresh 32-byte secret                                  | Separate fresh 32-byte secret              |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`      | Preview hostname widget                               | Live hostname widget                       |
 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL` (mail only) | Development sending key and verified sender           | Production sending key and verified sender |
@@ -112,13 +113,13 @@ Mail is optional. Set the Resend secrets directly on the target Worker to enable
 
 Before enabling writes, obtain authorization for the isolated preview database and role within development, apply reviewed migrations there and configure [Turnstile](https://developers.cloudflare.com/turnstile/). Use the same exact origin for testing as `APP_URL`. Per-commit URLs with a different host will fail origin checks. Rebuild after changing build variables. On the trusted preview verify creation, reload and code rotation with synthetic data. Test email only with the approved recipient.
 
-Production requires separate migration approval, live provider and abuse checks, and review of [recovery risk](docs/security/recovery-credentials.md), retention and session revocation. Never run development migration commands against production.
+Bind the new NEON_PRODUCTION_HOST independently of the direct production DATABASE_URL before any approved deployment. A missing or mixed pin prevents database access. Production requires separate migration approval, live provider and abuse checks, and review of [recovery risk](docs/security/recovery-credentials.md), retention and session revocation. Never run development migration commands against production.
 
 ## Invitations and visitor planting
 
 After saving your recovery code, choose **Share garden**. You can also share from My gardens or the managed garden without verifying email. The link is unlisted. Anyone who receives it can visit and forward it. Keep the recovery code private. Supported browsers offer native sharing over HTTPS. Use **Copy link** or select the URL manually if browser permissions or support prevent sharing.
 
-Set an exact loopback `APP_URL` locally. Each preview needs its own matching HTTPS runtime `APP_URL`, development database pin and allowed Turnstile hostname. Production defaults to the existing domain. Optional build variable `DEARBLOOM_PRODUCTION_DOMAIN` sets the bare production hostname. See [public routing and preview checks](docs/architecture/public-routing.md).
+Set an exact loopback `APP_URL` locally. Each preview needs its own matching HTTPS runtime `APP_URL`, development database pin and allowed Turnstile hostname. Production defaults to dearbloom.app, subject to operator verification. Optional build variable `DEARBLOOM_PRODUCTION_DOMAIN` sets the bare production hostname. See [public routing and preview checks](docs/architecture/public-routing.md).
 
 Expand the garden name to read the welcome and see the garden’s New Year date. The countdown follows the stored instant across visitor timezones. Full and closed gardens remain explorable. Invitations use generic noindex metadata. No invitation migration is required.
 
@@ -161,3 +162,7 @@ Every visit starts silent. In a garden, use the speaker to enable or mute playba
 Each of the nine clearings has its own bird calls and environmental mix. Three birds, five bees and drifting pollen follow the scene’s pause and reduced-motion controls. The [Web Audio engine](docs/architecture/audio-engine.md) requests local MP3s after activation. Browser support requires Web Audio and MP3 decoding. Playback may need another explicit gesture after interruption. Physical phone playback needs device review. Next and Workers serve the versioned public/audio/v2 loops and public/audio/v1 effects as static assets with no special service or secrets. Document source, authorization, attribution and measurements in the [catalog](docs/design/audio-asset-catalog.md) before replacing files.
 
 Run `bun run test` and `PLAYWRIGHT_CHANNEL=chrome bun run test:e2e tests/e2e/audio.spec.ts` for lifecycle and actual browser decoding and loop checks. Run the isolated ownership suite after the Next build to check contribution and reading integration. Use headphones or speakers for a separate listening pass.
+
+## Release operations
+
+Read the [candidate gates](docs/releases/initial-release.md), [operator setup, smoke checks and Worker rollback](docs/operations/production-readiness.md), [database migration and restore procedure](docs/operations/database-release.md) and [incident checklist](docs/operations/security.md). Install with `bun install --frozen-lockfile`. The default migration config remains development-only. Never run migrations in CI or use production for testing. A main merge can publish a Worker. Verify the exact preview origin, provider isolation, monitoring, recovery, support and release authorization before approving rollout. Live domain ownership, email delivery and physical handset behavior require independent validation.

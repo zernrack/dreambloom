@@ -59,3 +59,5 @@ A celebration neither reopens contributions nor publishes notes. See [Availabili
 Apply [Private read checks](reveal-security-checklist.md) when reviewing reveal policy.
 
 See [Reveal sound design](reveal-sound-design.md) for reveal policy.
+
+At release, check [production reveal boundaries](production-reveal-readiness.md).

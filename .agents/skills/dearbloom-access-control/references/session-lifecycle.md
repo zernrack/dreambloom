@@ -30,3 +30,5 @@ Discard private content on session changes and ignore late results after leaving
 Drop old previews on session notifications and recheck scope. See [Owner card authorization](share-export-authorization.md).
 
 Apply [Authorization, rate limits and Turnstile](security-hardening.md) when reviewing session lifecycle.
+
+At release, check [production identity checks](security-hardening.md).

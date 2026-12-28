@@ -45,3 +45,5 @@ Paint decoration independently of confirmed occupancy. See [Garden illustration]
 Apply [Protect anonymous planting](contribution-abuse-prevention.md) when reviewing flower placement.
 
 See [Soundscape, events and performance](audio-engine.md) for flower placement.
+
+At release, check [production garden checks](production-garden-validation.md).

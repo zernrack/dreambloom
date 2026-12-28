@@ -32,3 +32,5 @@ Feature-test files, respect activation and cancellation and retain download plus
 Apply [Share security](share-security.md) when reviewing sharing workflow.
 
 See [Silent exports](silent-exports.md) for sharing workflow.
+
+At release, check [production sharing checks](share-security.md).

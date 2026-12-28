@@ -40,3 +40,5 @@ Release temporary canvases and reuse decoded assets. See [Garden illustration](g
 Apply [Protect anonymous planting](contribution-abuse-prevention.md) when reviewing rendering performance.
 
 See [Soundscape, events and performance](audio-engine.md) for rendering performance.
+
+At release, check [production garden checks](production-garden-validation.md).

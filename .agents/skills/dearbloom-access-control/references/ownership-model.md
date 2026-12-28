@@ -46,3 +46,5 @@ Test both garden and identity scope on the card command. See [Owner card authori
 Apply [Authorization, rate limits and Turnstile](security-hardening.md) when reviewing ownership model.
 
 See [Audio privacy](audio-privacy.md) for ownership model.
+
+At release, check [production identity checks](security-hardening.md).

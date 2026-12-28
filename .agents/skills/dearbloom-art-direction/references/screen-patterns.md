@@ -50,3 +50,5 @@ Keep the preview responsive and the PNG independent of CSS dimensions. See [Keep
 Apply [Security and abuse reporting](security-experience.md) when reviewing screen patterns.
 
 See [Garden sound and controls](sound-design.md) for screen patterns.
+
+At release, check [final visual sign-off](prelaunch-ux-review.md).

@@ -7,3 +7,5 @@ See [sharing architecture](../../../../docs/architecture/social-sharing.md).
 Apply [Share security](share-security.md) when reviewing share card rendering.
 
 See [Silent exports](silent-exports.md) for share card rendering.
+
+At release, check [production sharing checks](share-security.md).

@@ -5,3 +5,5 @@ Join the selected garden and flower under current session scope before releasing
 Use the [shared guidance](../../../../docs/architecture/reveal-engine.md) and [release checklist](../../../../docs/operations/security.md).
 
 See [Reveal sound design](reveal-sound-design.md) for reveal security checklist.
+
+At release, check [production reveal boundaries](production-reveal-readiness.md).

@@ -13,3 +13,5 @@ Include a keyboard-accessible entry to card customization. See [Keepsake composi
 Apply [Security and abuse reporting](security-experience.md) when reviewing invitation experience.
 
 See [Garden sound and controls](sound-design.md) for invitation experience.
+
+At release, check [final visual sign-off](prelaunch-ux-review.md).
