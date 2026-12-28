@@ -10,3 +10,9 @@ export function supportQrUrl(value: string | undefined) {
     return null;
   return value;
 }
+
+export function supportQr(url: string | undefined, sha256: string | undefined) {
+  const src = supportQrUrl(url);
+  if (!src || !sha256 || !/^[a-f0-9]{64}$/i.test(sha256)) return null;
+  return { src, sha256: sha256.toLowerCase() };
+}
