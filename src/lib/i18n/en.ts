@@ -67,6 +67,7 @@ export const en = {
   nameGarden: "Garden name",
   sanctuary: "Enchanted Garden",
   keeperEdit: "Customize Garden Keeper",
+  keeperPreview: "Garden Keeper preview",
   showSaved: "Show Garden Keeper",
   zone: "Garden time zone",
   year: "New Year’s Day · Year",

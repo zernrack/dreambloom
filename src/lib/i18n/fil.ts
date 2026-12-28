@@ -69,6 +69,7 @@ export const fil = {
   nameGarden: "Pangalan ng hardin",
   sanctuary: "Mahiwagang Hardin",
   keeperEdit: "Ayusin ang tagapag-alaga",
+  keeperPreview: "Itsura ng tagapag-alaga",
   showSaved: "Ipakita ang tagapag-alaga",
   zone: "Sona ng oras ng hardin",
   year: "Taon ng pagbubukas",

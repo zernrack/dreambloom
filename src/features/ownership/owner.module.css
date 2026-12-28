@@ -196,3 +196,27 @@
 .paper article:nth-child(even) h2:before {
   background-image: url(/art/flowers/rose.svg);
 }
+
+.keeperSummary svg {
+  flex: none;
+  width: clamp(76px, 22vw, 104px);
+  border: 2px solid var(--foreground);
+  border-radius: var(--radius);
+}
+.keeperSummary span {
+  flex: 1;
+}
+.paper details[open] .keeperSummary {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--secondary);
+}
+.paper details:has(.keeperSummary) :is(input, select) {
+  scroll-margin-top: 8rem;
+}
+@media (max-height: 480px) {
+  .paper details[open] .keeperSummary {
+    position: static;
+  }
+}
