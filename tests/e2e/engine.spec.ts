@@ -246,7 +246,9 @@ test("tapping the porch and editing the Keeper preserves orbit and placements", 
   await button(page, "Garden Keeper").click();
   await expect(canvas).toHaveAttribute("data-focus", "keeper");
   const name = page.getByLabel(/Keeper name/);
+  const tag = page.locator("[data-keeper-name]");
   await name.fill("  Tala  ");
+  await expect(tag).toHaveText("Tala");
   await button(page, "Return to porch").click();
   await expect(button(page, "Garden Keeper · Tala")).toBeVisible();
   await page.getByRole("button", { name: "Welcome note", exact: true }).click();
@@ -261,6 +263,7 @@ test("tapping the porch and editing the Keeper preserves orbit and placements", 
   await page.getByLabel("Accessory").selectOption("Blossom");
   await page.getByLabel("Show Keeper").uncheck();
   await expect(canvas).toHaveAttribute("data-keeper", "hidden");
+  await expect(tag).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(canvas).toHaveAttribute("data-focus", "garden");
   await button(page, "Zoom in").click();
@@ -275,6 +278,7 @@ test("tapping the porch and editing the Keeper preserves orbit and placements", 
   await expect(page.getByLabel("Glasses")).toHaveValue("Ebony");
   await expect(page.getByLabel("Hairstyle")).toHaveValue("Bun");
   await page.getByLabel("Show Keeper").check();
+  await expect(tag).toHaveText("Ligaya");
   await button(page, "Back to garden").click();
   await expect(canvas).toHaveAttribute("data-focus", "garden");
   await expect(camera(page)).toHaveAttribute("data-zoom", "1.25");
@@ -284,6 +288,7 @@ test("tapping the porch and editing the Keeper preserves orbit and placements", 
   await button(page, "Visit bahay kubo").click();
   await button(page, "Garden Keeper").click();
   await expect(name).toHaveValue("");
+  await expect(tag).toHaveText("Garden Keeper");
   await expect(page.getByLabel("Outfit")).toHaveValue("Overalls");
   await expect(page.getByLabel("Glasses")).toHaveValue("None");
   await button(page, "Back to garden").click();

@@ -131,7 +131,7 @@ export function Living({
   quiet: boolean;
   latest?: string;
   flowers: PublicFlower[];
-  track: (x: number) => void;
+  track: (x: number, y: number) => void;
 }) {
   const { keeper, visit, lit, chime } = state;
   const model = useMemo(() => {
@@ -247,7 +247,6 @@ export function Living({
     else if (!quiet && action !== "celebrate") s.walk += Math.min(0.05, delta);
     const walking = action === "walk";
     const x = keeperPath.start + (visit ? 0 : pathOffset(s.walk));
-    track(x);
     const visible = keeper.visible;
     const status = visible ? action : "hidden";
     if (gl.domElement.dataset.keeper !== status)
@@ -266,6 +265,7 @@ export function Living({
           (quiet ? 0 : 0.018 * (1 + Math.sin(t * 2))),
         keeperPath.z,
       );
+      track(x, root.position.y);
       root.rotation.set(
         0,
         visit === "keeper"

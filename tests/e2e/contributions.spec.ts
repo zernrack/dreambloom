@@ -69,7 +69,15 @@ test("controlled occupancy at 0, 50, 100, 199, 200 and closed", async ({
         page.getByRole("button", { name: "Plant a flower" }),
       ).toBeDisabled();
     } else if (count) {
+      await expect(page.getByRole("dialog")).toHaveCount(0);
       await click(page, "Next area");
+      await expect(
+        page.getByRole("dialog", { name: "This little corner is full!" }),
+      ).toBeVisible();
+      await click(page, "Find another spot");
+      await expect(
+        page.getByRole("heading", { name: "Choose a flower" }),
+      ).toBeVisible();
       await expect(page.getByRole("dialog")).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(
@@ -154,6 +162,7 @@ test("Filipino guest can copy an unsent draft when the last spot closes", async 
   const response = await page.goto("/fil" + path);
   expect(await response!.text()).toContain('lang="fil"');
   await click(page, "Sumunod na lugar");
+  await click(page, "Humanap ng ibang puwesto");
   await click(page, /^Rosas/);
   await click(page, "Mga puwesto");
   await click(page, /Puwesto 23 · bakante/);
@@ -469,6 +478,79 @@ test("garden-zone night uses server time and respects closed planting", async ({
     page.getByRole("button", { name: "Plant a flower" }),
   ).toBeDisabled();
   await expect(page.getByText(/Planting has ended/)).toBeVisible();
+});
+
+test("a full area lets Filipino visitors stay or move with the keyboard", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "WebGL2RenderingContext", {
+      value: undefined,
+    }),
+  );
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("**/api/garden", (r) =>
+    r.fulfill({ json: { garden: fixture(50) } }),
+  );
+  await page.goto("/fil" + path);
+  const next = page.getByRole("button", {
+    name: "Sumunod na lugar",
+    exact: true,
+  });
+  await next.press("Enter");
+  const dialog = page.getByRole("dialog", {
+    name: "Puno na ang sulok na ito!",
+  });
+  await expect(dialog).toBeVisible();
+  await page.getByRole("button", { name: "Manatili rito" }).press("Enter");
+  await expect(next).toBeFocused();
+  await next.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(next).toBeFocused();
+  await next.press("Enter");
+  await page
+    .getByRole("button", { name: "Humanap ng ibang puwesto" })
+    .press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Pumili ng bulaklak" }),
+  ).toBeVisible();
+});
+
+test("when another visitor fills the area, moving preserves the selected flower and note", async ({
+  page,
+}) => {
+  let count = 23;
+  await page.route("**/api/garden", (r) => {
+    if (r.request().postDataJSON().planting) {
+      count = 24;
+      return r.fulfill({
+        status: 409,
+        json: { garden: fixture(count), outcome: "occupied" },
+      });
+    }
+    return r.fulfill({ json: { garden: fixture(count) } });
+  });
+  await page.goto(path);
+  await click(page, "Plant a flower");
+  await click(page, /^Sunflower/);
+  await click(page, "List spots");
+  await click(page, /Spot 24 · available/);
+  await click(page, "Write a note");
+  await page.getByLabel("Your message").fill("Draft across areas");
+  await click(page, "Plant this flower");
+  await click(page, "Stay here");
+  await expect(
+    page.getByRole("button", { name: /Change garden area · Home meadow/ }),
+  ).toBeVisible();
+  await click(page, "Next area");
+  await click(page, "Find another spot");
+  await click(page, "List spots");
+  await click(page, /Spot 1 · available/);
+  await click(page, "Write a note");
+  await expect(page.getByLabel("Your message")).toHaveValue(
+    "Draft across areas",
+  );
 });
 
 test("verified owners choose reminders per garden and email links require an explicit opt-out", async ({

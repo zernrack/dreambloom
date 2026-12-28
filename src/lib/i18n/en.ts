@@ -210,6 +210,11 @@ export const en = {
   tap: "Tap a ring for your {flower}.",
   preview: "Preview",
   allFull: "All spots filled. Reset to try again.",
+  fullCorner: "This little corner is full!",
+  moreRoom:
+    "There’s still room for more memories in another part of the garden.",
+  findSpot: "Find another spot",
+  stayHere: "Stay here",
   areaFull: "This area is full.",
   firstPlant: "Plant the first flower here.",
   drag: "Drag to explore or tap a flower.",
