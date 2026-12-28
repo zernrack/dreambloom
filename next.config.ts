@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
-import { supportQr } from "./src/lib/env/support-qr";
+import { supportQr, qrBuildDigest } from "./src/lib/env/support-qr";
+
+// Sanitize before public environment substitution, including the CSP build.
+if (process.env.NEXT_PUBLIC_SUPPORT_QR_SHA256 !== undefined)
+  process.env.NEXT_PUBLIC_SUPPORT_QR_SHA256 = qrBuildDigest(
+    process.env.NEXT_PUBLIC_SUPPORT_QR_SHA256,
+  );
 
 const nextConfig: NextConfig = {
   async headers() {
