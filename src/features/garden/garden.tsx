@@ -108,6 +108,11 @@ export function Garden({
   const sound = useSoundscape(
     area,
     sanctuary.visit === "house" && sanctuary.lit,
+    // Pass only a bounded variation, never the invitation itself.
+    Array.from(saved?.inviteId ?? "").reduce(
+      (n, c) => (n * 31 + c.charCodeAt(0)) % 3636000,
+      0,
+    ),
   );
   const fromPorch = useRef(false);
   const current = clearings[area];

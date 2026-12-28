@@ -45,7 +45,7 @@ test("controlled occupancy at 0, 50, 100, 199, 200 and closed", async ({
     );
     const ready = Date.now() - start;
     const activation = page.waitForResponse(
-      (r) => r.url().endsWith("/audio/v1/morning.mp3") && r.ok(),
+      (r) => r.url().endsWith("/audio/v2/morning.mp3") && r.ok(),
     );
     await click(page, "Enable garden sounds");
     await activation;

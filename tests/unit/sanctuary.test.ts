@@ -81,12 +81,12 @@ it("gives each outfit distinct geometry and leaves room in the shared scenery ba
       accessory: "Salakot",
     });
     shapes.add(JSON.stringify(model.parts.map((p) => p.matrix.elements)));
-    // The 192-instance batch also draws 29 porch pieces, 5 chime parts, 12 wing pieces and 10 leaves.
+    // Reserve 56 for scenery and butterflies, 7 for New Year, 36 for birds and 30 for bees.
     expect(
       model.parts.length +
         model.shadow.length +
         2 * (model.arm.length + model.leg.length),
-    ).toBeLessThanOrEqual(192 - 56);
+    ).toBeLessThanOrEqual(288 - 56 - 7 - 36 - 30);
   }
   expect(shapes.size).toBe(Object.keys(presets.outfit).length);
 });

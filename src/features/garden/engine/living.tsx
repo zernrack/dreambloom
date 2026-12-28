@@ -87,6 +87,31 @@ function wing(color: string) {
   box("#fff8ce", 0.08, 0, 0.14, 0.12, 0.05, 0.11);
   return parts;
 }
+// Local forward is +X. Mirror the wings at their roots rather than scaling the body.
+function wildlife() {
+  const bee = blocks(),
+    wing = blocks();
+  bee.box("#ffb821", 0, 0, 0, 0.25, 0.16, 0.17);
+  bee.box("#49302b", -0.05, 0, 0, 0.053, 0.175, 0.178);
+  bee.box("#3b292c", 0.115, 0.015, 0, 0.1, 0.135, 0.15);
+  bee.box("#ffe378", 0.035, 0.06, 0, 0.07, 0.07, 0.16);
+  wing.box("#e1ffff", -0.035, 0.024, 0.09, 0.115, 0.028, 0.18);
+  const birds = ["#446c81", "#9a5131", "#547456"].map((color) => {
+    const bird = blocks(),
+      feather = blocks();
+    bird.box(color, 0, 0, 0, 0.43, 0.26, 0.25);
+    bird.box("#ffe5ac", 0.055, -0.072, 0, 0.31, 0.18, 0.26);
+    bird.box(color, 0.175, 0.117, 0, 0.24, 0.225, 0.235);
+    bird.box("#f6a43a", 0.32, 0.095, 0, 0.13, 0.078, 0.098);
+    bird.box("#222033", 0.227, 0.141, 0, 0.052, 0.053, 0.25);
+    bird.box("#473936", -0.28, 0.04, 0, 0.26, 0.06, 0.165, 0, 0, -0.2);
+    feather.box(color, -0.035, 0, 0.185, 0.26, 0.064, 0.38);
+    feather.box("#443841", -0.122, 0, 0.428, 0.205, 0.05, 0.16);
+    feather.box("#ffe8a8", -0.043, 0.029, 0.32, 0.24, 0.025, 0.062);
+    return { body: bird.parts, wing: feather.parts };
+  });
+  return { birds, bee: { body: bee.parts, wing: wing.parts } };
+}
 export function Living({
   state,
   area,
@@ -126,6 +151,7 @@ export function Living({
         0.24 * (2 - i),
       );
     return {
+      ...wildlife(),
       bell: windChime(),
       leaf: grass.parts,
       wings: wing(
@@ -292,6 +318,58 @@ export function Living({
         place(i ? 4.83 : -5.1, 0.02, 2, 0, 0, Math.sin(a * 2) * 0.2),
       );
     }
+    if (!visit) {
+      function fly(
+        animal: typeof decor.bee,
+        x: number,
+        y: number,
+        z: number,
+        yaw: number,
+        flap: number,
+      ) {
+        root.position.set(x, y, z);
+        root.rotation.set(0, yaw, 0);
+        root.updateMatrix();
+        draw(animal.body, root.matrix);
+        for (let side = -1; side <= 1; side += 2)
+          draw(
+            animal.wing,
+            place(0, 0.065, 0, -flap, side < 0 ? Math.PI : 0).premultiply(
+              root.matrix,
+            ),
+          );
+      }
+      for (let i = 0; i < 5; i++) {
+        const phase = area + i * 2.4,
+          a = phase + t * (0.84 + i * 0.06);
+        const target = flowers[i];
+        const x = target?.x ?? Math.cos(phase) * 3.7,
+          z = target?.z ?? Math.sin(phase) * 3;
+        const r = 0.72 + 0.44 * Math.sin(phase + t * 0.54);
+        fly(
+          decor.bee,
+          x + r * Math.cos(a),
+          (target?.species === "Sunflower" ? 2 : 1.54) + 0.18 * Math.cos(3 * a),
+          z + r * 0.76 * Math.sin(a),
+          -a - Math.PI / 2,
+          0.52 + 0.49 * Math.sin(phase + t * 24),
+        );
+      }
+      for (let i = 0; i < decor.birds.length; i++) {
+        const a = t * (0.24 + i * 0.036) + area * 0.7 + i * 2.09;
+        const x = (4.5 + i * 0.42) * Math.cos(a),
+          z = 3.6 * Math.sin(a);
+        const gliding = 0.5 + 0.5 * Math.cos(a * 5);
+        fly(
+          decor.birds[i],
+          x,
+          2.65 + 0.42 * i + 0.35 * Math.sin(a * 3),
+          z,
+          Math.atan2(-3.6 * Math.cos(a), -(4.5 + i * 0.42) * Math.sin(a)),
+          0.22 + gliding * 0.87 * Math.sin(t * 14 + i),
+        );
+      }
+    }
     batch.count = n;
     batch.instanceMatrix.needsUpdate = true;
     if (batch.instanceColor) batch.instanceColor.needsUpdate = true;
@@ -299,7 +377,7 @@ export function Living({
   return (
     <instancedMesh
       ref={mesh}
-      args={[undefined, undefined, 192]}
+      args={[undefined, undefined, 288]}
       frustumCulled={false}
     >
       <boxGeometry />

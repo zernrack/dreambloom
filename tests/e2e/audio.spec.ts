@@ -166,7 +166,11 @@ test("all static cues decode with bounded durations", async ({ page }) => {
     );
   }, Object.values(assets));
   for (const [i, d] of durations.entries()) {
-    expect(d).toBeGreaterThan(i < 3 ? 35 : 0.2);
-    expect(d).toBeLessThan(i < 3 ? 37 : 2.2);
+    expect(d).toBeGreaterThan(
+      Object.values(assets)[i].startsWith("/audio/v2/") ? 35 : 0.2,
+    );
+    expect(d).toBeLessThan(
+      Object.values(assets)[i].startsWith("/audio/v2/") ? 37 : 2.2,
+    );
   }
 });

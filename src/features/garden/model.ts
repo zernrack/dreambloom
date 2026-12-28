@@ -97,7 +97,7 @@ export const clearing = {
   height: 100,
   meadow: { left: 18, right: 84, top: 37, bottom: 92 },
   exclusions: [{ left: 18, right: 23, top: 69, bottom: 79 }],
-  lights: 12,
+  lights: 46,
   roots: spots.map(([x, y]) => ({ x, y: y + 5 })),
 } as const;
 
