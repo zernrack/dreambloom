@@ -1,22 +1,30 @@
 import { expect, test } from "@playwright/test";
-import { supportQrUrl } from "../../src/lib/env/support-qr";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { supportQr } from "../../src/lib/env/support-qr";
 
 test("bank support stays optional, lazy and separate from garden help", async ({
   page,
 }) => {
-  const url = supportQrUrl(process.env.NEXT_PUBLIC_SUPPORT_QR_URL);
+  const qr = supportQr(
+    process.env.NEXT_PUBLIC_SUPPORT_QR_URL,
+    process.env.NEXT_PUBLIC_SUPPORT_QR_SHA256,
+  );
+  const url = qr?.src;
+  const fixture = readFileSync("public/art/meadow.png");
+  const matches =
+    qr?.sha256 === createHash("sha256").update(fixture).digest("hex");
   let requests = 0,
     fail = false;
   if (url)
     await page.route(url, (route) => {
       requests++;
       expect(route.request().headers().referer).toBeUndefined();
-      return fail
-        ? route.abort()
-        : route.fulfill({
-            path: "public/art/meadow.png",
-            contentType: "image/png",
-          });
+      return route.fulfill({
+        body: fail ? readFileSync("public/art/valley.png") : fixture,
+        headers: { "Access-Control-Allow-Origin": "*" },
+        contentType: "image/png",
+      });
     });
   for (const [path, width, label] of [
     ["/", 320, "Support Dearbloom"],
@@ -35,20 +43,28 @@ test("bank support stays optional, lazy and separate from garden help", async ({
     await expect(buttons.first()).toBeInViewport({ ratio: 1 });
     await buttons.first().press("Enter");
     const dialog = page.getByRole("dialog");
-    await expect(dialog.getByRole("img")).toBeVisible();
-    await expect(dialog.getByRole("link")).toHaveAttribute("href", url);
+    if (matches) {
+      await expect(dialog.getByRole("img")).toBeVisible();
+      await expect(dialog.getByRole("img")).toHaveAttribute("src", /^blob:/);
+    } else {
+      await expect(dialog.getByRole("status")).toContainText(
+        /couldn’t load|Hindi maipakita/,
+      );
+      await expect(dialog.getByRole("img")).toHaveCount(0);
+    }
+    await expect(dialog.getByRole("link")).toHaveCount(0);
     expect(requests).toBe(before + 1);
     await page.keyboard.press("Escape");
     await expect(buttons.first()).toBeFocused();
     fail = true;
-    // A new document prevents Chrome from reusing its already decoded image.
-    await page.reload();
-    await expect(page.getByRole("combobox")).toBeEnabled();
+    // Serve a different valid PNG at the same URL on the next open.
     await page.locator("footer").getByRole("button", { name: label }).click();
     await expect(dialog.getByRole("status")).toContainText(
       /couldn’t load|Hindi maipakita/,
     );
     await expect(dialog.getByRole("link")).toHaveCount(0);
+    await expect(dialog.getByRole("img")).toHaveCount(0);
+    expect(requests).toBe(before + 2);
     await page.keyboard.press("Escape");
     fail = false;
   }

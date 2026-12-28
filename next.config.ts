@@ -1,12 +1,15 @@
 import type { NextConfig } from "next";
 
-import { supportQrUrl } from "./src/lib/env/support-qr";
+import { supportQr } from "./src/lib/env/support-qr";
 
 const nextConfig: NextConfig = {
   async headers() {
     const dev = process.env.NODE_ENV === "development";
     const challenges = "https://challenges.cloudflare.com";
-    const qr = supportQrUrl(process.env.NEXT_PUBLIC_SUPPORT_QR_URL);
+    const qr = supportQr(
+      process.env.NEXT_PUBLIC_SUPPORT_QR_URL,
+      process.env.NEXT_PUBLIC_SUPPORT_QR_SHA256,
+    );
     const policy = [
       "default-src 'self'",
       "base-uri 'none'",
@@ -18,9 +21,12 @@ const nextConfig: NextConfig = {
         (dev ? " 'unsafe-eval'" : ""),
       "script-src-attr 'none'",
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' blob: data:" + (qr ? " " + qr : ""),
+      "img-src 'self' blob: data:",
       "font-src 'self' data:",
-      "connect-src 'self' " + challenges + (dev ? " ws: wss:" : ""),
+      "connect-src 'self' " +
+        challenges +
+        (qr ? " " + qr.src : "") +
+        (dev ? " ws: wss:" : ""),
       "frame-src " + challenges,
       "worker-src 'self' blob:",
     ].join("; ");
