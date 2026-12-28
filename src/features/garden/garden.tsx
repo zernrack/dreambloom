@@ -178,10 +178,12 @@ export function Garden({
   const localCount = Object.keys(flowers).length;
   const localFull = localCount === current.slots.length;
   const quiet = paused || !!reduced;
+  const nametag = useRef<HTMLElement>(null);
   const { canvas, viewport, layer, controls, mode, retry } = useGarden({
     light,
     area,
     sanctuary,
+    nametag,
     enter,
     flowers: sceneFlowers(
       flowers,
@@ -443,6 +445,11 @@ export function Garden({
       >
         <div aria-hidden className={styles.canvas}>
           {canvas}
+          {mode !== "fallback" && sanctuary.keeper.visible && (
+            <bdi data-keeper-name="" ref={nametag} className={styles.nametag}>
+              {keeperName.trim() || t.keeper}
+            </bdi>
+          )}
         </div>
         {mode === "fallback" ? (
           <div ref={layer} className={styles.world}>
