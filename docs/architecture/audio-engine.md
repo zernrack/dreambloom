@@ -4,19 +4,19 @@ The garden mounts one [Soundscape](../../src/features/audio/engine.ts) shared by
 
 ## Profiles
 
-| Clearing      | Sound                                                                             |
-| ------------- | --------------------------------------------------------------------------------- |
-| 0 Home meadow | morning.mp3 · Morning whistles and distant replies (evening.mp3 at the lit house) |
-| 1 Palm bend   | breeze.mp3 · Low descending palm calls and short dry leaf flutters                |
-| 2 Mango grove | mango.mp3 · Paired low coos                                                       |
-| 3 Lily bank   | lily.mp3 · Rippling four-part whistles, reed ticks and insects                    |
-| 4 Bamboo walk | bamboo.mp3 · Wooden taps and rising whistles                                      |
-| 5 Sunlit bank | sunlit.mp3 · High trills with summer insects                                      |
-| 6 Orchid bend | orchid.mp3 · Warbling four-part calls                                             |
-| 7 Fern hollow | fern.mp3 · Low descending pairs and intermittent insects                          |
-| 8 Petal grove | petal.mp3 · Three quick downward whistles and answering birds                     |
+| Clearing      | Sound                                                                                         |
+| ------------- | --------------------------------------------------------------------------------------------- |
+| 0 Home meadow | morning.mp3 · Morning whistles and distant replies (evening.mp3 at night or at the lit house) |
+| 1 Palm bend   | breeze.mp3 · Low descending palm calls and short dry leaf flutters                            |
+| 2 Mango grove | mango.mp3 · Paired low coos                                                                   |
+| 3 Lily bank   | lily.mp3 · Rippling four-part whistles, reed ticks and insects                                |
+| 4 Bamboo walk | bamboo.mp3 · Wooden taps and rising whistles                                                  |
+| 5 Sunlit bank | sunlit.mp3 · High trills with summer insects                                                  |
+| 6 Orchid bend | orchid.mp3 · Warbling four-part calls                                                         |
+| 7 Fern hollow | fern.mp3 · Low descending pairs and intermittent insects                                      |
+| 8 Petal grove | petal.mp3 · Three quick downward whistles and answering birds                                 |
 
-The lit porch changes the ambience without simulating a day cycle. Each clearing has a distinct arrangement drawn from shared bird, insect and foliage synthesis. A local numeric variation derived from the public invitation shifts the starting point and playback rate by up to 5% for persistent gardens. This variation can repeat. No identifier is stored or sent to audio. The Keeper never represents online presence. A changed profile loads only that local MP3, fades in over 900 ms and retires the previous source. Moving within one profile keeps phase. A third change retires the oldest loop. Each decoded mono bed costs approximately 6.6 MiB at 48 kHz, depending on device resampling. No per-flower nodes or frame callbacks. Up to three pending or sounding short cues share the effects bus. Effects are cached in memory only for the current activation. A 75% master gain leaves headroom. Default ambience is 40% and effects 55%. Only those two bounded levels persist under dearbloom.mix.v1. No persisted activation.
+Home meadow uses its evening loop during the Night lighting phase or while visiting the lit porch. Other clearings keep their own mixes. Changing lighting never enables sound. Each clearing has a distinct arrangement drawn from shared bird, insect and foliage synthesis. A local numeric variation derived from the public invitation shifts the starting point and playback rate by up to 5% for persistent gardens. This variation can repeat. No identifier is stored or sent to audio. The Keeper never represents online presence. A changed profile loads only that local MP3, fades in over 900 ms and retires the previous source. Moving within one profile keeps phase. A third change retires the oldest loop. Each decoded mono bed costs approximately 6.6 MiB at 48 kHz, depending on device resampling. No per-flower nodes or frame callbacks. Up to three pending or sounding short cues share the effects bus. Effects are cached in memory only for the current activation. A 75% master gain leaves headroom. Default ambience is 40% and effects 55%. Only those two bounded levels persist under dearbloom.mix.v1. No persisted activation.
 
 ## Event boundary
 

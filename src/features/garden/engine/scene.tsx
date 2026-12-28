@@ -9,6 +9,7 @@ import {
 import {
   BoxGeometry,
   Box3,
+  Color,
   Group,
   InstancedMesh,
   MeshLambertMaterial,
@@ -40,7 +41,26 @@ import {
   type Sanctuary,
   type Visit,
 } from "../sanctuary";
+import type { Lighting } from "../daylight";
+
+function palette({ dawn, dusk, dark }: Lighting) {
+  const mix = (day: string, morning: string, evening: string, night: string) =>
+    new Color(day)
+      .multiplyScalar(Math.max(0, 1 - dawn - dusk - dark))
+      .add(new Color(morning).multiplyScalar(dawn))
+      .add(new Color(evening).multiplyScalar(dusk))
+      .add(new Color(night).multiplyScalar(dark));
+  return {
+    sky: mix("#ffdba0", "#ffcfad", "#ff9565", "#17204a"),
+    fog: mix("#ffe6ba", "#ffe0cc", "#f99e87", "#414481"),
+    upper: mix("#fff7ed", "#ffe8cf", "#ffc2ab", "#8499ff"),
+    lower: mix("#ffc1a1", "#edb4c1", "#c7859f", "#644794"),
+    key: mix("#fff5d7", "#ffd09c", "#ff985e", "#99b9ff"),
+  };
+}
+
 export type SceneProps = {
+  light: Lighting;
   sanctuary: Sanctuary;
   enter: (visit: Visit) => void;
   area: number;
@@ -191,6 +211,11 @@ function models() {
   return {
     group,
     reserve,
+    illuminate(dark: number) {
+      // Keep the petals readable in moonlight and brighten the existing fireflies.
+      material.color.setScalar(1 + dark * 0.85);
+      motes.material.emissiveIntensity = 1 + dark * 1.3;
+    },
     animate,
     dispose() {
       for (const mesh of [...meshes, motes]) {
@@ -247,16 +272,21 @@ function World(props: SceneProps & { texture: ReturnType<typeof turf> }) {
   const { camera, gl, size, invalidate } = useThree();
   const live = useRef(props);
   const garden = useMemo(() => models(), []);
+  const { dark, dusk, dawn } = props.light;
+  const colors = palette(props.light);
+  const warmth = dark + 0.35 * dusk;
+  const lowSun = dawn + dusk;
   const moving = useRef(true);
   const clock = useRef(0);
   const bloom = useRef({ id: latest, elapsed: 1 });
 
   useLayoutEffect(() => {
     live.current = props;
+    garden.illuminate(dark);
     if (bloom.current.id !== latest) bloom.current = { id: latest, elapsed: 0 };
     if (quiet) bloom.current.elapsed = 1;
     invalidate();
-  }, [props, latest, quiet, invalidate]);
+  }, [props, latest, quiet, invalidate, garden, dark]);
   useEffect(() => () => garden.dispose(), [garden]);
   useLayoutEffect(() => {
     garden.reserve(flowers);
@@ -443,9 +473,13 @@ function World(props: SceneProps & { texture: ReturnType<typeof turf> }) {
   });
   return (
     <>
-      <color attach="background" args={["#ffdba0"]} />
-      <fog attach="fog" args={["#ffe6ba", 28, 46]} />
-      <hemisphereLight args={["#fff7ed", "#ffc1a1", 1.58]} />
+      <color attach="background" args={[colors.sky]} />
+      <fog attach="fog" args={[colors.fog, 28 - dark * 8, 46 - dark * 4]} />
+      <hemisphereLight
+        color={colors.upper}
+        groundColor={colors.lower}
+        intensity={1.58 - dark * 0.49 - lowSun * 0.25}
+      />
       {/* Only the static country batch casts into this map, once per clearing. */}
       <directionalLight
         key={props.area}
@@ -462,13 +496,37 @@ function World(props: SceneProps & { texture: ReturnType<typeof turf> }) {
         shadow-camera-far={48}
         shadow-normalBias={0.047}
         shadow-bias={-0.0004}
-        shadow-intensity={0.78}
+        shadow-intensity={0.78 - dark * 0.36}
         position={[-10, 13, 5]}
-        color="#fff5d7"
-        intensity={2}
+        color={colors.key}
+        intensity={2 - dark * 1.02}
       />
+      {warmth > 0 && (
+        <>
+          {props.area === 0 && (
+            <pointLight
+              color="#ffab46"
+              position={[house.x, 2.45, house.z + 2.45]}
+              intensity={warmth * (props.sanctuary.lit ? 15 : 5)}
+              distance={6}
+              decay={1.6}
+            />
+          )}
+          {[-1, 1].map((side) => (
+            <pointLight
+              key={side}
+              position={[side * 3.4, 1.25, 6.12]}
+              color="#ffaf45"
+              intensity={warmth * 5}
+              distance={3.7}
+              decay={1.6}
+            />
+          ))}
+        </>
+      )}
       <Country area={props.area} texture={props.texture} />
       <Living
+        night={props.light.phase === "night"}
         state={props.sanctuary}
         area={props.area}
         clock={clock}

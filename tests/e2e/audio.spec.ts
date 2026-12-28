@@ -4,6 +4,7 @@ test("silent until activation, real looping PCM, garden profiles and cleanup", a
   page,
 }) => {
   test.setTimeout(85000);
+  await page.clock.setFixedTime(new Date("2026-12-28T01:00:00Z"));
   const requests: string[] = [];
   page.on("request", (r) => {
     const path = new URL(r.url()).pathname;

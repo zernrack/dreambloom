@@ -149,6 +149,7 @@
   background: #fff9ec42;
 }
 .light,
+.tint,
 .grass {
   position: absolute;
   inset: 0;
@@ -512,5 +513,46 @@
   }
   .load {
     top: 54px;
+  }
+}
+
+.lighting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px 10px;
+  align-items: center;
+}
+.lighting select {
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 8px 32px;
+  background: var(--secondary) url(/art/chevron.svg) right 10px center / 14px
+    auto no-repeat;
+  appearance: none;
+  border: 2px solid currentColor;
+  border-radius: var(--radius);
+}
+.lighting small {
+  grid-column: 1/-1;
+  font:
+    600 0.875rem/1.4 "Plus Jakarta Sans Variable",
+    system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.garden[data-light="night"] .header {
+  background: linear-gradient(#101833fa, #182042cc 60%, transparent);
+}
+.garden[data-light="night"] .dock {
+  background: linear-gradient(transparent, #151d3ed9 29%, #101833fa);
+}
+.garden[data-light="night"] .light {
+  animation: none;
+  opacity: 0;
+}
+
+@media (max-width: 480px) {
+  .lighting {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
