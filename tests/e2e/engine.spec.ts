@@ -37,7 +37,8 @@ test("WebGL survives zoom, wheel, drag from a flower, resize and recenter", asyn
   await button(page, "Recenter").click();
   await expect(camera(page)).toHaveAttribute("data-zoom", "1");
   await expect(page.locator("canvas")).toHaveCSS("width", "667px");
-  await page.mouse.click(304, 169);
+  // Sunflower in the recentered landscape view below the Keeper label.
+  await page.mouse.click(317, 204);
   await expect(page.getByRole("heading", { name: "Sunflower" })).toBeVisible();
   await expect(page.getByText("Message sealed")).toBeVisible();
 });

@@ -29,6 +29,44 @@ const fixture = (count: number, closed = false) => ({
 });
 const click = (p: Page, name: string | RegExp) =>
   p.getByRole("button", { name, exact: typeof name === "string" }).click();
+test("Keeper nametag clears the public countdown across viewport changes", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("**/api/garden", (r) =>
+    r.fulfill({ json: { garden: fixture(12) } }),
+  );
+  await page.goto(path);
+  const label = page.locator("[data-keeper-name]");
+  await expect(label).toHaveText("Tala");
+  for (const [width, height] of [
+    [1120, 740],
+    [768, 1024],
+    [390, 844],
+    [320, 568],
+    [667, 375],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(page.locator("canvas")).toHaveCSS("width", width + "px");
+    await expect
+      .poll(
+        () =>
+          label.evaluate((el) => {
+            const panel = document
+              .querySelector("summary")!
+              .getBoundingClientRect();
+            const tag = el.getBoundingClientRect();
+            return Math.max(tag.top - panel.bottom, tag.left - panel.right);
+          }),
+        { message: "Keeper clearance at " + width + "×" + height },
+      )
+      .toBeGreaterThanOrEqual(8);
+    await expect(label).toBeInViewport({ ratio: 1 });
+    await expect(label).toHaveCSS("pointer-events", "none");
+  }
+});
+
 test("controlled occupancy at 0, 50, 100, 199, 200 and closed", async ({
   page,
 }) => {
