@@ -5,6 +5,7 @@ import {
   Schedule,
   useLanguage,
 } from "@/lib/i18n/client";
+import { Sounds, useSoundscape } from "../audio/controls";
 import { Reader } from "../reveal/reader";
 import { RevealStatus } from "../reveal/status";
 import type { Managed } from "../ownership/contracts";
@@ -104,6 +105,11 @@ export function Garden({
     return toMap(saved.flowers);
   });
   const [area, setArea] = useState(0);
+  const sound = useSoundscape(
+    area,
+    sanctuary.visit === "house" && sanctuary.lit,
+  );
+  const fromPorch = useRef(false);
   const current = clearings[area];
   const flowers = garden[area] ?? {};
   const [selection, setSelection] = useState<Species>();
@@ -115,7 +121,8 @@ export function Garden({
   const index = entries.findIndex(
     (f) => f.area === area && f.spot === inspected,
   );
-  function selectFlower(number: number) {
+  function selectFlower(number: number, porch = false) {
+    fromPorch.current = porch;
     const f = entries[number];
     if (!f) return;
     setNewSpot(undefined);
@@ -203,7 +210,10 @@ export function Garden({
     const existing = flowers[index];
     setNotice("");
     if (existing) {
-      if (reveal) setNewSpot(undefined);
+      if (reveal) {
+        fromPorch.current = false;
+        setNewSpot(undefined);
+      }
       setInspected(index);
       center(index);
       setPanel("sealed");
@@ -237,6 +247,7 @@ export function Garden({
       );
       if (!result) return;
       if (result.flower) {
+        sound.engine.planted(result.outcome);
         cancel();
         setNewSpot(
           result.outcome === "created" ? result.flower.spot : undefined,
@@ -484,6 +495,9 @@ export function Garden({
           </div>
         ) : null}
       </div>
+      <div className={styles.sounds}>
+        <Sounds {...sound} />
+      </div>
       <div className={styles.load} aria-live="polite">
         {mode === "loading" ? (
           t.loading
@@ -671,7 +685,10 @@ export function Garden({
       </div>
       {sanctuary.visit && (
         <Porch
-          openFlowers={reveal && count ? () => selectFlower(0) : undefined}
+          chimeSound={() => sound.engine.chime()}
+          openFlowers={
+            reveal && count ? () => selectFlower(0, true) : undefined
+          }
           saved={saved}
           welcome={welcome}
           applyWelcome={setWelcome}
@@ -799,6 +816,8 @@ export function Garden({
               invite={owner.garden.inviteId}
               flower={entries[index]}
               opened={() => {
+                sound.engine.opened(fromPorch.current);
+                fromPorch.current = false;
                 setNewSpot(inspected);
                 center(inspected);
               }}

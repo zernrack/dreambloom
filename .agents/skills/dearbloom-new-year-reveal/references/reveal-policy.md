@@ -57,3 +57,5 @@ Use the stored timestamptz, even when a visitor moves abroad. See [Private revea
 A celebration neither reopens contributions nor publishes notes. See [Availability and keepsakes](post-reveal-sharing.md).
 
 Apply [Private read checks](reveal-security-checklist.md) when reviewing reveal policy.
+
+See [Reveal sound design](reveal-sound-design.md) for reveal policy.

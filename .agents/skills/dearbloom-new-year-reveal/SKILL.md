@@ -19,6 +19,8 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Reveal sound design](references/reveal-sound-design.md)
+
 - [Private read checks](references/reveal-security-checklist.md)
 
 - [Availability and keepsakes](references/post-reveal-sharing.md)

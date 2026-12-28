@@ -17,3 +17,5 @@ Keep an unconfirmed root visually distinct. Announce committed results with redu
 Open the public welcome in the bahay kubo without offering guest edits. See [Public garden experience](public-garden-experience.md).
 
 Retain calendar, lantern and chime. The lit door only signals eligibility. See [Bahay kubo and flower opening](reveal-interactions.md).
+
+See [Soundscape, events and performance](audio-engine.md) for environment interactions.

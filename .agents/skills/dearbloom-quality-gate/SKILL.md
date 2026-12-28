@@ -20,6 +20,8 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Audio checks and evidence](references/audio-test-matrix.md)
+
 - [Security regression and release checks](references/security-audit-matrix.md)
 
 - [Export and metadata checks](references/share-card-test-matrix.md)

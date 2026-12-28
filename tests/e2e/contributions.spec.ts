@@ -44,6 +44,12 @@ test("controlled occupancy at 0, 50, 100, 199, 200 and closed", async ({
       "three",
     );
     const ready = Date.now() - start;
+    const activation = page.waitForResponse(
+      (r) => r.url().endsWith("/audio/v1/morning.mp3") && r.ok(),
+    );
+    await click(page, "Enable garden sounds");
+    await activation;
+    await click(page, "Mute sounds");
     expect(await page.locator("canvas").count()).toBe(1);
     if (process.env.PLANT_METRICS === "yes") {
       const t = Date.now();

@@ -20,6 +20,8 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Silent exports](references/silent-exports.md)
+
 - [Share security](references/share-security.md)
 
 - [Rendering, QR and native export](references/share-card-rendering.md)

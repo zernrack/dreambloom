@@ -39,6 +39,7 @@ function Greeting({
   );
 }
 export function Porch({
+  chimeSound,
   openFlowers,
   saved,
   welcome,
@@ -50,6 +51,7 @@ export function Porch({
   simple,
   restore,
 }: {
+  chimeSound: () => void;
   openFlowers?: () => void;
   saved?: PublicGarden;
   welcome: string;
@@ -243,7 +245,10 @@ export function Porch({
             </Button>
             <Button
               variant="outline"
-              onClick={() => change({ chime: chime + 1 })}
+              onClick={() => {
+                change({ chime: chime + 1 });
+                chimeSound();
+              }}
             >
               {t.chime}
             </Button>

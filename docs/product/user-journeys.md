@@ -51,3 +51,5 @@ Owners can [make a keepsake](../design/social-image-templates.md) from Share gar
 ### Help and safety
 
 Open the public welcome for garden or spam concerns. Only the authorized reader includes message help after an individual read. Recovery and My Gardens offer privacy, access and deletion inquiries. Each disclosure explains that support sees the email address and asks for a description without secrets or message text. The owner chooses whether to send via their email client. Without an approved public contact, show unavailable status. See [operator prerequisites](../operations/security.md).
+
+Each garden starts quiet. Use the speaker to enable or mute sounds and the sliders to adjust ambience and effects. Controls are independent of motion. See the [garden audio lifecycle](../architecture/audio-engine.md).

@@ -9,3 +9,5 @@ Respect visibility in the welcome and scene. Never imply live presence. See [Pub
 Use a brief decorative reaction and respect motion and visibility preferences. See [Bahay kubo and flower opening](reveal-interactions.md).
 
 Exclude personal Keeper configuration from export. See [Garden illustration](garden-visual-export.md).
+
+See [Soundscape, events and performance](audio-engine.md) for garden keeper.

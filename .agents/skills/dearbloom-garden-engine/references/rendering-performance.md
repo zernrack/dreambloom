@@ -38,3 +38,5 @@ Check all 200 slots with bounded effects and no bulk text reads. See [Bahay kubo
 Release temporary canvases and reuse decoded assets. See [Garden illustration](garden-visual-export.md).
 
 Apply [Protect anonymous planting](contribution-abuse-prevention.md) when reviewing rendering performance.
+
+See [Soundscape, events and performance](audio-engine.md) for rendering performance.

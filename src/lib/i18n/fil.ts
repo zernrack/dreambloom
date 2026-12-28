@@ -1,5 +1,15 @@
 import type { Dictionary } from "./config";
 export const fil = {
+  sounds: "Mga tunog ng hardin",
+  enableSounds: "Paganahin ang mga tunog ng hardin",
+  muteSounds: "I-mute ang tunog",
+  resumeSounds: "Ipagpatuloy ang tunog",
+  ambience: "Tunog ng paligid",
+  effects: "Mga epektong tunog",
+  soundHint:
+    "Naka-save sa device na ito ang lakas ng tunog. Tahimik sa simula ng bawat pagbisita.",
+  soundBlocked: "Nakahinto ang tunog. Pindutin para ituloy.",
+  soundUnavailable: "Hindi magamit ang tunog. Subukan ulit.",
   reportGarden: "Iulat ang hardin o spam",
   reportLetter: "Iulat ang mensahe",
   privacyHelp: "Tulong, privacy at paghiling ng pagbura",

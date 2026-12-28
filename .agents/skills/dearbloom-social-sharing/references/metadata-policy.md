@@ -33,3 +33,5 @@ Keep generic localized metadata after closure. See [Sharing after New Year](post
 Set generic static images from configured APP_URL and locale only. See [Rendering, QR and native export](share-card-rendering.md).
 
 Apply [Share security](share-security.md) when reviewing metadata policy.
+
+See [Silent exports](silent-exports.md) for metadata policy.

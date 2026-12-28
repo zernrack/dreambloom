@@ -7,7 +7,7 @@ Task 3.3 adds a decorative visit to the existing preview. Planting remains the p
 In Home meadow, visit with the house button, tap the building or tap the visible Keeper to go directly to customization. Dragging and pinching remain navigation. Flowers have priority, and planting disables scenery picks. The porch shares the view with the garden. Back to garden or Escape restores the previous orbit and any root focus. Paused and reduced-motion visits cut directly to the view.
 
 - The fictional public greeting welcomes visitors with “Tuloy po!” Calendar explains the sealed door and the January 1, 2027 midnight Manila date. Neither reads the browser clock or offers an unlock operation.
-- Lantern swaps amber for muted wood. Wind chime starts a silent 1.6-second swing and changes the status text. The Keeper editor clears foreground flower models for a portrait and restores them on exit. The placement map stays intact.
+- Lantern swaps amber for muted wood. Wind chime starts a 1.6-second swing with an optional [bamboo sound](audio-asset-catalog.md) and changes the status text. The Keeper editor clears foreground flower models for a portrait and restores them on exit. The placement map stays intact.
 - The native modal keeps focus inside. It scrolls on short screens and sits beside the subject in landscape. The simple view offers the same text and controls without 3D motion or a modeled portrait. Return restores focus to the house control.
 
 ## Garden Keeper

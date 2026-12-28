@@ -30,3 +30,5 @@ No automatic exports or share action inside the reader. See [Sharing after New Y
 Feature-test files, respect activation and cancellation and retain download plus link copy. See [Rendering, QR and native export](share-card-rendering.md).
 
 Apply [Share security](share-security.md) when reviewing sharing workflow.
+
+See [Silent exports](silent-exports.md) for sharing workflow.

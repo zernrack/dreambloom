@@ -11,3 +11,5 @@ Invitations identify gardens without granting message access, even after midnigh
 Keep the studio off public routes. See [Owner card authorization](share-export-authorization.md).
 
 Apply [Authorization, rate limits and Turnstile](security-hardening.md) when reviewing public access boundaries.
+
+See [Audio privacy](audio-privacy.md) for public access boundaries.

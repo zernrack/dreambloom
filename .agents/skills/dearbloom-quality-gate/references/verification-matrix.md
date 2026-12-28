@@ -56,3 +56,5 @@ Run the browser owner test after building Next and include the isolated SQL asse
 Run cards.spec, scoped development integration and the owner browser journey. See [Export and metadata checks](share-card-test-matrix.md).
 
 Apply [Security regression and release checks](security-audit-matrix.md) when reviewing verification matrix.
+
+See [Audio checks and evidence](audio-test-matrix.md) for verification matrix.

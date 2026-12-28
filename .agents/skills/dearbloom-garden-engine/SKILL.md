@@ -20,6 +20,8 @@ Read the nearest AGENTS.md, assigned task, current implementation and the releva
 
 ## Reference routing
 
+- [Soundscape, events and performance](references/audio-engine.md)
+
 - [Protect anonymous planting](references/contribution-abuse-prevention.md)
 
 - [Garden illustration](references/garden-visual-export.md)

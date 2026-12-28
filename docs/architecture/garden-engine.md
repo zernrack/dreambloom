@@ -79,3 +79,5 @@ Keep the reader in the DOM. Send only the selected spot to the bloom animation a
 ## Garden cards
 
 Use the [2D export path](social-sharing.md) independently of WebGL, scene initialization and Keeper state.
+
+Both renderers use one [garden soundscape](audio-engine.md) outside the frame loop. Pause motion and mute remain independent.

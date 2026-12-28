@@ -46,6 +46,11 @@ Tagline: Let your words bloom.
 - The bahay kubo, decorative Garden Keeper and environmental reactions support planting. Never imply online presence, grant access through scenery or add farming, progression, multiplayer or profile requirements.
 - Implement only the requested task scope.
 
+## Garden audio
+
+- Keep [garden sounds](docs/architecture/audio-engine.md) optional and silent until explicit activation on every visit. Use one lazy browser manager with reusable area profiles, bounded voices, background suspension and exit cleanup. Preserve keyboard mute, separate levels, visual statuses, reduced-motion independence and fallback parity.
+- Use only confirmed new plantings and authorized individual reads for success cues. Never send private data into audio or store anything beyond levels. No microphone, recording, uploads, automatic music, speech synthesis or audio services at runtime. Use versioned original or licensed static Worker assets. Record [provenance](docs/design/audio-asset-catalog.md), verify playback and report untested devices honestly.
+
 ## Share cards
 
 - Keep [sharing](docs/architecture/social-sharing.md) user-initiated and scoped to authorized owners. No auto-posting or forced referrals. Preserve account-free visitors and optional creation after successful planting.

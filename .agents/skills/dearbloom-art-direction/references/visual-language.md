@@ -37,3 +37,5 @@ Pair pixel flowers with legible, selectable letter text. See [New Year and priva
 Use a single wordmark and a readable, high-contrast date. See [Keepsake composition](share-card-art-direction.md).
 
 Apply [Security and abuse reporting](security-experience.md) when reviewing visual language.
+
+See [Garden sound and controls](sound-design.md) for visual language.

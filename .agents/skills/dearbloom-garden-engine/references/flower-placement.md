@@ -43,3 +43,5 @@ Navigate the ordered area and spot list without loading adjacent messages. See [
 Paint decoration independently of confirmed occupancy. See [Garden illustration](garden-visual-export.md).
 
 Apply [Protect anonymous planting](contribution-abuse-prevention.md) when reviewing flower placement.
+
+See [Soundscape, events and performance](audio-engine.md) for flower placement.

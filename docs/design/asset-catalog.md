@@ -58,3 +58,5 @@ All procedural art below was authored for Dearbloom under the project license. T
 ## Garden cards
 
 The [share templates](social-image-templates.md) reuse valley.png, valley-tall.png, flower sprites and bundled Pixelify Sans. The two static landscape compositions live in public/social.
+
+See the [sound catalog](audio-asset-catalog.md) for original MP3 files, attribution, loop editing and versioning.

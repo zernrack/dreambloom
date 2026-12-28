@@ -61,3 +61,5 @@ Preserve nine garden areas and 200 configured planting positions. The [bahay kub
 Offer native sharing and manual copying of stable unlisted links. Preserve credentialless exploration after planting closes. See [public routing](../architecture/public-routing.md).
 
 Private reading is owner-only at and after the stored instant. No bulk release, scheduled task or expiry window. See [individual reveal](../architecture/reveal-engine.md).
+
+Preserve opt-in [garden audio](../architecture/audio-engine.md), visual parity, confirmed interactions only and silent exports.

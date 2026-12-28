@@ -7,3 +7,5 @@ See [individual reveal](../../../../docs/architecture/reveal-engine.md) for the 
 Keep celebration sharing in the invitation panel outside the reader. See [Keepsake composition](share-card-art-direction.md).
 
 Apply [Security and abuse reporting](security-experience.md) when reviewing new year reveal experience.
+
+See [Garden sound and controls](sound-design.md) for new year reveal experience.
