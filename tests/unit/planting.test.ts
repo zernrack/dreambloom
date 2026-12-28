@@ -19,7 +19,11 @@ test("strict planting contract covers every slot and all species", () => {
   expect(slots).toHaveLength(capacity);
   slots.forEach((slot, i) =>
     expect(
-      planting.safeParse({ ...data, ...slot, species: species[i % 6] }).success,
+      planting.safeParse({
+        ...data,
+        ...slot,
+        species: species[i % species.length],
+      }).success,
     ).toBe(true),
   );
   expect(

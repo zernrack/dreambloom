@@ -1,6 +1,6 @@
 # Garden keepsakes
 
-Use the original valley at sunset, the rose wordmark and the six botanical sprites. These illustrations represent a garden, never a one-to-one record of plantings. Keep the cream letter and stitched edge for invitations and exploration. Switch to deep green, gold lettering, stars and a fuller floral foreground for the new year. Show a quiet wish for an empty celebration. Keep the downloadable design separate from the generic bilingual landscape preview.
+Use the original valley at sunset, the rose wordmark and the seven botanical sprites. These illustrations represent a garden, never a one-to-one record of plantings. Keep the cream letter and stitched edge for invitations and exploration. Switch to deep green, gold lettering, stars and a fuller floral foreground for the new year. Show a quiet wish for an empty celebration. Keep the downloadable design separate from the generic bilingual landscape preview.
 
 ## Owner flow
 

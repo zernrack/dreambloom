@@ -79,6 +79,9 @@ export async function reveal(
   for (const cue of ["door", "year", "bloom"])
     await expect.poll(() => sounds).toContain("/audio/v1/" + cue + ".mp3");
   await click("Next");
+  await expect(
+    owner.getByRole("heading", { name: "Lily", exact: true }),
+  ).toBeVisible();
   clean(await owner.content());
   await click("Open flower");
   await expect(owner.getByText("Someone who cares about you")).toBeVisible();

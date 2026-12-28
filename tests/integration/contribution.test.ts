@@ -47,7 +47,7 @@ test("invites isolate private content, retry intent, deadline and competing writ
       layout: 4,
       area: 0,
       spot: 0,
-      species: "Rose",
+      species: "Lily",
       message: "CANARY🌼\nMahal",
       sender: "CANARY name",
       requestId: crypto.randomUUID(),
@@ -65,6 +65,9 @@ test("invites isolate private content, retry intent, deadline and competing writ
       send(inviteId, data),
     ]);
     expect(pair.map((x) => x.outcome).sort()).toEqual(["created", "replayed"]);
+    expect((await send(inviteId)).garden.flowers).toEqual([
+      { area: 0, spot: 0, species: "Lily" },
+    ]);
     for (const patch of [{ message: "changed" }, { sender: null }, { spot: 2 }])
       expect((await send(inviteId, { ...data, ...patch })).error).toBe(
         "differentNote",

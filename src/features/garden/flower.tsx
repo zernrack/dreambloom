@@ -130,6 +130,19 @@ function Head({ flower }: { flower: Species }) {
           <circle r="4" fill="#e3a635" />
         </>
       );
+    case "Lily":
+      return [0, 60, 120, 180, 240, 300].map((angle) => (
+        <g key={angle} transform={`rotate(${angle})`}>
+          <path
+            d="M0 0Q-17-14 0-33Q17-14 0 0"
+            fill="#fff4df"
+            stroke="#a74963"
+          />
+          <path d="M0 0Q-9-11 0-27Q9-11 0 0" fill="#f77398" />
+          <path d="M0 0V-11" stroke="#ffcb39" strokeWidth="2" />
+          <ellipse cy="-11" rx="3" ry="1.8" fill="#943721" />
+        </g>
+      ));
     case "Daisy":
       return (
         <>

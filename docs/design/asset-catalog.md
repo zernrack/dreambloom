@@ -26,20 +26,21 @@ Pixelify Sans Variable is bundled from `@fontsource-variable/pixelify-sans` unde
 
 ## Flowers
 
-All six are original inline SVG drawings in [flower.tsx](../../src/features/garden/flower.tsx). The accessible name is the first column. Each uses a transparent 84 × 110 viewBox with a common root at approximately (42, 104). Every species can occupy any free spot. The guest can change position before confirming. Meanings are writing prompts only.
+All seven are original inline SVG drawings in [flower.tsx](../../src/features/garden/flower.tsx). The accessible name is the first column. Each uses a transparent 84 × 110 viewBox with a common root at approximately (42, 104). Every species can occupy any free spot. The guest can change position before confirming. Meanings are writing prompts only.
 
-| Name       | Prompt                       | Silhouette and color                           | Proposed production bloom            |
-| ---------- | ---------------------------- | ---------------------------------------------- | ------------------------------------ |
-| Rose       | Love and affection           | Layered crimson cups with a pink spiral        | Outer petals ease away from the coil |
-| Sunflower  | Hope and positivity          | Two rings of gold rays around a dark seed disk | Rays open from behind the disk       |
-| Tulip      | Appreciation and admiration  | High coral points with a peach folded cup      | Cup rises and tips part              |
-| Sampaguita | Sincerity and remembrance    | Compact ivory rosette with pale yellow heart   | White layers unfold in succession    |
-| Lavender   | Peace and comfort            | Three violet spires with lilac tips            | Florets brighten from base to tip    |
-| Daisy      | Happiness and new beginnings | Slender white rays and a bright amber button   | Rays spread into a flat fan          |
+| Name       | Prompt                       | Silhouette and color                                     | Proposed production bloom            |
+| ---------- | ---------------------------- | -------------------------------------------------------- | ------------------------------------ |
+| Rose       | Love and affection           | Layered crimson cups with a pink spiral                  | Outer petals ease away from the coil |
+| Sunflower  | Hope and positivity          | Two rings of gold rays around a dark seed disk           | Rays open from behind the disk       |
+| Tulip      | Appreciation and admiration  | High coral points with a peach folded cup                | Cup rises and tips part              |
+| Sampaguita | Sincerity and remembrance    | Compact ivory rosette with pale yellow heart             | White layers unfold in succession    |
+| Lavender   | Peace and comfort            | Three violet spires with lilac tips                      | Florets brighten from base to tip    |
+| Lily       | Peace and renewal            | Six pointed cream petals, pink stripes and amber stamens | Curved petals spread outward         |
+| Daisy      | Happiness and new beginnings | Slender white rays and a bright amber button             | Rays spread into a flat fan          |
 
 ## Picker and fallback art
 
-The six original pixel SVGs in `public/art/flowers/` are `rose.svg`, `sunflower.svg`, `tulip.svg`, `sampaguita.svg`, `lavender.svg` and `daisy.svg`. Each uses an authored 24 × 32 pixel grid with a dark botanical outline and normalized stem anchor (0.5, 30/32). Draw at integer coordinates using crisp edges and nearest-neighbor sampling. The same assets appear in the picker and sealed dialog. Preserve transparent margins. The DOM garden also uses pixel sprites. If an individual image fails, its original inline drawing replaces it.
+The seven original pixel SVGs in `public/art/flowers/` are `rose.svg`, `sunflower.svg`, `tulip.svg`, `sampaguita.svg`, `lavender.svg`, `daisy.svg` and `lily.svg`. Each uses an authored 24 × 32 pixel grid with a dark botanical outline and normalized stem anchor (0.5, 30/32). Draw at integer coordinates using crisp edges and nearest-neighbor sampling. The same assets appear in the picker and sealed dialog. Preserve transparent margins. The DOM garden also uses pixel sprites. If an individual image fails, its original inline drawing replaces it.
 
 The original `public/art/blades.svg` is a transparent tuft for the DOM fallback. The three WebP studies now live beside the offline walkthrough, outside Worker Static Assets. Their relative links still resolve.
 
@@ -48,7 +49,7 @@ The original `public/art/blades.svg` is a transparent tuft for the DOM fallback.
 All procedural art below was authored for Dearbloom under the project license. The supplied references informed detail density and camera readability only. There are no model downloads or imported game textures.
 
 - [landscape.ts](../../src/features/garden/engine/landscape.ts) builds the stepped banks, stream, house, bridge, trees, flowering shrubs and bamboo fence. Seeded texels on a 768 × 480 sRGB canvas cover a 48 × 30 ground plane with nearest filtering and no mip chain. Raw RGBA is 1,474,560 bytes before browser copies. Geometry and material color supply the remaining details.
-- [botany.ts](../../src/features/garden/engine/botany.ts) creates six opaque vertex-colored models in local Y-up units. Roots are (0, 0, 0). The sunflower head is at 1.58, daisy at 1.02 and the other stems reach 1.24. Lavender adds three spires. Shapes follow the silhouettes above. Each model merges its petals, leaves and stem for instancing. No animated texture sheets or downloaded mesh files are required.
+- [botany.ts](../../src/features/garden/engine/botany.ts) creates seven opaque vertex-colored models in local Y-up units. Roots are (0, 0, 0). The sunflower head is at 1.58, daisy at 1.02 and the other stems reach 1.24. Lavender adds three spires. Shapes follow the silhouettes above. Each model merges its petals, leaves and stem for instancing. No animated texture sheets or downloaded mesh files are required.
 - [scene.tsx](../../src/features/garden/engine/scene.tsx) owns the simple ground shadow, ring highlights, daylight, fog and moving pollen. No remote assets, audio, shadow maps or compositing passes.
 
 ## Sanctuary models

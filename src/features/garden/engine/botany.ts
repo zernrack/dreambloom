@@ -65,6 +65,14 @@ export function blossom(name: Species) {
     }
   }
   switch (name) {
+    case "Lily":
+      // Six pointed, recurved petals with a pink stripe and raised pollen tips.
+      whorl(6, 0.22, 0.46, 0.27, 0.1, "#ffe5dc", "#fff8e8", 0, 0.1, -0.55);
+      whorl(6, 0.22, 0.43, 0.12, 0.05, "#ff839e", "#ec5486", 0, 0.17, -0.55);
+      whorl(6, 0.48, 0.22, 0.16, 0.09, "#ffb4bf", "#fff1db", 0, 0.19, 0.3);
+      whorl(6, 0.105, 0.035, 0.035, 0.31, "#ffda57", "#ffca39", 0, 0.24);
+      whorl(6, 0.105, 0.07, 0.09, 0.06, "#923c24", "#bb521e", 0, 0.4);
+      break;
     case "Sunflower":
     case "Daisy": {
       const sun = name === "Sunflower";

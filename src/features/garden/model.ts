@@ -5,6 +5,7 @@ export const meanings = {
   Sampaguita: "Sincerity and remembrance",
   Lavender: "Peace and comfort",
   Daisy: "Happiness and new beginnings",
+  Lily: "Peace and renewal",
 };
 export type Species = keyof typeof meanings;
 export const species = Object.keys(meanings) as Species[];

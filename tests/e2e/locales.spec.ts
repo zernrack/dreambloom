@@ -39,7 +39,16 @@ test("Filipino navigation, local time, Keeper, fallback planting and switch back
   await page.getByLabel("Ayos ng buhok").selectOption("Braids");
   await button("Sa hardin").click();
   await button("Magtanim").press("Enter");
-  await button(/Rosas/).first().click();
+  await expect(button(/Rosas/).first()).toBeVisible();
+  const lily = button(/^Liryo Kapayapaan at panibagong simula/);
+  const sprite = lily.locator("img");
+  await lily.scrollIntoViewIfNeeded();
+  await expect(sprite).toHaveJSProperty(
+    "src",
+    new URL("/art/flowers/lily.svg", page.url()).href,
+  );
+  await expect(sprite).toHaveJSProperty("naturalWidth", 24);
+  await lily.press("Enter");
   await button("Mga puwesto").click();
   await button(/^Puwesto .*bakante/)
     .first()

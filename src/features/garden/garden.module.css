@@ -201,6 +201,16 @@
   border-radius: var(--radius);
   font-size: 1rem;
 }
+.choices button:last-child {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  gap: 0.5rem;
+  justify-content: center;
+  min-width: 0;
+}
+.choices button:last-child span {
+  min-width: 0;
+}
 .choices button:hover,
 .choices button:focus-visible {
   background: var(--secondary);

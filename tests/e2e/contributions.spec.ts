@@ -4,7 +4,11 @@ import { defaultKeeper } from "../../src/features/garden/sanctuary";
 const inviteId = "cd474f84-645c-4bb3-9de4-64fe1b5c8079";
 const path = "/g/" + inviteId;
 const flowers = clearings.flatMap(({ id: area, slots }) =>
-  slots.map((spot) => ({ area, spot, species: species[spot % 6] })),
+  slots.map((spot) => ({
+    area,
+    spot,
+    species: species[spot % species.length],
+  })),
 );
 const fixture = (count: number, closed = false) => ({
   inviteId,
