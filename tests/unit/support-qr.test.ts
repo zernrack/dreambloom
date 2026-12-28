@@ -1,5 +1,5 @@
 import { expect, test, vi, afterEach } from "vitest";
-import { supportQr, supportQrUrl } from "@/lib/env/support-qr";
+import { qrBuildDigest, supportQr, supportQrUrl } from "@/lib/env/support-qr";
 test("optional support permits a public image path only", () => {
   const valid = "https://assets.example.org/tips/receive-v1.png";
   expect(supportQrUrl(valid)).toBe(valid);
@@ -66,4 +66,21 @@ test("only the pinned bytes can be displayed", async () => {
     );
     await expect(run()).rejects.toThrow();
   }
+});
+
+test("build extracts one QR pin without shipping local paths", () => {
+  for (const input of [
+    sha256,
+    " " + sha256 + "  /private/example/qr code.png\n",
+    sha256 + " *qr.png",
+  ])
+    expect(qrBuildDigest(input)).toBe(sha256);
+  for (const input of [
+    undefined,
+    "",
+    sha256 + ";",
+    sha256 + "  a.png\n" + sha256 + "  b.png",
+    sha256.slice(1),
+  ])
+    expect(qrBuildDigest(input)).toBe("");
 });
