@@ -1,5 +1,6 @@
 import type { Dictionary } from "./config";
 export const fil = {
+  homeTitle: "Dearbloom | Hardin ng mga Alaala sa Bagong Taon",
   sounds: "Mga tunog ng hardin",
   enableSounds: "Paganahin ang mga tunog ng hardin",
   muteSounds: "I-mute ang tunog",

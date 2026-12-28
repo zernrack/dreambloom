@@ -48,7 +48,7 @@ export function useDocumentLanguage(garden: boolean, personal = false) {
         ? t.sanctuary + " | Dearbloom"
         : garden
           ? t.title + " | Dearbloom"
-          : "Dearbloom";
+          : t.homeTitle;
   }, [locale, t, garden, personal]);
 }
 export function Language() {

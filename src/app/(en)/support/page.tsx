@@ -1,5 +1,9 @@
+import { publicMetadata } from "@/app/search";
 import { TrustPage } from "@/components/trust-page";
-export const metadata = { title: "Garden help | Dearbloom" };
+
+export function generateMetadata() {
+  return publicMetadata("en", "/support", "Garden help | Dearbloom");
+}
 export default function Page() {
   return <TrustPage topic="support" />;
 }

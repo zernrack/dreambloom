@@ -1,4 +1,5 @@
 export const en = {
+  homeTitle: "Dearbloom | A New Year’s Memory Garden",
   sounds: "Garden sounds",
   enableSounds: "Enable garden sounds",
   muteSounds: "Mute sounds",

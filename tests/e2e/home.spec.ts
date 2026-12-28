@@ -39,7 +39,7 @@ for (const [width, height] of [
   test(`landing and garden fit ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
-    await expect(page).toHaveTitle("Dearbloom");
+    await expect(page).toHaveTitle("Dearbloom | A New Year’s Memory Garden");
     await expect(page.getByText("Dearbloom", { exact: true })).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "How Dearbloom works" }),

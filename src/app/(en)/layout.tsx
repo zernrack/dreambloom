@@ -1,16 +1,10 @@
-import type { Metadata } from "next";
 import "../globals.css";
 
-const description =
-  "Let your words bloom. Dearbloom is a Filipino-inspired memory garden.";
-
-export const metadata: Metadata = {
+export const metadata = {
   applicationName: "Dearbloom",
   title: "Dearbloom",
-  description,
-  openGraph: { siteName: "Dearbloom", title: "Dearbloom", description },
+  robots: { index: false, follow: false },
 };
-
 export default function RootLayout({
   children,
 }: {

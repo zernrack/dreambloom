@@ -29,3 +29,9 @@ Show the garden name and remaining places. Expand the welcome for the original p
 ## Verification
 
 Use two browser contexts. Copy from an unverified owner, open as a guest, plant, reload, then check owner occupancy. Verify denial of owner controls, private canaries in HTML/RSC and API responses, and independent invitations. Test Web Share with stubs separately from a physical device. Keep automated mail simulated. Validate remote origins and Turnstile separately on authorized previews.
+
+## Search discovery
+
+Only the homepage, fictional garden demo, support, privacy and terms pages in English and Filipino opt into indexing. New pages inherit noindex and nofollow. The public route list in `src/app/search.ts` drives the sitemap and reciprocal language links. Canonical URLs omit query strings. Home structured data describes the site only. Crawlers can read invitation noindex tags. Robots rules exclude API crawling and never grant access.
+
+Use `APP_ENV=production` and the validated HTTPS `APP_URL` on the Worker. Set both at build time for a statically rendered Next.js fallback. Other environments or invalid origins suppress indexing and return an empty sitemap. After deployment, check the production homepage and /fil for self-canonicals and alternate links, confirm /robots.txt advertises /sitemap.xml with ten public entries, and submit the sitemap in the verified Search Console property. Never submit individual invitations.
