@@ -15,6 +15,7 @@ import { developmentUrl } from "@/lib/env/development";
 vi.mock("server-only", () => ({}));
 test.each([
   ["Asia/Manila", "2026-12-31T16:00"],
+  ["Pacific/Kiritimati", "2026-12-31T10:00"],
   ["Asia/Tokyo", "2026-12-31T15:00"],
   ["Asia/Kolkata", "2026-12-31T18:30"],
   ["Asia/Kathmandu", "2026-12-31T18:15"],
@@ -121,4 +122,32 @@ test("migration guard fails closed", () => {
     { DATABASE_URL: env.DATABASE_URL + "&options=x" },
   ])
     expect(() => developmentUrl({ ...env, ...patch })).toThrow();
+});
+
+test("migration target must match an explicit operator role, database, host and reviewed version", async () => {
+  const { migrationUrl } = await import("@/lib/env/migration");
+  const env = {
+    APP_ENV: "production",
+    MIGRATION_ROLE: "migrator",
+    MIGRATION_DATABASE: "garden",
+    NEON_PRODUCTION_HOST: "ep-live.example.neon.tech",
+    MIGRATION_DATABASE_URL:
+      "postgresql://migrator@ep-live.example.neon.tech/garden?sslmode=require",
+    CONFIRM_MIGRATION: "dearbloom:0001",
+  };
+  expect(migrationUrl(env)).toBe(env.MIGRATION_DATABASE_URL);
+  for (const patch of [
+    { APP_ENV: "preview" },
+    { CONFIRM_MIGRATION: undefined },
+    { NEON_PRODUCTION_HOST: undefined },
+    { NEON_DEVELOPMENT_HOST: "other" },
+    { MIGRATION_DATABASE: "other" },
+    { MIGRATION_ROLE: "app" },
+    { WORKERS_CI: "1" },
+    { CI: "1" },
+    { DATABASE_URL: "other" },
+    { MIGRATION_DATABASE_URL: undefined },
+  ]) {
+    expect(() => migrationUrl({ ...env, ...patch })).toThrow();
+  }
 });

@@ -5,10 +5,14 @@ export function developmentUrl(env: Record<string, unknown>) {
   return pinnedUrl(env);
 }
 export function pinnedUrl(env: Record<string, unknown>) {
+  const production = env.APP_ENV === "production";
+  const key = production ? "NEON_PRODUCTION_HOST" : "NEON_DEVELOPMENT_HOST";
+  const other = production ? "NEON_DEVELOPMENT_HOST" : "NEON_PRODUCTION_HOST";
+  if (env[other] !== undefined) throw new Error("Mixed database targets");
   const valid = databaseUrl.safeParse(env.DATABASE_URL);
   if (valid.success) {
     const url = new URL(valid.data);
-    const host = env.NEON_DEVELOPMENT_HOST;
+    const host = env[key];
     if (
       typeof host === "string" &&
       /^ep-[a-z0-9-]+\.[a-z0-9.-]+\.neon\.tech$/.test(host) &&
@@ -24,6 +28,6 @@ export function pinnedUrl(env: Record<string, unknown>) {
       return valid.data;
   }
   throw new Error(
-    "Expected the direct Neon development URL and independently verified NEON_DEVELOPMENT_HOST",
+    `Expected a direct Neon TLS URL matching the independently verified ${key}`,
   );
 }

@@ -64,6 +64,7 @@ it.each([
   vi.stubEnv("RESEND_API_KEY", "build-only-canary");
   const { worker } = config(ctx);
   expect(worker).not.toHaveProperty("domains");
+  expect(worker.env).not.toHaveProperty("NEON_PRODUCTION_HOST");
   expect(worker.env).toMatchObject({
     APP_ENV: { value: "preview" },
     APP_URL: { type: "secret" },
@@ -93,6 +94,7 @@ it("enables production persistence only in main Workers Builds", () => {
     env: {
       APP_URL: { type: "text", value: "https://dearbloom.app" },
       APP_ENV: { value: "production" },
+      NEON_PRODUCTION_HOST: { type: "secret" },
       DATABASE_URL: { type: "secret" },
       TURNSTILE_SECRET_KEY: { type: "secret" },
       VINEXT_KV_CACHE: { id: "production" },
@@ -119,6 +121,7 @@ it("isolates local development and disables persistence in local build output", 
   const { worker } = config(dev);
   expect(JSON.stringify(worker.env)).not.toContain("dummy");
   expect(worker).not.toHaveProperty("domains");
+  expect(worker.env).not.toHaveProperty("NEON_PRODUCTION_HOST");
   expect(worker.env).toMatchObject({
     APP_ENV: { value: "development" },
     APP_URL: { type: "secret" },
