@@ -156,3 +156,59 @@ test("Keeper preview follows the draft before saving without a garden canvas", a
     320,
   );
 });
+
+test("upcoming years follow the garden zone and server clock without changing an explicit choice", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2045-01-01T01:00:00Z") });
+  await page.route("**/api/owner", (route) =>
+    route.fulfill({
+      json: { items: [], serverTime: Date.parse("2026-12-31T15:59:30Z") },
+    }),
+  );
+  await page.goto("/create");
+  const zone = page.locator("#zone");
+  const year = page.getByRole("combobox", { name: "New Year’s Day · Year" });
+  await zone.selectOption("Pacific/Kiritimati");
+  await expect(year).toHaveValue("2028");
+  await zone.selectOption("Asia/Manila");
+  await expect(year).toHaveValue("2027");
+  await expect(year.locator("option")).toHaveText([
+    "2027",
+    "2028",
+    "2029",
+    "2030",
+    "2031",
+  ]);
+  await year.selectOption("2030");
+  await zone.selectOption("Pacific/Kiritimati");
+  await expect(year).toHaveValue("2030");
+  await year.selectOption("2032");
+  await zone.selectOption("Asia/Manila");
+  await expect(year).toHaveValue("");
+  expect(
+    await year.evaluate((el) => (el as HTMLSelectElement).checkValidity()),
+  ).toBe(false);
+  await year.selectOption("2027");
+  await page.clock.fastForward(31000);
+  await expect(year).toHaveValue("");
+  await expect(page.locator("#year-help")).toContainText("Choose another");
+  await expect(year.locator("option:enabled")).toHaveText([
+    "2028",
+    "2029",
+    "2030",
+    "2031",
+    "2032",
+  ]);
+  await year.selectOption("2028");
+  expect(
+    await year.evaluate((el) => (el as HTMLSelectElement).checkValidity()),
+  ).toBe(true);
+  await page.goto("/fil/create");
+  await zone.selectOption("Asia/Manila");
+  await page.clock.fastForward(31000);
+  await expect(
+    page.getByRole("combobox", { name: "Taon ng pagbubukas" }),
+  ).toHaveValue("");
+  await expect(page.locator("#year-help")).toContainText("Pumili");
+});

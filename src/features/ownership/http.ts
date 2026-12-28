@@ -85,6 +85,7 @@ export async function handle(
       const items = session ? await list(store, hash) : [];
       return respond({
         items,
+        serverTime: Date.now(),
         siteKey,
         origin: items.length ? origin.origin : undefined,
       });

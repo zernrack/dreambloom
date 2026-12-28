@@ -1,5 +1,5 @@
 import styles from "./owner.module.css";
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -8,7 +8,7 @@ import { KeeperPreview } from "@/features/garden/keeper-preview";
 import { KeeperFields } from "@/features/garden/keeper-fields";
 import { defaultKeeper } from "@/features/garden/sanctuary";
 import { lengthOf, limits } from "@/lib/text";
-import { suggestedZone } from "@/lib/schedule";
+import { suggestedZone, upcomingYears } from "@/lib/schedule";
 import { useLanguage } from "@/lib/i18n/client";
 import type { Managed } from "./contracts";
 import { Turnstile } from "./turnstile";
@@ -16,12 +16,14 @@ import { Turnstile } from "./turnstile";
 export function GardenForm({
   item,
   current,
+  serverTime,
   submit,
   siteKey,
   attempt,
 }: {
   item?: Managed;
   current?: Managed;
+  serverTime?: number;
   submit: (data: { action: string; [key: string]: unknown }) => void;
   siteKey?: string;
   attempt: number;
@@ -34,15 +36,6 @@ export function GardenForm({
   const [warning, warn] = useState(0);
   const [key] = useState(() => crypto.randomUUID());
   const [zone, setZone] = useState(suggestedZone);
-  const [year] = useState(
-    () =>
-      Number(
-        new Intl.DateTimeFormat("en", {
-          year: "numeric",
-          timeZone: zone,
-        }).format(new Date()),
-      ) + 1,
-  );
   const linked = current?.identitySession;
   return (
     <form
@@ -114,19 +107,7 @@ export function GardenForm({
                 ))}
               </select>
             </Field>
-            <Field>
-              <FieldLabel htmlFor="year">{t.year}</FieldLabel>
-              <Input
-                id="year"
-                type="number"
-                min={2000}
-                max={9999}
-                name="season"
-                required
-                defaultValue={year}
-              />
-              <small>{t.fixed}</small>
-            </Field>
+            <YearPicker zone={zone} serverTime={serverTime} />
             <Field>
               <h2>{t.safe}</h2>
               <FieldLabel htmlFor="email">{t.email}</FieldLabel>
@@ -150,5 +131,72 @@ export function GardenForm({
         </Button>
       </FieldGroup>
     </form>
+  );
+}
+
+function YearPicker({
+  zone,
+  serverTime,
+}: {
+  zone: string;
+  serverTime?: number;
+}) {
+  const { t } = useLanguage();
+  const [now, setNow] = useState(() => serverTime ?? Date.now());
+  const [selected, select] = useState<number>();
+  const years = upcomingYears(zone, now);
+  const choice = selected ?? years[0];
+  const refresh = useEffectEvent((time: number) => {
+    // Midnight must not silently move a draft to a different New Year.
+    if (selected === undefined && !upcomingYears(zone, time).includes(choice))
+      select(choice);
+    setNow(time);
+  });
+  useEffect(() => {
+    // Keep a long-lived form current without another network request.
+    const start = performance.now();
+    const base = serverTime ?? Date.now();
+    let timer: number;
+    function sync() {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      const time = base + (performance.now() - start);
+      refresh(time);
+      timer = window.setTimeout(sync, 60000 - (time % 60000));
+    }
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [serverTime]);
+  const valid = years.includes(choice);
+  return (
+    <Field>
+      <FieldLabel htmlFor="year">{t.year}</FieldLabel>
+      <select
+        id="year"
+        name="season"
+        required
+        aria-describedby="year-help"
+        value={valid ? choice : ""}
+        onChange={(e) => select(Number(e.target.value))}
+      >
+        {!valid && (
+          <option disabled value="">
+            —
+          </option>
+        )}
+        {years.map((year) => (
+          <option key={year} value={year}>
+            {year}
+          </option>
+        ))}
+      </select>
+      <small id="year-help" aria-live="polite">
+        {valid ? t.fixed : t.chooseYear}
+      </small>
+    </Field>
   );
 }

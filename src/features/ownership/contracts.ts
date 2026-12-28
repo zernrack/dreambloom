@@ -21,6 +21,7 @@ export type Result = {
   key?: string;
   invite?: string;
   items?: Managed[];
+  serverTime?: number;
   origin?: string;
   siteKey?: string;
   seconds?: number;

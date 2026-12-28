@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import { resolveLocale, translations } from "@/lib/i18n/config";
 import { en } from "@/lib/i18n/en";
 import { fil } from "@/lib/i18n/fil";
-import { isZone, formatInstant } from "@/lib/schedule";
+import { isZone, formatInstant, upcomingYears } from "@/lib/schedule";
 import { resolveMidnight } from "@/features/persistence/schedule";
 import { gardenInput, contribution } from "@/features/persistence/schemas";
 import {
@@ -25,6 +25,10 @@ test.each([
   ["America/Los_Angeles", "2027-01-01T08:00"],
 ])("one local midnight for %s", (zone, utc) => {
   const date = resolveMidnight(2027, zone);
+  expect(upcomingYears(zone, +date - 1)).toEqual([
+    2027, 2028, 2029, 2030, 2031,
+  ]);
+  expect(upcomingYears(zone, +date)).toEqual([2028, 2029, 2030, 2031, 2032]);
   expect(date.toISOString()).toBe(utc + ":00.000Z");
   expect(formatInstant(date.toISOString(), zone, "en")).toContain(
     "January 1, 2027",
