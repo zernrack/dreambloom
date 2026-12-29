@@ -12,8 +12,12 @@ An unlisted URL may be forwarded. Exclude it from discovery, third-party referre
 
 ## Garden cards
 
-[Card generation](../architecture/social-sharing.md) excludes messages and sender names permanently, including after authorized reading. Reject extra fields. Never send the dashboard, private reader, owner addresses, recovery credentials or sessions to a rendering service.
+[Invitation and celebration card generation](../architecture/social-sharing.md) excludes messages and sender names permanently, including after authorized reading. Reject extra fields. Never send the dashboard, private reader, owner addresses, recovery credentials or sessions to a rendering service.
 
 See the [data inventory and retention windows](data-retention.md). Support links never attach a message, sender, public invitation or credential. Verify support ownership and manual review rules in the [response guide](../operations/security.md).
 
 [Audio](../architecture/audio-engine.md) observes safe result categories without receiving identity, text or credentials. Only two numeric volume settings persist. The microphone prohibition remains in force.
+
+## Optional post-reveal stories
+
+Only an authorized owner can explicitly prepare a [flower story](../architecture/social-sharing.md#revealed-flower-stories). Use the submitted signature or “Anonymous” on each story slide. Never place a story on an invitation, CDN or public endpoint. The owner should get permission before sharing, especially for older notes planted under earlier privacy copy. The application cannot verify that permission, detect every identifying detail in prose or retract downloaded files. No previews are loaded automatically.

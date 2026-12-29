@@ -127,7 +127,7 @@ Set an exact loopback `APP_URL` locally. Each preview needs its own matching HTT
 
 Expand the garden name to read the welcome and see the garden’s New Year date. The countdown follows the stored instant across visitor timezones. Full and closed gardens remain explorable. Invitations use generic noindex metadata. No invitation migration is required.
 
-Open **My gardens → Open visitor link** to visit `/g/[invite]` or `/fil/g/[invite]`. Anyone with the public link can plant without email while space and time remain. Pick a species and spot, write a plain text note and optionally sign. The default is anonymous. Notes and signatures are private. Only an authorized owner can open a message after planting closes. Never share the recovery code.
+Open **My gardens → Open visitor link** to visit `/g/[invite]` or `/fil/g/[invite]`. Anyone with the public link can plant without email while space and time remain. Pick a species and spot, write a plain text note and optionally sign. The default is anonymous. Only an authorized owner can open a message at New Year. Owners may share the words and signature in a flower story. Never share the recovery code.
 
 [Persistent planting](docs/architecture/contribution-engine.md) requires migrations through [0003_keeper_styles](docs/operations/database-release.md) before deploying the expanded Keeper hairstyles and outfits. Update the isolated migration confirmation to `dearbloom:0003` only after reviewing the target and backup. New gardens start empty with 200 locations across nine areas. Planting closes at the stored UTC instant for January 1 midnight in the selected garden zone. Preview samples stay local.
 
@@ -140,6 +140,12 @@ At January 1 midnight in the garden’s selected IANA zone, new planting ends pe
 Public links stay explorable without reading access. The private POST returns a single note and nullable sender with browser and CDN caching disabled. See [reveal architecture](docs/architecture/reveal-engine.md).
 
 Run `bun run test`, `bun run test:e2e`, `bun run test:integration`, then `bun run build` and `bun run test:ownership`. Use the pinned development settings above. Tests create disposable schemas, simulate mail and change only fixture dates. Set `REVEAL_SCREENSHOTS=yes` for synthetic Chrome captures. No new bindings or migrations are required. Verify existing schema, isolated preview origin, Turnstile and owner recovery before release. Production deployment and migrations require separate authorization.
+
+## Flower stories
+
+After **Open flower**, choose **Story for this flower** for a 1080 × 1920 PNG or **All flowers · GIF** for a 540 × 960 animated story. **Preview all notes** also reads unopened flowers. Use the flower selector or Previous and Next to review them. Clear **Include** to leave a note out. Stories show the signed name or “Anonymous” automatically. Check for personal details before creating the file. Download or use the device share sheet if supported. Nothing is posted automatically.
+
+Large GIFs may take time, exceed app limits or lose animation on import. Saved copies are outside Dearbloom’s control. See [privacy and implementation](docs/architecture/social-sharing.md#revealed-flower-stories). Run `PLAYWRIGHT_CHANNEL=chrome bun run test:e2e tests/e2e/flower-stories.spec.ts` with fictional responses.
 
 ## Garden share cards
 

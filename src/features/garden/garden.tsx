@@ -889,6 +889,8 @@ export function Garden({
               key={index}
               invite={owner.garden.inviteId}
               flower={entries[index]}
+              flowers={entries}
+              season={owner.garden.season}
               opened={() => {
                 sound.engine.opened(fromPorch.current);
                 fromPorch.current = false;

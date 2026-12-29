@@ -43,7 +43,15 @@ const copy = {
         ],
         [
           "Private flowers",
-          "We store notes and optional signatures in Neon with the garden. Dearbloom lets only an authorized owner read them, one at a time, from the garden’s New Year onward. Reading doesn’t erase them. We keep garden data for the life of the garden.",
+          "We store notes and optional signatures in Neon for the life of the garden. Only an authorized owner can open them in Dearbloom, starting at midnight on New Year’s Day in the garden’s time zone. Reading a note doesn’t erase it.",
+        ],
+        [
+          "How owners can share your note",
+          "After the reveal, the owner can save or share one flower as a PNG or selected flowers together as an animated GIF. This includes notes planted before story sharing was available. If you sign, your name appears with your words. Unsigned notes show “Anonymous”. Details in the message can still identify you.",
+        ],
+        [
+          "Who can see a shared story",
+          "Stories are created on the owner’s device. Dearbloom never posts them automatically. If the owner shares a story publicly, anyone may see or copy it. Dearbloom can’t recall shared copies. Please ask the sender before sharing a signed note.",
         ],
         [
           "Security and email",
@@ -51,7 +59,7 @@ const copy = {
         ],
         [
           "Your device and your choices",
-          "Volume settings stay in this browser. Cards are created on your device and may show the garden name, count, date and public link. They exclude letters and signatures. People may keep shared copies and platforms may cache previews.",
+          "Volume settings stay in this browser. Garden invitation and celebration cards are created on your device and may show the garden name, count, date and public link. They exclude letters and signatures. People may keep shared copies and platforms may cache previews.",
         ],
         [
           "Privacy requests",
@@ -116,7 +124,15 @@ const copy = {
         ],
         [
           "Mga pribadong bulaklak",
-          "Sa Neon nakaimbak ang mga sulat at lagda kasama ng hardin. Sa Dearbloom, awtorisadong may-ari lang ang makakabasa ng bawat sulat mula sa Bagong Taon ng hardin. Hindi ito mabubura kapag nabasa. Nananatili ang datos habang umiiral ang hardin.",
+          "Nakaimbak sa Neon ang mga liham at lagda habang umiiral ang hardin. Sa Dearbloom, ang awtorisadong may-ari lang ang makapagbubukas ng mga ito mula hatinggabi ng Bagong Taon sa time zone ng hardin. Hindi nabubura ang liham kapag binasa.",
+        ],
+        [
+          "Paano maibabahagi ang liham mo",
+          "Pagkatapos ng pagbubukas, maaaring i-save o ibahagi ng may-ari ang isang bulaklak bilang PNG o pagsamahin ang mga napiling bulaklak sa isang animated GIF. Kasama rito ang mga liham na itinanim bago pa nagkaroon ng story. Makikita ang pangalang inilagay mo kung lumagda ka. Kung hindi, “Anonymous” ang lalabas. Maaari ka pa ring makilala sa mga detalye ng liham.",
+        ],
+        [
+          "Sino ang makakakita ng story",
+          "Sa device ng may-ari ginagawa ang story. Hindi ito awtomatikong ipinopost ng Dearbloom. Kapag ibinahagi ito sa publiko, kahit sino ay maaaring makakita o kumopya nito. Hindi na mababawi ng Dearbloom ang mga naibahaging kopya. Humingi muna ng pahintulot sa lumagda bago ibahagi ang liham.",
         ],
         [
           "Seguridad at email",
@@ -124,7 +140,7 @@ const copy = {
         ],
         [
           "Sa iyong device",
-          "Sa browser na ito lang nakatago ang lakas ng tunog. Ginagawa sa device mo ang mga kard. Maaaring makita ang pangalan ng hardin, bilang ng bulaklak, petsa at pampublikong link. Hindi kasama ang mga sulat o lagda. Maaaring manatili ang mga kopya at preview sa iba.",
+          "Sa browser na ito lang nakatago ang lakas ng tunog. Ginagawa sa device mo ang mga kard para sa imbitasyon at pagdiriwang. Maaaring makita ang pangalan ng hardin, bilang ng bulaklak, petsa at pampublikong link. Hindi kasama ang mga sulat o lagda. Maaaring manatili ang mga kopya at preview sa iba.",
         ],
         [
           "Mga kahilingan",

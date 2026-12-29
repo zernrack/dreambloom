@@ -56,6 +56,23 @@ for (const [width, height] of [
           "lang",
           prefix ? "fil" : "en",
         );
+        if (route === "privacy") {
+          const story = page
+            .locator("article section")
+            .filter({ hasText: "animated GIF" });
+          await expect(story).toContainText("Anonymous");
+          await expect(story).toContainText(
+            prefix ? "pangalang inilagay mo" : "your name appears",
+          );
+          await expect(story).toContainText(
+            prefix ? "bago pa" : "before story sharing",
+          );
+          await expect(
+            page.getByText(
+              prefix ? /Hindi na mababawi/ : /can’t recall shared copies/,
+            ),
+          ).toBeVisible();
+        }
         expect(
           await page.evaluate(
             () => document.documentElement.scrollWidth <= innerWidth,
