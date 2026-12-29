@@ -62,6 +62,7 @@ function palette({ dawn, dusk, dark }: Lighting) {
 export type SceneProps = {
   light: Lighting;
   sanctuary: Sanctuary;
+  header: RefObject<HTMLElement | null>;
   nametag: RefObject<HTMLElement | null>;
   enter: (visit: Visit) => void;
   area: number;
@@ -268,6 +269,8 @@ function Shadows({ flowers }: { flowers: PublicFlower[] }) {
     </instancedMesh>
   );
 }
+const labelHeight = 2.03;
+
 function positionLabel(
   tag: HTMLElement,
   anchor: Vector3,
@@ -312,6 +315,50 @@ function World(props: SceneProps & { texture: ReturnType<typeof turf> }) {
   // Keep the orbit untouched while framing the visit in the space beside the dialog.
   const transition = useRef({ porch: 0, detail: 0 });
   const resize = useRef<() => void>(() => {});
+  const inset = useRef({ top: 0, right: 0 });
+  useLayoutEffect(() => {
+    const header = props.header.current;
+    const tag = props.nametag.current;
+    const measure = () => {
+      const panel = header?.lastElementChild;
+      if (!panel || !tag) {
+        inset.current = { top: 0, right: 0 };
+      } else {
+        const rect = panel.getBoundingClientRect();
+        const bounds = el.getBoundingClientRect();
+        // Short landscape screens put the invitation on the left. Frame the
+        // Keeper beside it, below the toolbar, instead of pushing beds offscreen.
+        const beside =
+          bounds.height < 560 &&
+          bounds.width >= 560 &&
+          panel.matches("details");
+        inset.current = {
+          top:
+            (beside ? rect.top : rect.bottom) -
+            bounds.top +
+            tag.offsetHeight +
+            16,
+          right: beside
+            ? Math.max(
+                0,
+                rect.right -
+                  bounds.left +
+                  tag.offsetWidth / 2 +
+                  12 -
+                  bounds.width / 2,
+              )
+            : 0,
+        };
+      }
+      resize.current();
+    };
+    const observer = new ResizeObserver(measure);
+    if (header) observer.observe(header);
+    if (tag) observer.observe(tag);
+    observer.observe(el);
+    measure();
+    return () => observer.disconnect();
+  }, [props.header, props.nametag, props.sanctuary.keeper.visible, el]);
   useLayoutEffect(() => {
     const lens = camera as OrthographicCamera;
     const ray = new Raycaster(),
@@ -340,14 +387,29 @@ function World(props: SceneProps & { texture: ReturnType<typeof turf> }) {
           const freeH = wide
             ? height
             : height - Math.min(440, height * 0.56) - 8;
+          // Fit the highest projected point of the entire walk, including the
+          // celebration hop. Keep the camera stationary as the Keeper moves.
+          const base = Math.min(
+            width / 12,
+            height / 14.5,
+            Math.max(23, (height / 2 - 152) / 5.1),
+          );
+          const along = Math.sin(view.yaw);
+          const depth =
+            -keeperPath.z * Math.cos(view.yaw) -
+            Math.min(keeperPath.start * along, keeperPath.end * along);
+          const rise =
+            depth * Math.sin(view.pitch) +
+            (labelHeight + 0.3 - 0.55) * Math.cos(view.pitch);
+          const overlap = Math.max(
+            0,
+            inset.current.top + rise * base - height / 2,
+          );
+          // Split the correction between scale and framing to keep beds reachable.
+          const pullBack = Math.min(base * 0.18, overlap / (2 * rise));
+          const drop = Math.min(height * 0.18, overlap - pullBack * rise);
           const scale = mix(
-            // Reserve room above the hat for the label below the schedule.
-            view.zoom *
-              Math.min(
-                width / 12,
-                height / 14.5,
-                Math.max(23, (height / 2 - 152) / 5.1),
-              ),
+            view.zoom * (base - pullBack),
             Math.min(
               freeW / mix(7.7, 3.4, close),
               freeH / mix(6.8, 3.3, close),
@@ -355,8 +417,10 @@ function World(props: SceneProps & { texture: ReturnType<typeof turf> }) {
           );
           const yaw = mix(view.yaw, mix(0.16, -0.52, close)),
             pitch = mix(view.pitch, mix(0.46, 0.21, close));
-          const shiftX = ((width - freeW) * ease(porch)) / 2 / scale,
-            shiftY = ((height - freeH) * ease(porch)) / 2 / scale;
+          const shiftX =
+              mix(focus ? 0 : -inset.current.right, (width - freeW) / 2) /
+              scale,
+            shiftY = mix(focus ? 0 : -drop, (height - freeH) / 2) / scale;
           const x =
               mix(focus?.x ?? 0, mix(house.x, keeperPath.start, close)) +
               shiftX * Math.cos(yaw) +
@@ -571,7 +635,7 @@ function World(props: SceneProps & { texture: ReturnType<typeof turf> }) {
           keeperX.current = x;
           const tag = props.nametag.current;
           if (!tag) return;
-          anchor.set(x, y + 2.03, keeperPath.z).project(camera);
+          anchor.set(x, y + labelHeight, keeperPath.z).project(camera);
           positionLabel(tag, anchor, size);
         }}
       />

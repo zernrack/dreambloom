@@ -185,11 +185,13 @@ export function Garden({
   const localCount = Object.keys(flowers).length;
   const localFull = localCount === current.slots.length;
   const quiet = paused || !!reduced;
+  const header = useRef<HTMLDivElement>(null);
   const nametag = useRef<HTMLElement>(null);
   const { canvas, viewport, layer, controls, mode, retry } = useGarden({
     light,
     area,
     sanctuary,
+    header,
     nametag,
     enter,
     flowers: sceneFlowers(
@@ -347,7 +349,7 @@ export function Garden({
       aria-busy={!ready}
       inert={!ready}
     >
-      <div className={styles.header}>
+      <div ref={header} className={styles.header}>
         <div className="flex items-center justify-between gap-2">
           <Button variant="secondary" size="icon" asChild>
             <Link href={href("/")} aria-label={t.backHome}>
