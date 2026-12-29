@@ -77,7 +77,7 @@ export default function Studio({
   );
   const [index, select] = useState(0);
   const [omit, exclude] = useState(new Set<number>());
-  const [confirmed, confirm] = useState(false);
+
   const [progress, update] = useState<number | null>(null);
   const [file, finish] = useState<File>();
   const [failed, fail] = useState(false);
@@ -142,11 +142,15 @@ export default function Studio({
         }
         setSlides(batch);
       } else {
-        if (!confirmed || !included.length || ready !== active) return;
+        if (!included.length || ready !== active) return;
         // Recheck current access before creating a portable copy.
         const first = gif ? flowers[slides.indexOf(included[0])] : flower;
         const check = await load(first);
-        if (check.text !== included[0].text) throw new Error("Changed");
+        if (
+          check.text !== included[0].text ||
+          check.byline !== included[0].byline
+        )
+          throw new Error("Changed");
         const result = await encode(
           included,
           format,
@@ -237,7 +241,6 @@ export default function Studio({
                         if (e.target.checked) copy.delete(index);
                         else copy.add(index);
                         exclude(copy);
-                        confirm(false);
                       }}
                     />
                     {t.storyInclude}
@@ -252,6 +255,9 @@ export default function Studio({
             tabIndex={0}
           >
             {active.text}
+            <strong className="block">
+              — <bdi>{active.byline}</bdi>
+            </strong>
           </p>
           {gif && (
             <b>
@@ -262,19 +268,9 @@ export default function Studio({
             <Output file={file} />
           ) : (
             <>
-              <label className="flex items-start gap-3 text-sm">
-                <input
-                  type="checkbox"
-                  className="size-5 shrink-0"
-                  checked={confirmed}
-                  disabled={busy || !included.length}
-                  onChange={(e) => confirm(e.target.checked)}
-                />
-                {t.storyConfirm}
-              </label>
               {!busy && (
                 <Button
-                  disabled={!confirmed || !included.length || ready !== active}
+                  disabled={!included.length || ready !== active}
                   onClick={run}
                 >
                   {gif ? t.storyGif : t.storyPng}

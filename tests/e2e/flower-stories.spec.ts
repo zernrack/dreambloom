@@ -37,7 +37,11 @@ async function open(p: Page, denied = false) {
     });
     const fill = CanvasRenderingContext2D.prototype.fillText;
     CanvasRenderingContext2D.prototype.fillText = function (...args) {
-      if (/SENDER-CANARY/.test(args[0])) throw Error("Signature in export");
+      if (!this.canvas.isConnected)
+        document.body.dataset.drawn = JSON.stringify([
+          ...JSON.parse(document.body.dataset.drawn || "[]"),
+          args[0],
+        ]);
       return fill.apply(this, args);
     };
   });
@@ -52,7 +56,10 @@ async function open(p: Page, denied = false) {
       return r.fulfill({ status: 403, json: { error: "denied" } });
     return r.fulfill({
       json: {
-        letter: { message: words[command.spot], sender: "SENDER-CANARY" },
+        letter: {
+          message: words[command.spot],
+          sender: ["Tala", "Excluded Name", null][command.spot],
+        },
       },
     });
   });
@@ -61,11 +68,13 @@ async function open(p: Page, denied = false) {
   await button(p, "Open your flowers").click();
   await expect(button(p, "Story for this flower")).toHaveCount(0);
   await button(p, "Open flower").click();
-  await expect(p.getByText("SENDER-CANARY")).toBeVisible();
+  await expect(
+    p.getByRole("dialog").getByText("Tala", { exact: true }),
+  ).toBeVisible();
   expect(reads).toBe(1);
   return () => reads;
 }
-test("confirmed story PNG and GIF exclude signatures and omitted flowers", async ({
+test("story PNG and GIF include signed names and Anonymous without omitted flowers", async ({
   page,
 }) => {
   const reads = await open(page);
@@ -75,7 +84,7 @@ test("confirmed story PNG and GIF exclude signatures and omitted flowers", async
       gif ? "All flowers · GIF" : "Story for this flower",
     ).click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog.getByText("SENDER-CANARY")).toHaveCount(0);
+
     if (gif) {
       expect(reads()).toBe(2);
       await button(page, "Preview all notes (3)").click();
@@ -87,8 +96,11 @@ test("confirmed story PNG and GIF exclude signatures and omitted flowers", async
     }
     await expect(dialog.locator("canvas")).toBeVisible();
     const create = button(page, gif ? "Create GIF" : "Create story PNG");
-    await expect(create).toBeDisabled();
-    await page.getByRole("checkbox", { name: /reviewed/ }).check();
+    await expect(
+      dialog.getByText(gif ? "Anonymous" : "Tala", { exact: true }),
+    ).toBeVisible();
+    await page.evaluate(() => delete document.body.dataset.drawn);
+
     await expect(create).toBeEnabled();
     if (process.env.REVEAL_SCREENSHOTS === "yes")
       await page.screenshot({
@@ -101,6 +113,12 @@ test("confirmed story PNG and GIF exclude signatures and omitted flowers", async
       .click();
     const file = await download;
     const bytes = await readFile(await file.path());
+    const drawn = JSON.parse(
+      (await page.locator("body").getAttribute("data-drawn"))!,
+    );
+    expect(drawn).toContain("Tala");
+    expect(drawn.includes("Anonymous")).toBe(gif);
+    expect(drawn.join(" ")).not.toMatch(/EXCLUDED-CANARY|Excluded Name/);
     expect(bytes.length).toBeGreaterThan(10000);
     if (gif) {
       expect(bytes.toString("ascii", 0, 6)).toBe("GIF89a");
@@ -122,7 +140,7 @@ test("a revoked session cannot create a file from an old preview", async ({
 }) => {
   await open(page, true);
   await button(page, "Story for this flower").click();
-  await page.getByRole("checkbox", { name: /reviewed/ }).check();
+
   await button(page, "Create story PNG").click();
   await expect(
     page.getByRole("link", { name: "Find my gardens" }),
@@ -148,7 +166,7 @@ test("native sharing receives only the prepared file and logout removes the stor
   });
   await open(page);
   await button(page, "Story for this flower").click();
-  await page.getByRole("checkbox", { name: /reviewed/ }).check();
+
   await button(page, "Create story PNG").click();
   await expect(button(page, "Share image")).toBeVisible();
   await expect(page.locator("body")).not.toHaveAttribute("data-shared");

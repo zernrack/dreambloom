@@ -20,4 +20,4 @@ See the [data inventory and retention windows](data-retention.md). Support links
 
 ## Optional post-reveal stories
 
-Only an authorized owner can explicitly prepare a [flower story](../architecture/social-sharing.md#revealed-flower-stories). Never include signature fields or place a story on an invitation, CDN or public endpoint. The owner must review the words and confirm permission, including for older notes planted under earlier privacy copy. The application cannot verify that permission, detect every identifying detail in prose or retract downloaded files. No previews are loaded automatically.
+Only an authorized owner can explicitly prepare a [flower story](../architecture/social-sharing.md#revealed-flower-stories). Use the submitted signature or “Anonymous” on each story slide. Never place a story on an invitation, CDN or public endpoint. The owner should get permission before sharing, especially for older notes planted under earlier privacy copy. The application cannot verify that permission, detect every identifying detail in prose or retract downloaded files. No previews are loaded automatically.

@@ -3,11 +3,10 @@ export const en = {
   storySingle: "Story for this flower",
   storyAll: "All flowers · GIF",
   storyHint:
-    "Your story will show the words of each included note. Signatures are hidden. Check for names or personal details in the text.",
+    "Signed notes show the sender’s name. Unsigned notes show “Anonymous”. Check for personal details before sharing.",
   storyLoadHint:
     "Previewing all flowers opens every note in this garden, including unread ones. You can leave any out before making the GIF.",
   storyLoad: "Preview all notes",
-  storyConfirm: "I’ve reviewed the words and have permission to share them.",
   storyGif: "Create GIF",
   storyPng: "Create story PNG",
   storySave: "Download GIF",
@@ -175,7 +174,7 @@ export const en = {
   notPlanted: "Your note wasn’t planted. Copy it before leaving.",
   yourNote: "Your message",
   privateNote:
-    "Only the owner can open this. After New Year they can share the words in a story without your signature. Leave out personal details.",
+    "Only the owner can open your note. After New Year, they can share it in a story with the name you sign. Leave it unsigned to appear as “Anonymous”.",
   plantNow: "Plant this flower",
   plantSaved: "Your flower is planted. Your note is sealed for the new year.",
   plantTaken:

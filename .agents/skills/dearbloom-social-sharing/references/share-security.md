@@ -10,4 +10,4 @@ Match QR, clipboard and metadata URLs to the approved TLS origin in both languag
 
 Use the [operator plan](../../../../docs/operations/production-readiness.md), [migration controls](../../../../docs/operations/database-release.md) and [decision record](../../../../docs/releases/initial-release.md).
 
-For authorized [flower stories](../../../../docs/architecture/social-sharing.md#revealed-flower-stories), keep the export separate from garden cards. Require an explicit preview, per-flower authorization, inclusion controls and affirmative permission. Never export the signature, private fields or excluded notes.
+For authorized [flower stories](../../../../docs/architecture/social-sharing.md#revealed-flower-stories), keep the export separate from garden cards. Require an explicit preview, per-flower authorization, and inclusion controls. Render the submitted signature or “Anonymous” automatically. Never export other private fields or excluded notes.

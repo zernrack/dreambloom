@@ -24,12 +24,18 @@ function image(path: string) {
   return ready;
 }
 
-function layout(ctx: CanvasRenderingContext2D, text: string) {
+function layout(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  signature = false,
+) {
   const chars = Array.from(
     new Intl.Segmenter().segment(text),
     (s) => s.segment,
   );
-  for (const size of [64, 56, 48, 42, 38, 34, 30, 26, 23, 20]) {
+  for (const size of signature
+    ? [46, 40, 34, 28, 24]
+    : [64, 56, 48, 42, 38, 34, 30, 26, 23, 20]) {
     ctx.font = "500 " + size + "px " + body;
     const lines: string[] = [];
     let start = 0;
@@ -51,7 +57,10 @@ function layout(ctx: CanvasRenderingContext2D, text: string) {
       while (chars[start] === " ") start++;
     }
     const step = size * 1.42;
-    if (start === chars.length && lines.length * step <= 880)
+    if (
+      start === chars.length &&
+      lines.length * step <= (signature ? 135 : 880)
+    )
       return { lines, step };
   }
   throw new Error("Text cannot fit");
@@ -83,7 +92,9 @@ export async function draw(
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   const { lines, step } = layout(ctx, slide.text);
-  const h = Math.max(650, lines.length * step + 430),
+  const byline = layout(ctx, slide.byline, true);
+  const extra = byline.lines.length * byline.step + 35;
+  const h = Math.max(650, lines.length * step + 430) + extra,
     top = 960 - h / 2;
   const box = (y: number, color: string) => {
     ctx.fillStyle = color;
@@ -102,7 +113,22 @@ export async function draw(
   ctx.fillStyle = ink;
   ctx.font = "500 " + step / 1.42 + "px " + body;
   lines.forEach((line, i) =>
-    ctx.fillText(line, 540, 984 + (i - (lines.length - 1) / 2) * step, 794),
+    ctx.fillText(
+      line,
+      540,
+      984 - extra / 2 + (i - (lines.length - 1) / 2) * step,
+      794,
+    ),
+  );
+  ctx.fillStyle = "#963c50";
+  ctx.font = "500 " + byline.step / 1.42 + "px " + body;
+  byline.lines.forEach((line, i) =>
+    ctx.fillText(
+      line,
+      540,
+      top + h - 175 - (byline.lines.length - i - 0.5) * byline.step,
+      794,
+    ),
   );
   ctx.fillStyle = "#ce8651";
   for (let i = 0; i < 15; i++) ctx.fillRect(323 + i * 30, top + h - 149, 14, 5);
