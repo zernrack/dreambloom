@@ -43,7 +43,7 @@ const copy = {
         ],
         [
           "Private flowers",
-          "We store notes and optional signatures in Neon with the garden. Dearbloom lets only an authorized owner read them, one at a time, from the garden’s New Year onward. Reading doesn’t erase them. We keep garden data for the life of the garden.",
+          "We store notes and optional signatures in Neon with the garden. Dearbloom lets only an authorized owner read them, from the garden’s New Year onward. Owners can preview all notes and save or share their words as story images or GIFs. Signatures are omitted. Names or other details in the text may still be visible. Ask permission before sharing. Reading doesn’t erase them. We keep garden data for the life of the garden.",
         ],
         [
           "Security and email",
@@ -116,7 +116,7 @@ const copy = {
         ],
         [
           "Mga pribadong bulaklak",
-          "Sa Neon nakaimbak ang mga sulat at lagda kasama ng hardin. Sa Dearbloom, awtorisadong may-ari lang ang makakabasa ng bawat sulat mula sa Bagong Taon ng hardin. Hindi ito mabubura kapag nabasa. Nananatili ang datos habang umiiral ang hardin.",
+          "Sa Neon nakaimbak ang mga sulat at lagda kasama ng hardin. Sa Dearbloom, awtorisadong may-ari lang ang makakabasa ng bawat sulat mula sa Bagong Taon ng hardin. Maaaring tingnan ng may-ari ang lahat ng liham at i-save o ibahagi ang mga salita bilang larawan o GIF. Hindi kasama ang lagda pero maaaring makita ang mga pangalang nasa teksto. Humingi muna ng pahintulot. Hindi ito mabubura kapag nabasa. Nananatili ang datos habang umiiral ang hardin.",
         ],
         [
           "Seguridad at email",

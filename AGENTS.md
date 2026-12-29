@@ -25,7 +25,7 @@ Tagline: Let your words bloom.
 ## Private reading
 
 - Check garden or associated verified identity scope on every read. Keep verification optional. Recovery restores scope only. Preserve the immutable UTC instant and non-destructive rereading.
-- Use the existing owner POST with private no-store responses. Never prefetch, persist in the browser, log, share or place messages in scene state. Abort late requests and clear the reader on exit and session changes.
+- Use the existing owner POST with private no-store responses. Never prefetch notes, log them, persist them in browser storage or place them in scene state. Abort late requests and clear the reader on exit and session changes.
 - Preserve the lit bahay kubo, autonomous Keeper and keyboard-accessible list. Reading must work without WebGL or motion. Continue public exploration after closure. Test only with synthetic fixtures.
 
 ## Product Boundaries
@@ -118,7 +118,7 @@ Tagline: Let your words bloom.
 - Individual rereads require valid owner scope and trusted reveal time regardless of email verification. Public invite links do not grant owner access.
 - Use cryptographically secure credentials, securely stored token digests where applicable, and secure HTTP-only owner session cookies. Enforce expiration, revocation, scope, origin checks, durable abuse limits and atomic rotation. Store only digests of recovery and session secrets and keyed single-use OTP digests. Follow `docs/security/ownership-and-recovery.md`.
 - Validate authorization on every private read and mutation. Apply appropriate CSRF defenses to authenticated mutations, render user-authored text safely, and enforce abuse controls for signed and anonymous submissions.
-- Do not publicly cache private or personalized responses, including locked or unlocked message content. Never include private content in social images, even with owner consent.
+- Do not publicly cache private or personalized responses, including locked or unlocked message content. Keep invitation cards and public previews free of private content. Only the explicit [flower story](docs/architecture/social-sharing.md#revealed-flower-stories) flow may export revealed words after review and confirmation. Exclude signatures, credentials and omitted notes.
 - Keep server-side secrets and local environment files out of version control. Never expose them through `VITE_`, `NEXT_PUBLIC_`, client props, URLs, logs, or analytics.
 - Provide reporting and authorized deletion capabilities when implemented. Keep data collection proportionate to the product.
 - Keep the primary branch deployable. Do not change deployment adapters or provision new infrastructure without justification and approval.

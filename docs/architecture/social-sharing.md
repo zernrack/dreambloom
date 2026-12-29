@@ -19,3 +19,12 @@ Use [Next metadata](https://nextjs.org/docs/app/getting-started/metadata-and-og-
 Next 16.5.3 provides [ImageResponse](https://nextjs.org/docs/app/api-reference/functions/image-response). vinext 1.4.9 delegates to @vercel/og through its own shim. Bundled images avoid server rendering, Worker font loading and WASM dependencies on the crawler path. Personalized public previews are outside this implementation.
 
 See [layout guidance](../design/social-image-templates.md) and [security](../security/privacy-boundaries.md).
+
+## Revealed flower stories
+
+An owner who has opened a note can start a separate local export from the reader. Ordinary reading, public invitations, generic metadata and the invitation card studio never start this flow. No message is read before authorization. No new API, storage, permission, public URL or migration is needed.
+
+- A single PNG uses the visible note. GIF review starts only after **Preview all notes** warns that this includes unread flowers. At most three requests run together. Each uses the same private no-store owner POST and database time as reading one flower. Do not use a bulk access flag. A denial or failed read stops the batch. Recheck access to the first included note before encoding.
+- In memory, project only species and text. Omit the signature field, collapse whitespace and mask standalone matches of a supplied signature. This cannot guarantee anonymity in prose. Review the actual words, exclude sensitive notes and confirm permission. Changes to inclusion invalidate the confirmation. No background sharing or external processing.
+- Draw original local artwork and text in Canvas 2D. Export one 1080 × 1920 PNG or encode up to 200 reviewed flowers at 540 × 960 with lazy-loaded gifenc 1.0.3 (MIT). The GIF loops, with a longer hold for more text. A single included flower receives a second sparkle frame. Use manual frame navigation for review. Keep native file sharing opt-in and retain download when unsupported.
+- Cancel on exit, hidden page or session change. Release object URLs and temporary canvases. A saved file or third-party copy cannot be revoked. Test only with fictional text and signatures. Verify real file headers, omissions, cancellation, denial and mobile layouts separately from platform acceptance.

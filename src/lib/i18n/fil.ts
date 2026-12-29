@@ -1,5 +1,23 @@
 import type { Dictionary } from "./config";
 export const fil = {
+  storyJump: "Pumili ng bulaklak na susuriin",
+  storySingle: "Story ng bulaklak na ito",
+  storyAll: "Lahat ng bulaklak · GIF",
+  storyHint:
+    "Makikita sa story ang mga salitang nasa napiling liham. Nakatago ang lagda. Suriin kung may pangalan o personal na detalye sa teksto.",
+  storyLoadHint:
+    "Bubuksan sa preview ang lahat ng liham sa hardin, pati ang mga hindi mo pa nababasa. Maaari kang magbawas bago gawin ang GIF.",
+  storyLoad: "Tingnan lahat ng liham",
+  storyConfirm:
+    "Nasuri ko ang mga salita at may pahintulot akong ibahagi ang mga ito.",
+  storyGif: "Gumawa ng GIF",
+  storyPng: "Gumawa ng story PNG",
+  storySave: "I-download ang GIF",
+  storyManual:
+    "I-download ang file at idagdag ito sa story sa app na sumusuporta rito.",
+  storyCount: "Kasama",
+  storyInclude: "Isama",
+  storyReturn: "Bumalik sa liham",
   sounds: "Mga tunog ng hardin",
   enableSounds: "Paganahin ang mga tunog ng hardin",
   muteSounds: "I-mute ang tunog",
@@ -162,7 +180,7 @@ export const fil = {
   notPlanted: "Hindi naitanim ang liham. Kopyahin ito bago umalis.",
   yourNote: "Liham mo",
   privateNote:
-    "Pribado ang liham at lagda mo. Ang may-ari lang ang makababasa nito.",
+    "Ang may-ari lang ang makapagbubukas nito. Pagdating ng Bagong Taon, maaari niyang ibahagi ang teksto sa story nang walang lagda mo. Iwasan ang personal na detalye.",
   plantNow: "Itanim ang bulaklak",
   plantSaved:
     "Naitanim na ang bulaklak mo. Selyado na ang liham para sa bagong taon.",

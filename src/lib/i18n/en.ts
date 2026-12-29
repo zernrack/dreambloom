@@ -1,4 +1,21 @@
 export const en = {
+  storyJump: "Choose a flower to review",
+  storySingle: "Story for this flower",
+  storyAll: "All flowers · GIF",
+  storyHint:
+    "Your story will show the words of each included note. Signatures are hidden. Check for names or personal details in the text.",
+  storyLoadHint:
+    "Previewing all flowers opens every note in this garden, including unread ones. You can leave any out before making the GIF.",
+  storyLoad: "Preview all notes",
+  storyConfirm: "I’ve reviewed the words and have permission to share them.",
+  storyGif: "Create GIF",
+  storyPng: "Create story PNG",
+  storySave: "Download GIF",
+  storyManual:
+    "Download the file and add it to your story in a compatible app.",
+  storyCount: "Included",
+  storyInclude: "Include",
+  storyReturn: "Back to note",
   sounds: "Garden sounds",
   enableSounds: "Enable garden sounds",
   muteSounds: "Mute sounds",
@@ -158,7 +175,7 @@ export const en = {
   notPlanted: "Your note wasn’t planted. Copy it before leaving.",
   yourNote: "Your message",
   privateNote:
-    "Your note and signature stay private. Only the owner will be able to read them.",
+    "Only the owner can open this. After New Year they can share the words in a story without your signature. Leave out personal details.",
   plantNow: "Plant this flower",
   plantSaved: "Your flower is planted. Your note is sealed for the new year.",
   plantTaken:
